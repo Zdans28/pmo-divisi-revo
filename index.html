@@ -270,7 +270,7 @@
   <!-- =========================================================
        VIEW 4: WORKSPACE UTAMA PMO DIVISI
   ========================================================== -->
-  <div id="view-workspace" class="hidden flex-1 flex flex-col md:flex-row min-h-screen bg-white">
+  <div id="view-workspace" class="hidden flex-1 flex flex-col md:flex-row min-h-screen md:h-screen md:max-h-screen md:overflow-hidden bg-white">
     <aside class="clean-sidebar w-full md:w-64 shrink-0 md:sticky md:top-0 md:h-screen md:overflow-y-auto overflow-x-hidden flex flex-col justify-between p-4 sm:p-5 z-20">
       <div>
         <div class="mb-5 pb-4 border-b border-slate-200">
@@ -437,12 +437,12 @@
       </div>
     </aside>
 
-    <main class="flex-1 min-w-0 p-4 sm:p-8 overflow-y-auto overflow-x-hidden bg-white">
+    <main class="flex-1 min-w-0 md:h-full p-4 sm:p-8 overflow-y-auto overflow-x-hidden bg-white">
       <!-- =========================================================
            SECTION: PM ACTIVITY + SUB-MENU MOM (MINUTES OF MEETING)
       ========================================================== -->
-      <div id="section-projects" class="max-w-7xl mx-auto space-y-5 md:h-[calc(100vh-4rem)] md:flex md:flex-col">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200 shrink-0">
+      <div id="section-projects" class="max-w-7xl mx-auto flex flex-col gap-5 md:h-full md:overflow-hidden">
+        <div class="shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
           <div>
             <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">PM ACTIVITY — PMO DIVISI (<span id="pm-header-year">2026</span>)</h1>
             <p class="text-xs text-slate-500 mt-1 flex flex-wrap items-center gap-1.5">
@@ -479,8 +479,8 @@
         </div>
 
         <!-- SUB-VIEW A: DAFTAR PROYEK PM ACTIVITY -->
-        <div id="pm-subview-list" class="space-y-5 md:flex-1 md:min-h-0 md:flex md:flex-col">
-          <section class="clean-card rounded-2xl p-5 sm:p-6 bg-white shrink-0">
+        <div id="pm-subview-list" class="flex flex-col gap-5 md:flex-1 md:min-h-0 md:overflow-hidden">
+          <section class="shrink-0 clean-card rounded-2xl p-5 sm:p-6 bg-white">
             <div class="flex flex-col lg:flex-row items-center lg:items-start gap-6">
               <div class="w-full lg:w-52 shrink-0 flex flex-col items-center justify-center">
                 <div class="relative w-36 h-36 sm:w-40 sm:h-40 flex items-center justify-center">
@@ -547,7 +547,7 @@
             </div>
           </section>
 
-          <div class="rounded-2xl bg-white border border-slate-200 p-3 sm:p-3.5 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 shadow-2xs shrink-0">
+          <div class="shrink-0 rounded-2xl bg-white border border-slate-200 p-3 sm:p-3.5 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 shadow-2xs">
             <div class="relative flex-1 min-w-0">
               <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -566,10 +566,10 @@
             </div>
           </div>
 
-          <div class="clean-card rounded-2xl overflow-hidden bg-white md:flex-1 md:min-h-0 flex flex-col">
-            <div class="overflow-auto flex-1 min-h-0 max-h-[65vh] md:max-h-none">
+          <div class="clean-card rounded-2xl overflow-hidden bg-white flex flex-col md:flex-1 md:min-h-0">
+            <div class="overflow-auto max-h-[65vh] md:max-h-none md:flex-1 md:min-h-0">
               <table class="w-full text-left border-collapse">
-                <thead class="sticky top-0 z-10 bg-slate-50 shadow-[0_1px_0_#E2E8F0]">
+                <thead class="sticky top-0 z-10 bg-slate-50 shadow-[0_1px_0_0_#E2E8F0]">
                   <tr class="border-b border-slate-200 bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 whitespace-nowrap">
                     <th class="py-3.5 px-4 font-semibold">AM</th>
                     <th class="py-3.5 px-4 font-semibold">PM 1</th>
