@@ -2066,7 +2066,15 @@
 
     function getUsers() { return loadOrInit_(KEY_USERS, DEFAULT_USERS); }
     function saveUsers(users) { localStorage.setItem(KEY_USERS, JSON.stringify(users)); }
-    function getData() { return loadOrInit_(KEY_DATA, DEFAULT_DATA); }
+    function getData() {
+      const raw = loadOrInit_(KEY_DATA, DEFAULT_DATA);
+      if (Array.isArray(raw) && raw.some(r => r && typeof r === 'object' && r.projectName === undefined)) {
+        const normalized = normalizePmActivityRows(raw);
+        saveData(normalized);
+        return normalized;
+      }
+      return raw;
+    }
     function saveData(items) { localStorage.setItem(KEY_DATA, JSON.stringify(items)); }
     function getMomData() { return loadOrInit_(KEY_MOM, DEFAULT_MOM_DATA); }
     function saveMomData(items) { localStorage.setItem(KEY_MOM, JSON.stringify(items)); }
@@ -2210,72 +2218,105 @@ if (!json || !json.ok) {
 return json;
     }
 
+    async function gdrivePost(payloadObj) {
+      const cfg = getConfig();
+      if (!isGDriveConfigured()) throw new Error('Web App URL Apps Script belum diatur oleh Admin.');
+      const res = await fetch(cfg.gasWebAppUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          year: cfg.dataYear || '2026',
+          rootFolderId: extractDriveFolderId(cfg.rootFolderId),
+          folderMap: getNormalizedFolderMap(),
+          ...payloadObj
+        })
+      });
+      const json = await res.json();
+      if (!json || !json.ok) {
+        throw new Error((json && json.error) || 'Gagal menyimpan data ke Google Drive.');
+      }
+      return json;
+    }
+
+    function pickSheetVal_(row, keys, fallback = '') {
+      if (!row || typeof row !== 'object') return fallback;
+      const normMap = {};
+      Object.keys(row).forEach(k => {
+        normMap[String(k).trim().toLowerCase().replace(/[^a-z0-9]/g, '')] = row[k];
+      });
+      for (const k of keys) {
+        if (row[k] !== undefined && row[k] !== null && String(row[k]).trim() !== '') return String(row[k]).trim();
+        const nk = String(k).trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+        if (normMap[nk] !== undefined && normMap[nk] !== null && String(normMap[nk]).trim() !== '') return String(normMap[nk]).trim();
+      }
+      return fallback;
+    }
+
+    function parseSheetPercent_(val) {
+      if (val === undefined || val === null || val === '') return 0;
+      const raw = String(val).replace('%', '').replace(',', '.').trim();
+      const num = Number(raw);
+      if (Number.isNaN(num)) return 0;
+      if (num > 0 && num <= 1 && String(val).indexOf('%') === -1) return Math.round(num * 100);
+      return Math.max(0, Math.min(100, Math.round(num)));
+    }
+
+    function normalizePmStatus_(val) {
+      const s = String(val || '').trim().toLowerCase();
+      if (!s || s === '-') return 'On Going';
+      if (s.includes('done') || s.includes('selesai') || s.includes('close') || s.includes('finish') || s.includes('complete')) return 'Done';
+      if (s.includes('delay') || s.includes('terlambat') || s.includes('hold') || s.includes('pending') || s.includes('cancel')) return 'Delayed';
+      if (s.includes('going') || s.includes('progress') || s.includes('aktif') || s.includes('open') || s.includes('run')) return 'On Going';
+      return String(val).trim();
+    }
+
+    function normalizePmActivityRows(rows) {
+      if (!Array.isArray(rows)) return [];
+      const mapped = rows.map((r, idx) => {
+        if (!r || typeof r !== 'object') return null;
+        const am = pickSheetVal_(r, ['am', 'AM', 'Account Manager'], '-');
+        const pm1 = pickSheetVal_(r, ['pm1', 'PM 1', 'PM1', 'PM'], '-');
+        const pm2 = pickSheetVal_(r, ['pm2', 'PM 2', 'PM2'], '-');
+        const rawStatus = pickSheetVal_(r, ['status', 'STATUS', 'Status Proyek'], '');
+        const siteProject = pickSheetVal_(r, ['siteProject', 'SITE PROJECT', 'site_project', 'SITE', 'Site'], '-');
+        const rsid = pickSheetVal_(r, ['rsid', 'RSID'], '-');
+        const noPo = pickSheetVal_(r, ['noPo', 'NO PO', 'NO. PO', 'no_po', 'PO NUMBER', 'PO'], '-');
+        const projectName = pickSheetVal_(r, ['projectName', 'PROJECT NAME', 'project_name', 'PROJECT', 'Nama Proyek'], '-');
+        const progress = parseSheetPercent_(pickSheetVal_(r, ['progress', 'PROGRESS IN PERCENT', 'PROGRESS', 'progressPercent', 'PROGRESS (%)'], 0));
+        const update = pickSheetVal_(r, ['update', 'UPDATE', 'Latest Update', 'Progress Update'], '-');
+        const estimateBa = pickSheetVal_(r, ['estimateBa', 'ESTIMATE BA', 'estimate_ba', 'EST BA', 'Target BA'], '-');
+        const thlSite = pickSheetVal_(r, ['thlSite', 'THL SITE', 'thl_site', 'THL'], '-');
+        const riskIssue = pickSheetVal_(r, ['riskIssue', 'Risk/Issue', 'RISK/ISSUE', 'RISK / ISSUE', 'risk_issue', 'Risk', 'Issue'], '-');
+
+        // Abaikan baris kosong murni dari Google Sheet
+        const hasAnyContent = [am, pm1, pm2, siteProject, rsid, noPo, projectName, update, estimateBa, thlSite, riskIssue]
+          .some(v => v && v !== '-') || rawStatus !== '' || progress > 0;
+        if (!hasAnyContent) return null;
+
+        return {
+          id: pickSheetVal_(r, ['id', 'ID'], `ROW-${101 + idx}`),
+          am,
+          pm1,
+          pm2,
+          status: normalizePmStatus_(rawStatus || (progress >= 100 ? 'Done' : 'On Going')),
+          siteProject,
+          rsid,
+          noPo,
+          projectName,
+          progress,
+          update,
+          estimateBa,
+          thlSite,
+          riskIssue,
+          carryOverFrom: pickSheetVal_(r, ['carryOverFrom', 'CARRY OVER'], ''),
+          lastUpdatedBy: pickSheetVal_(r, ['lastUpdatedBy', 'LAST UPDATED BY'], '-'),
+          lastUpdatedAt: pickSheetVal_(r, ['lastUpdatedAt', 'LAST UPDATED AT'], nowTimestamp())
+        };
+      });
+      return mapped.filter(Boolean);
+    }
+
     async function pushModuleToGDrive(moduleName, items, silent = true) {
-     async function gdrivePost(payloadObj) {
-  const cfg = getConfig();
-  if (!isGDriveConfigured()) throw new Error('Web App URL Apps Script belum diatur oleh Admin.');
-  const res = await fetch(cfg.gasWebAppUrl, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({
-      year: cfg.dataYear || '2026',
-      rootFolderId: extractDriveFolderId(cfg.rootFolderId),
-      folderMap: getNormalizedFolderMap(),
-      ...payloadObj
-    })
-  });
-  const json = await res.json();
-  if (!json || !json.ok) {
-    throw new Error((json && json.error) || 'Gagal menyimpan data ke Google Drive.');
-  }
-  return json;
-}
-
-function pickSheetVal_(row, keys, fallback = '') {
-  if (!row || typeof row !== 'object') return fallback;
-  const normMap = {};
-  Object.keys(row).forEach(k => {
-    normMap[String(k).trim().toLowerCase().replace(/[^a-z0-9]/g, '')] = row[k];
-  });
-  for (const k of keys) {
-    if (row[k] !== undefined && row[k] !== null && String(row[k]).trim() !== '') return row[k];
-    const nk = String(k).trim().toLowerCase().replace(/[^a-z0-9]/g, '');
-    if (normMap[nk] !== undefined && normMap[nk] !== null && String(normMap[nk]).trim() !== '') return normMap[nk];
-  }
-  return fallback;
-}
-
-function parseSheetPercent_(val) {
-  if (val === undefined || val === null || val === '') return 0;
-  const raw = String(val).replace('%', '').replace(',', '.').trim();
-  const num = Number(raw);
-  if (Number.isNaN(num)) return 0;
-  if (num > 0 && num <= 1 && String(val).indexOf('%') === -1) return Math.round(num * 100);
-  return Math.max(0, Math.min(100, Math.round(num)));
-}
-
-function normalizePmActivityRows(rows) {
-  if (!Array.isArray(rows)) return [];
-  return rows.map((r, idx) => ({
-    id: pickSheetVal_(r, ['id', 'ID'], `ROW-${101 + idx}`),
-    am: pickSheetVal_(r, ['am', 'AM'], '-'),
-    pm1: pickSheetVal_(r, ['pm1', 'PM 1', 'PM1'], '-'),
-    pm2: pickSheetVal_(r, ['pm2', 'PM 2', 'PM2'], '-'),
-    status: pickSheetVal_(r, ['status', 'STATUS'], 'On Going'),
-    siteProject: pickSheetVal_(r, ['siteProject', 'SITE PROJECT', 'site_project'], '-'),
-    rsid: pickSheetVal_(r, ['rsid', 'RSID'], '-'),
-    noPo: pickSheetVal_(r, ['noPo', 'NO PO', 'no_po'], '-'),
-    projectName: pickSheetVal_(r, ['projectName', 'PROJECT NAME', 'project_name'], '-'),
-    progress: parseSheetPercent_(pickSheetVal_(r, ['progress', 'PROGRESS IN PERCENT', 'progressPercent'], 0)),
-    update: pickSheetVal_(r, ['update', 'UPDATE'], '-'),
-    estimateBa: pickSheetVal_(r, ['estimateBa', 'ESTIMATE BA', 'estimate_ba'], '-'),
-    thlSite: pickSheetVal_(r, ['thlSite', 'THL SITE', 'thl_site'], '-'),
-    riskIssue: pickSheetVal_(r, ['riskIssue', 'Risk/Issue', 'RISK/ISSUE', 'risk_issue'], '-'),
-    carryOverFrom: pickSheetVal_(r, ['carryOverFrom'], ''),
-    lastUpdatedBy: pickSheetVal_(r, ['lastUpdatedBy'], '-'),
-    lastUpdatedAt: pickSheetVal_(r, ['lastUpdatedAt'], nowTimestamp())
-  }));
-}
       const cfg = getConfig();
       if (!isGDriveConfigured() || !cfg.autoSync) return;
       try {
@@ -2301,7 +2342,7 @@ function normalizePmActivityRows(rows) {
       if (icon) icon.classList.add('animate-spin');
       try {
         const resPm = await pullModuleFromGDrive('PM_ACTIVITY');
-        if (Array.isArray(resPm.data)) saveData(resPm.data);
+        if (Array.isArray(resPm.data)) saveData(normalizePmActivityRows(resPm.data));
         else await pushModuleToGDrive('PM_ACTIVITY', getData(), true);
 
         const resMom = await pullModuleFromGDrive('MOM_DOCS');
@@ -2718,7 +2759,7 @@ function normalizePmActivityRows(rows) {
       if (isGDriveConfigured()) {
         try {
           const remotePrev = await gdriveGet({ action: 'read', module: 'PM_ACTIVITY', year: prevYear });
-          if (Array.isArray(remotePrev.data)) sourceProjects = remotePrev.data;
+          if (Array.isArray(remotePrev.data)) sourceProjects = normalizePmActivityRows(remotePrev.data);
         } catch (_) {}
       }
 
@@ -3941,7 +3982,7 @@ function normalizePmActivityRows(rows) {
         const res = await gdriveGet({ action: 'loadAll' });
         const d = res.data || {};
         if (Array.isArray(d.USERS) && d.USERS.length) saveUsers(d.USERS);
-        if (Array.isArray(d.PM_ACTIVITY)) saveData(d.PM_ACTIVITY);
+        if (Array.isArray(d.PM_ACTIVITY)) saveData(normalizePmActivityRows(d.PM_ACTIVITY));
         if (Array.isArray(d.MOM_DOCS)) saveMomData(d.MOM_DOCS);
         if (Array.isArray(d.PO_PROJ)) savePoProjData(d.PO_PROJ);
         if (Array.isArray(d.ADM_LOG_ACTIVITY)) saveAdmLogData(d.ADM_LOG_ACTIVITY);
