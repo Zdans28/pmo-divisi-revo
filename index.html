@@ -2211,6 +2211,71 @@ return json;
     }
 
     async function pushModuleToGDrive(moduleName, items, silent = true) {
+     async function gdrivePost(payloadObj) {
+  const cfg = getConfig();
+  if (!isGDriveConfigured()) throw new Error('Web App URL Apps Script belum diatur oleh Admin.');
+  const res = await fetch(cfg.gasWebAppUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({
+      year: cfg.dataYear || '2026',
+      rootFolderId: extractDriveFolderId(cfg.rootFolderId),
+      folderMap: getNormalizedFolderMap(),
+      ...payloadObj
+    })
+  });
+  const json = await res.json();
+  if (!json || !json.ok) {
+    throw new Error((json && json.error) || 'Gagal menyimpan data ke Google Drive.');
+  }
+  return json;
+}
+
+function pickSheetVal_(row, keys, fallback = '') {
+  if (!row || typeof row !== 'object') return fallback;
+  const normMap = {};
+  Object.keys(row).forEach(k => {
+    normMap[String(k).trim().toLowerCase().replace(/[^a-z0-9]/g, '')] = row[k];
+  });
+  for (const k of keys) {
+    if (row[k] !== undefined && row[k] !== null && String(row[k]).trim() !== '') return row[k];
+    const nk = String(k).trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (normMap[nk] !== undefined && normMap[nk] !== null && String(normMap[nk]).trim() !== '') return normMap[nk];
+  }
+  return fallback;
+}
+
+function parseSheetPercent_(val) {
+  if (val === undefined || val === null || val === '') return 0;
+  const raw = String(val).replace('%', '').replace(',', '.').trim();
+  const num = Number(raw);
+  if (Number.isNaN(num)) return 0;
+  if (num > 0 && num <= 1 && String(val).indexOf('%') === -1) return Math.round(num * 100);
+  return Math.max(0, Math.min(100, Math.round(num)));
+}
+
+function normalizePmActivityRows(rows) {
+  if (!Array.isArray(rows)) return [];
+  return rows.map((r, idx) => ({
+    id: pickSheetVal_(r, ['id', 'ID'], `ROW-${101 + idx}`),
+    am: pickSheetVal_(r, ['am', 'AM'], '-'),
+    pm1: pickSheetVal_(r, ['pm1', 'PM 1', 'PM1'], '-'),
+    pm2: pickSheetVal_(r, ['pm2', 'PM 2', 'PM2'], '-'),
+    status: pickSheetVal_(r, ['status', 'STATUS'], 'On Going'),
+    siteProject: pickSheetVal_(r, ['siteProject', 'SITE PROJECT', 'site_project'], '-'),
+    rsid: pickSheetVal_(r, ['rsid', 'RSID'], '-'),
+    noPo: pickSheetVal_(r, ['noPo', 'NO PO', 'no_po'], '-'),
+    projectName: pickSheetVal_(r, ['projectName', 'PROJECT NAME', 'project_name'], '-'),
+    progress: parseSheetPercent_(pickSheetVal_(r, ['progress', 'PROGRESS IN PERCENT', 'progressPercent'], 0)),
+    update: pickSheetVal_(r, ['update', 'UPDATE'], '-'),
+    estimateBa: pickSheetVal_(r, ['estimateBa', 'ESTIMATE BA', 'estimate_ba'], '-'),
+    thlSite: pickSheetVal_(r, ['thlSite', 'THL SITE', 'thl_site'], '-'),
+    riskIssue: pickSheetVal_(r, ['riskIssue', 'Risk/Issue', 'RISK/ISSUE', 'risk_issue'], '-'),
+    carryOverFrom: pickSheetVal_(r, ['carryOverFrom'], ''),
+    lastUpdatedBy: pickSheetVal_(r, ['lastUpdatedBy'], '-'),
+    lastUpdatedAt: pickSheetVal_(r, ['lastUpdatedAt'], nowTimestamp())
+  }));
+}
       const cfg = getConfig();
       if (!isGDriveConfigured() || !cfg.autoSync) return;
       try {
