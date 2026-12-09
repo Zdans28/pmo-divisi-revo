@@ -3381,14 +3381,7 @@ return json;
       a.click();
     }
 
-    /* Resolver Nama Pemegang Jabatan Manager PMO */
-    function resolveManagerPmoName_() {
-      const users = getUsers();
-      const mgr = users.find(u => normalizeJabatan_(u.jabatan, '') === 'Manager PMO');
-      return (mgr && mgr.name) ? mgr.name : 'May Ratu Rahayu';
-    }
-
-    /* Resolver Nama Lengkap PM 1 berdasarkan akun login yang terdaftar (selalu prioritaskan nama akun PM yang cocok, walau menjabat Manager PMO) */
+    /* Resolver Nama Lengkap dari Database Akun (USERS) berdasarkan nama/panggilan pada kolom PM 1 */
     function resolvePm1FullName_(pm1Raw) {
       const raw = String(pm1Raw || '').trim();
       if (!raw || raw === '-') return '-';
@@ -3404,6 +3397,13 @@ return json;
         );
       });
       return matchedUser ? matchedUser.name : raw;
+    }
+
+    /* Resolver Nama Pemegang Jabatan Manager PMO dari Database Akun (USERS) */
+    function resolveManagerPmoName_() {
+      const users = getUsers();
+      const mgr = users.find(u => normalizeJabatan_(u.jabatan, '') === 'Manager PMO');
+      return (mgr && mgr.name) ? mgr.name : 'May Ratu Rahayu';
     }
 
     /* EXPORT PDF PER PROYEK SESUAI HEADER GAMBAR (PROJECT MANAGEMENT OFFICE) */
@@ -4348,7 +4348,13 @@ return json;
       try {
         const res = await gdriveGet({ action: 'loadAll', folderMap: JSON.stringify(getNormalizedFolderMap()) });
         const d = res.data || {};
-        if (Array.isArray(d.USERS) && d.USERS.length) saveUsers(d.USERS);
+        if (Array.isArray(d.USERS) && d.USERS.length) {
+          saveUsers(d.USERS.map(u => ({
+            ...u,
+            role: String(u.role || '').toLowerCase() === 'admin' ? 'Admin' : 'Member',
+            jabatan: normalizeJabatan_(u.jabatan, String(u.role || '').toLowerCase() === 'admin' ? 'ADMIN' : 'PM')
+          })));
+        }
         if (Array.isArray(d.PM_ACTIVITY) && d.PM_ACTIVITY.length) saveData(normalizeModuleRows('PM_ACTIVITY', d.PM_ACTIVITY));
         if (Array.isArray(d.MOM_DOCS) && d.MOM_DOCS.length) saveMomData(normalizeModuleRows('MOM_DOCS', d.MOM_DOCS));
         if (Array.isArray(d.PO_PROJ) && d.PO_PROJ.length) savePoProjData(normalizeModuleRows('PO_PROJ', d.PO_PROJ));
