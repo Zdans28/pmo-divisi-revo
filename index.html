@@ -1096,7 +1096,7 @@
                 <option value="01">Januari</option><option value="02">Februari</option><option value="03">Maret</option>
                 <option value="04">April</option><option value="05">Mei</option><option value="06">Juni</option>
                 <option value="07">Juli</option><option value="08">Agustus</option><option value="09">September</option>
-                <option value="10">Oktober</option><option value="11">November</option><option value="12" selected>Desember</option>
+                <option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option>
               </select>
             </div>
             <button onclick="downloadAdmLogReportPDF('monthly')" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-semibold cursor-pointer">PDF Per Bulan</button>
@@ -3718,8 +3718,8 @@ return json;
     async function syncBastWithGDrive(showFeedback = true) {
       try {
         const res = await pullModuleFromGDrive('BAST');
-        if (Array.isArray(res.data)) saveBastData(res.data);
-        else await pushModuleToGDrive('BAST', getBastData(), true);
+        if (Array.isArray(res.data) && res.data.length > 0) saveBastData(res.data);
+        else await pushModuleToGDrive('BAST', getBastData(), false);
         renderBastTableOnly();
         if (showFeedback) showToast('BAST tersinkron dengan folder Google Drive BAST.', 'success');
       } catch (e) {
@@ -3779,8 +3779,8 @@ return json;
     async function syncPoProjWithGDrive(showFeedback = true) {
       try {
         const res = await pullModuleFromGDrive('PO_PROJ');
-        if (Array.isArray(res.data)) savePoProjData(res.data);
-        else await pushModuleToGDrive('PO_PROJ', getPoProjData(), true);
+        if (Array.isArray(res.data) && res.data.length > 0) savePoProjData(res.data);
+        else await pushModuleToGDrive('PO_PROJ', getPoProjData(), false);
         renderPoProjTableOnly();
         if (showFeedback) showToast('PO-PROJ tersinkron dengan Google Drive.', 'success');
       } catch (e) { if (showFeedback) showToast(e.message, 'warning'); }
@@ -3842,14 +3842,26 @@ return json;
     function exportPoProjCSV() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([itemsToCsvString(getPoProjData())], { type: 'text/csv;charset=utf-8;' })); a.download = 'PO_PROJ.csv'; a.click(); }
 
     function resetAdmLogFilters() { document.getElementById('admlog-filter-year').value = 'Semua'; document.getElementById('admlog-filter-month').value = 'Semua'; document.getElementById('admlog-search').value = ''; renderAdmLogTableOnly(); }
+    function parseYearMonthFlexible_(dateStr) {
+      const s = String(dateStr || '').trim();
+      if (!s || s === '-') return { y: '', m: '' };
+      let m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+      if (m) return { y: m[1], m: m[2].padStart(2, '0') };
+      m = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+      if (m) return { y: m[3], m: m[2].padStart(2, '0') };
+      const months = { jan:'01', feb:'02', mar:'03', apr:'04', mei:'05', may:'05', jun:'06', jul:'07', agu:'08', aug:'08', sep:'09', okt:'10', oct:'10', nov:'11', des:'12', dec:'12' };
+      m = s.toLowerCase().match(/(\d{1,2})\s+([a-z]{3})[a-z]*\s+(\d{4})/);
+      if (m && months[m[2]]) return { y: m[3], m: months[m[2]] };
+      return { y: '', m: '' };
+    }
     function getFilteredAdmLogItems() {
       const q = (document.getElementById('admlog-search')?.value || '').trim().toLowerCase();
       const yearVal = document.getElementById('admlog-filter-year')?.value || 'Semua';
       const monthVal = document.getElementById('admlog-filter-month')?.value || 'Semua';
       return getAdmLogData().filter(i => {
-        const refDate = String(i.startDate || i.endDate || '').trim();
-        const matchYear = yearVal === 'Semua' || refDate.startsWith(yearVal);
-        const matchMonth = monthVal === 'Semua' || (refDate.length >= 7 && refDate.slice(5, 7) === monthVal);
+        const ym = parseYearMonthFlexible_(i.startDate || i.endDate || '');
+        const matchYear = yearVal === 'Semua' || !ym.y || ym.y === yearVal;
+        const matchMonth = monthVal === 'Semua' || !ym.m || ym.m === monthVal;
         const matchQuery = !q || Object.values(i).some(v => String(v || '').toLowerCase().includes(q));
         return matchYear && matchMonth && matchQuery;
       });
@@ -3889,7 +3901,7 @@ return json;
       const idx = items.findIndex(x => x.id === rec.id); if (idx !== -1) items[idx] = rec; else items.push(rec);
       saveAdmLogData(items); closeAdmLogModal(); renderAdmLogTableOnly(); showToast('ADM Log tersimpan.', 'success'); pushModuleToGDrive('ADM_LOG_ACTIVITY', items, false);
     }
-    async function syncAdmLogWithGDrive(showFeedback = true) { try { const res = await pullModuleFromGDrive('ADM_LOG_ACTIVITY'); if (Array.isArray(res.data)) saveAdmLogData(res.data); else await pushModuleToGDrive('ADM_LOG_ACTIVITY', getAdmLogData(), true); renderAdmLogTableOnly(); if (showFeedback) showToast('ADM LOG tersinkron dengan Google Drive.', 'success'); } catch (e) { if (showFeedback) showToast(e.message, 'warning'); } }
+    async function syncAdmLogWithGDrive(showFeedback = true) { try { const res = await pullModuleFromGDrive('ADM_LOG_ACTIVITY'); if (Array.isArray(res.data) && res.data.length > 0) saveAdmLogData(res.data); else await pushModuleToGDrive('ADM_LOG_ACTIVITY', getAdmLogData(), false); renderAdmLogTableOnly(); if (showFeedback) showToast('ADM LOG tersinkron dengan Google Drive.', 'success'); } catch (e) { if (showFeedback) showToast(e.message, 'warning'); } }
     function exportAdmLogCSV() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([itemsToCsvString(getAdmLogData())], { type: 'text/csv;charset=utf-8;' })); a.download = 'ADM_LOG.csv'; a.click(); }
     async function downloadAdmLogReportPDF(type) {
       if (typeof html2pdf === 'undefined') return;
@@ -3962,7 +3974,7 @@ return json;
       const idx = items.findIndex(x => x.id === rec.id); if (idx !== -1) items[idx] = rec; else items.unshift(rec);
       saveEstimatorData(items); closeEstimatorModal(); renderEstimatorTableOnly(); showToast('Estimasi tersimpan.', 'success'); pushModuleToGDrive('ESTIMATOR_ACTIVITY', items, false);
     }
-    async function syncEstimatorWithGDrive(showFeedback = true) { try { const res = await pullModuleFromGDrive('ESTIMATOR_ACTIVITY'); if (Array.isArray(res.data)) saveEstimatorData(res.data); else await pushModuleToGDrive('ESTIMATOR_ACTIVITY', getEstimatorData(), true); renderEstimatorTableOnly(); if (showFeedback) showToast('ESTIMATOR tersinkron dengan Google Drive.', 'success'); } catch (e) { if (showFeedback) showToast(e.message, 'warning'); } }
+    async function syncEstimatorWithGDrive(showFeedback = true) { try { const res = await pullModuleFromGDrive('ESTIMATOR_ACTIVITY'); if (Array.isArray(res.data) && res.data.length > 0) saveEstimatorData(res.data); else await pushModuleToGDrive('ESTIMATOR_ACTIVITY', getEstimatorData(), false); renderEstimatorTableOnly(); if (showFeedback) showToast('ESTIMATOR tersinkron dengan Google Drive.', 'success'); } catch (e) { if (showFeedback) showToast(e.message, 'warning'); } }
     function exportEstimatorCSV() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([itemsToCsvString(getEstimatorData())], { type: 'text/csv;charset=utf-8;' })); a.download = 'ESTIMATOR.csv'; a.click(); }
 
     function classifyCablingPeriod(item) {
@@ -4025,7 +4037,7 @@ return json;
       const idx = items.findIndex(x => x.id === rec.id); if (idx !== -1) items[idx] = rec; else items.unshift(rec);
       saveCablingData(items); closeCablingModal(); renderCablingTableOnly(); showToast('Schedule Cabling tersimpan.', 'success'); pushModuleToGDrive('CABLING', items, false);
     }
-    async function syncCablingWithGDrive(showFeedback = true) { try { const res = await pullModuleFromGDrive('CABLING'); if (Array.isArray(res.data)) saveCablingData(res.data); else await pushModuleToGDrive('CABLING', getCablingData(), true); renderCablingTableOnly(); if (showFeedback) showToast('CABLING tersinkron dengan Google Drive.', 'success'); } catch (e) { if (showFeedback) showToast(e.message, 'warning'); } }
+    async function syncCablingWithGDrive(showFeedback = true) { try { const res = await pullModuleFromGDrive('CABLING'); if (Array.isArray(res.data) && res.data.length > 0) saveCablingData(res.data); else await pushModuleToGDrive('CABLING', getCablingData(), false); renderCablingTableOnly(); if (showFeedback) showToast('CABLING tersinkron dengan Google Drive.', 'success'); } catch (e) { if (showFeedback) showToast(e.message, 'warning'); } }
     function exportCablingCSV() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([itemsToCsvString(getCablingData())], { type: 'text/csv;charset=utf-8;' })); a.download = 'CABLING.csv'; a.click(); }
 
     /* DELIVERY */
@@ -4103,7 +4115,7 @@ return json;
       const sanitized = items.map(x => ({ ...x, qcPhotoUrl: x.qcPhotoUrl ? '[Uploaded]' : '', doPhotoUrl: x.doPhotoUrl ? '[Uploaded]' : '' }));
       pushModuleToGDrive('DELIVERY', sanitized, false);
     }
-    async function syncDeliveryWithGDrive(showFeedback = true) { try { const res = await pullModuleFromGDrive('DELIVERY'); if (Array.isArray(res.data)) saveDeliveryData(res.data); else await pushModuleToGDrive('DELIVERY', getDeliveryData(), true); renderDeliveryTableOnly(); if (showFeedback) showToast('DELIVERY tersinkron dengan Google Drive.', 'success'); } catch (e) { if (showFeedback) showToast(e.message, 'warning'); } }
+    async function syncDeliveryWithGDrive(showFeedback = true) { try { const res = await pullModuleFromGDrive('DELIVERY'); if (Array.isArray(res.data) && res.data.length > 0) saveDeliveryData(res.data); else await pushModuleToGDrive('DELIVERY', getDeliveryData(), false); renderDeliveryTableOnly(); if (showFeedback) showToast('DELIVERY tersinkron dengan Google Drive.', 'success'); } catch (e) { if (showFeedback) showToast(e.message, 'warning'); } }
     function openQcStickerModal(id) {
       const it = getDeliveryData().find(x => x.id === id); if (!it) return;
       activeQcStickerItemId = id;
@@ -4219,14 +4231,14 @@ return json;
         const res = await gdriveGet({ action: 'loadAll', folderMap: JSON.stringify(getNormalizedFolderMap()) });
         const d = res.data || {};
         if (Array.isArray(d.USERS) && d.USERS.length) saveUsers(d.USERS);
-        if (Array.isArray(d.PM_ACTIVITY)) saveData(normalizeModuleRows('PM_ACTIVITY', d.PM_ACTIVITY));
-        if (Array.isArray(d.MOM_DOCS)) saveMomData(normalizeModuleRows('MOM_DOCS', d.MOM_DOCS));
-        if (Array.isArray(d.PO_PROJ)) savePoProjData(normalizeModuleRows('PO_PROJ', d.PO_PROJ));
-        if (Array.isArray(d.ADM_LOG_ACTIVITY)) saveAdmLogData(normalizeModuleRows('ADM_LOG_ACTIVITY', d.ADM_LOG_ACTIVITY));
-        if (Array.isArray(d.ESTIMATOR_ACTIVITY)) saveEstimatorData(normalizeModuleRows('ESTIMATOR_ACTIVITY', d.ESTIMATOR_ACTIVITY));
-        if (Array.isArray(d.CABLING)) saveCablingData(normalizeModuleRows('CABLING', d.CABLING));
-        if (Array.isArray(d.BAST)) saveBastData(normalizeModuleRows('BAST', d.BAST));
-        if (Array.isArray(d.DELIVERY)) saveDeliveryData(normalizeModuleRows('DELIVERY', d.DELIVERY));
+        if (Array.isArray(d.PM_ACTIVITY) && d.PM_ACTIVITY.length) saveData(normalizeModuleRows('PM_ACTIVITY', d.PM_ACTIVITY));
+        if (Array.isArray(d.MOM_DOCS) && d.MOM_DOCS.length) saveMomData(normalizeModuleRows('MOM_DOCS', d.MOM_DOCS));
+        if (Array.isArray(d.PO_PROJ) && d.PO_PROJ.length) savePoProjData(normalizeModuleRows('PO_PROJ', d.PO_PROJ));
+        if (Array.isArray(d.ADM_LOG_ACTIVITY) && d.ADM_LOG_ACTIVITY.length) saveAdmLogData(normalizeModuleRows('ADM_LOG_ACTIVITY', d.ADM_LOG_ACTIVITY));
+        if (Array.isArray(d.ESTIMATOR_ACTIVITY) && d.ESTIMATOR_ACTIVITY.length) saveEstimatorData(normalizeModuleRows('ESTIMATOR_ACTIVITY', d.ESTIMATOR_ACTIVITY));
+        if (Array.isArray(d.CABLING) && d.CABLING.length) saveCablingData(normalizeModuleRows('CABLING', d.CABLING));
+        if (Array.isArray(d.BAST) && d.BAST.length) saveBastData(normalizeModuleRows('BAST', d.BAST));
+        if (Array.isArray(d.DELIVERY) && d.DELIVERY.length) saveDeliveryData(normalizeModuleRows('DELIVERY', d.DELIVERY));
         if (Array.isArray(d.PERMINTAAN_DANA) && d.PERMINTAAN_DANA.length) {
           localStorage.setItem('pmo_gdrive_permintaan_dana_v1', JSON.stringify(d.PERMINTAAN_DANA));
           if (typeof pdRenderCustomerGrid === 'function') pdRenderCustomerGrid();
@@ -5154,13 +5166,13 @@ return json;
   window.syncPermintaanDanaWithGDrive = async function(showFeedback = true) {
     try {
       const res = await pullModuleFromGDrive('PERMINTAAN_DANA');
-      if (Array.isArray(res.data) && res.data.length) {
+      if (Array.isArray(res.data) && res.data.length > 0) {
         localStorage.setItem(PD_KEY, JSON.stringify(res.data));
         pdDb = res.data;
         pdSelectedCustId = pdDb[0].id;
         pdSelectedHistId = pdDb[0].history?.[0]?.id || '';
       } else {
-        await pushModuleToGDrive('PERMINTAAN_DANA', pdLoadDb(), true);
+        await pushModuleToGDrive('PERMINTAAN_DANA', pdLoadDb(), false);
       }
       pdRenderAll();
       if (showFeedback) showToast('Permintaan Dana tersinkron dengan Google Drive.', 'success');
