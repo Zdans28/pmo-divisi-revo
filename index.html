@@ -105,8 +105,9 @@
               <select id="reg-jabatan" required
                 class="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-600 transition">
                 <option value="PM" selected>PM</option>
+                <option value="Manager PMO">Manager PMO</option>
                 <option value="ADMIN">ADMIN</option>
-                <option value="Estimator">Estimator</option>
+                <option value="ESTIMATOR">ESTIMATOR</option>
               </select>
             </div>
           </div>
@@ -1444,8 +1445,9 @@
             <label class="block text-xs font-semibold text-slate-700 mb-1">Jabatan</label>
             <select id="adm-new-jabatan" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-semibold">
               <option value="PM" selected>PM</option>
+              <option value="Manager PMO">Manager PMO</option>
               <option value="ADMIN">ADMIN</option>
-              <option value="Estimator">Estimator</option>
+              <option value="ESTIMATOR">ESTIMATOR</option>
             </select>
           </div>
           <div>
@@ -2680,10 +2682,12 @@ return json;
     }
 
     function normalizeJabatan_(val, fallback = 'PM') {
-      const s = String(val || '').trim().toUpperCase();
-      if (s === 'ADMIN') return 'ADMIN';
-      if (s === 'ESTIMATOR') return 'Estimator';
-      if (s === 'PM') return 'PM';
+      const s = String(val || '').trim().toUpperCase().replace(/\s+/g, ' ');
+      if (!s) return fallback;
+      if (s.includes('MANAGER') || s === 'MANAGER PMO' || s === 'PMO MANAGER') return 'Manager PMO';
+      if (s === 'ADMIN' || s === 'ADMINISTRATOR') return 'ADMIN';
+      if (s === 'ESTIMATOR') return 'ESTIMATOR';
+      if (s === 'PM' || s === 'PROJECT MANAGER') return 'PM';
       return fallback;
     }
 
@@ -2801,9 +2805,10 @@ return json;
             <td class="py-3.5 px-5 font-mono text-xs text-slate-600">${escapeHtml(u.email)}</td>
             <td class="py-3.5 px-5">
               <select onchange="updateUserJabatan('${u.id}', this.value)" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-semibold text-slate-800 cursor-pointer">
-                <option value="ADMIN" ${normalizedJabatan === 'ADMIN' ? 'selected' : ''}>ADMIN</option>
+                <option value="Manager PMO" ${normalizedJabatan === 'Manager PMO' ? 'selected' : ''}>Manager PMO</option>
                 <option value="PM" ${normalizedJabatan === 'PM' ? 'selected' : ''}>PM</option>
-                <option value="Estimator" ${normalizedJabatan === 'Estimator' ? 'selected' : ''}>Estimator</option>
+                <option value="ADMIN" ${normalizedJabatan === 'ADMIN' ? 'selected' : ''}>ADMIN</option>
+                <option value="ESTIMATOR" ${normalizedJabatan === 'ESTIMATOR' ? 'selected' : ''}>ESTIMATOR</option>
               </select>
             </td>
             <td class="py-3.5 px-5 text-xs text-slate-600 whitespace-nowrap">${escapeHtml(u.lastLoginAt || '-')}</td>
@@ -3366,6 +3371,31 @@ return json;
       a.click();
     }
 
+    /* Resolver Nama Pemegang Jabatan Manager PMO */
+    function resolveManagerPmoName_() {
+      const users = getUsers();
+      const mgr = users.find(u => normalizeJabatan_(u.jabatan, '') === 'Manager PMO');
+      return (mgr && mgr.name) ? mgr.name : 'May Ratu Rahayu';
+    }
+
+    /* Resolver Nama Lengkap PM 1 berdasarkan akun login yang terdaftar */
+    function resolvePm1FullName_(pm1Raw) {
+      const raw = String(pm1Raw || '').trim();
+      if (!raw || raw === '-') return '-';
+      const keywords = extractNameKeywords_(raw);
+      if (!keywords.length) return raw;
+      const users = getUsers();
+      const matchedUser = users.find(u => {
+        const uName = String(u.name || '').trim();
+        if (!uName) return false;
+        const uTokens = uName.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(Boolean);
+        return keywords.some(kw =>
+          uTokens.some(ut => ut === kw || (kw.length >= 3 && (ut.startsWith(kw) || kw.startsWith(ut))))
+        );
+      });
+      return matchedUser ? matchedUser.name : raw;
+    }
+
     /* EXPORT PDF PER PROYEK SESUAI HEADER GAMBAR (PROJECT MANAGEMENT OFFICE) */
     async function downloadProjectPDF(itemId) {
       const item = getData().find(i => i.id === itemId);
@@ -3483,19 +3513,19 @@ return json;
                   <div style="font-weight:600;color:#334155;">Account Manager (AM),</div>
                   <div style="height:48px;"></div>
                   <div style="font-weight:700;text-decoration:underline;color:#0F172A;">${escapeHtml(item.am || '-')}</div>
-                  <div style="font-size:9.5px;color:#64748B;margin-top:2px;">Project Management Office</div>
+                  <div style="font-size:9.5px;color:#64748B;margin-top:2px;">Account Manager</div>
                 </td>
                 <td style="width:33.33%;text-align:center;padding:6px;vertical-align:top;">
                   <div style="font-weight:600;color:#334155;">Project Manager (PM 1),</div>
                   <div style="height:48px;"></div>
-                  <div style="font-weight:700;text-decoration:underline;color:#0F172A;">${escapeHtml(item.pm1 || '-')}</div>
-                  <div style="font-size:9.5px;color:#64748B;margin-top:2px;">Project Management Office</div>
+                  <div style="font-weight:700;text-decoration:underline;color:#0F172A;">${escapeHtml(resolvePm1FullName_(item.pm1))}</div>
+                  <div style="font-size:9.5px;color:#64748B;margin-top:2px;">Project Manager</div>
                 </td>
                 <td style="width:33.33%;text-align:center;padding:6px;vertical-align:top;">
                   <div style="font-weight:600;color:#334155;">Mengetahui,</div>
                   <div style="height:48px;"></div>
-                  <div style="font-weight:700;text-decoration:underline;color:#0F172A;">${escapeHtml(item.pm1 || 'PMO Head')}</div>
-                  <div style="font-size:9.5px;color:#64748B;margin-top:2px;">Project Management Office</div>
+                  <div style="font-weight:700;text-decoration:underline;color:#0F172A;">${escapeHtml(resolveManagerPmoName_())}</div>
+                  <div style="font-size:9.5px;color:#64748B;margin-top:2px;">Manager PMO</div>
                 </td>
               </tr>
             </table>
