@@ -448,7 +448,7 @@
             <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">PM ACTIVITY — PMO DIVISI (<span id="pm-header-year">2026</span>)</h1>
             <p class="text-xs text-slate-500 mt-1 flex flex-wrap items-center gap-1.5">
               <span id="ws-sync-dot" class="w-2 h-2 rounded-full bg-emerald-600"></span>
-              <span id="ws-sync-label">One Team, One Track, On Budget • Google Drive Sync</span>
+              <span id="ws-sync-label">One Team, One Track, On Budget • Server Sync</span>
               <span id="ws-last-sync-time" class="text-[11px] text-slate-400"></span>
             </p>
           </div>
@@ -468,7 +468,7 @@
               <svg id="icon-sync-now" class="w-4 h-4 text-red-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
               </svg>
-              <span>Sinkronkan GDrive</span>
+              <span>Sinkronkan Server</span>
             </button>
             <button id="btn-export-pm-csv" onclick="exportCSV()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 font-semibold text-xs sm:text-sm transition cursor-pointer">
               Export CSV
@@ -599,8 +599,8 @@
           <div class="clean-card rounded-2xl p-5 bg-white space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
               <div>
-                <h2 class="text-base font-bold text-slate-900">Arsip Minutes of Meeting (MOM) — Google Drive</h2>
-                <p class="text-xs text-slate-500 mt-0.5">Upload file hasil MOM proyek ke folder Google Drive MOM, lalu preview atau download langsung kapan saja.</p>
+                <h2 class="text-base font-bold text-slate-900">Arsip Minutes of Meeting (MOM) — Server</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Upload file hasil MOM proyek ke Server, lalu preview atau download langsung kapan saja.</p>
               </div>
               <a id="btn-open-mom-gdrive" href="https://drive.google.com" target="_blank" rel="noopener noreferrer"
                 class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition inline-flex items-center gap-1.5 self-start">
@@ -686,7 +686,7 @@
             </div>
             <div class="flex items-center gap-2">
               <button onclick="syncPermintaanDanaWithGDrive(true)" class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-xs sm:text-sm font-semibold cursor-pointer transition">
-                Sinkronkan GDrive
+                Sinkronkan Server
               </button>
               <button onclick="pdOpenNewCustomerModal()" class="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-semibold cursor-pointer transition shadow-2xs">
                 + Tambah Cust Baru
@@ -980,7 +980,7 @@
             <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">PO-PROJ — PMO DIVISI</h1>
             <p class="text-xs text-slate-500 mt-1 flex flex-wrap items-center gap-1.5">
               <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
-              <span id="po-sync-label">One Team, One Track, On Budget • Folder GDrive PO-PROJ</span>
+              <span id="po-sync-label">One Team, One Track, On Budget • Tersinkron ke Server</span>
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-2.5">
@@ -1060,7 +1060,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
           <div>
             <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">ADM LOG ACTIVITY — PMO DIVISI</h1>
-            <p class="text-xs text-slate-500 mt-1"><span id="admlog-sync-label">One Team, One Track, On Budget • Folder GDrive ADM LOG ACTIVITY</span></p>
+            <p class="text-xs text-slate-500 mt-1"><span id="admlog-sync-label">One Team, One Track, On Budget • Tersinkron ke Server</span></p>
           </div>
           <div class="flex flex-wrap items-center gap-2.5">
             <button onclick="syncAdmLogWithGDrive(true)" class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 font-semibold text-sm transition cursor-pointer">
@@ -1143,7 +1143,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
           <div>
             <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">ESTIMATOR ACTIVITY — PMO DIVISI</h1>
-            <p class="text-xs text-slate-500 mt-1"><span id="est-sync-label">One Team, One Track, On Budget • Folder GDrive ESTIMATOR ACTIVITY</span></p>
+            <p class="text-xs text-slate-500 mt-1"><span id="est-sync-label">One Team, One Track, On Budget • Tersinkron ke Server</span></p>
           </div>
           <div class="flex flex-wrap items-center gap-2.5">
             <button onclick="syncEstimatorWithGDrive(true)" class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 font-semibold text-sm transition cursor-pointer">Sinkronkan ESTIMATOR</button>
@@ -1203,7 +1203,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
           <div>
             <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">CABLING — SCHEDULE &amp; PENUGASAN TIM REVO</h1>
-            <p class="text-xs text-slate-500 mt-1"><span id="cab-sync-label">One Team, One Track, On Budget • Folder GDrive CABLING</span></p>
+            <p class="text-xs text-slate-500 mt-1"><span id="cab-sync-label">One Team, One Track, On Budget • Tersinkron ke Server</span></p>
           </div>
           <div class="flex flex-wrap items-center gap-2.5">
             <button onclick="syncCablingWithGDrive(true)" class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 font-semibold text-sm transition cursor-pointer">Sinkronkan CABLING</button>
@@ -1259,7 +1259,7 @@
             <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">BAST — BERITA ACARA SERAH TERIMA</h1>
             <p class="text-xs text-slate-500 mt-1 flex flex-wrap items-center gap-1.5">
               <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
-              <span id="bast-sync-label">One Team, One Track, On Budget • Terpusat di Folder Google Drive BAST</span>
+              <span id="bast-sync-label">One Team, One Track, On Budget • Tersinkron ke Server</span>
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-2.5">
@@ -1280,7 +1280,7 @@
           <div class="clean-card rounded-2xl p-4 bg-white"><p class="text-xs font-semibold text-slate-500">Total Dokumen BAST</p><p id="bast-stat-total" class="text-2xl font-extrabold text-slate-900 mt-1">0</p></div>
           <div class="clean-card rounded-2xl p-4 bg-white"><p class="text-xs font-semibold text-slate-500">Signed / Approved</p><p id="bast-stat-signed" class="text-2xl font-extrabold text-emerald-600 mt-1">0</p></div>
           <div class="clean-card rounded-2xl p-4 bg-white"><p class="text-xs font-semibold text-slate-500">Draft / Review</p><p id="bast-stat-draft" class="text-2xl font-extrabold text-amber-600 mt-1">0</p></div>
-          <div class="clean-card rounded-2xl p-4 bg-white"><p class="text-xs font-semibold text-slate-500">File PDF Terunggah di GDrive</p><p id="bast-stat-pdf" class="text-2xl font-extrabold text-sky-600 mt-1">0</p></div>
+          <div class="clean-card rounded-2xl p-4 bg-white"><p class="text-xs font-semibold text-slate-500">File PDF Terunggah di Server</p><p id="bast-stat-pdf" class="text-2xl font-extrabold text-sky-600 mt-1">0</p></div>
         </div>
 
         <div class="rounded-2xl bg-white border border-slate-200 p-3 flex flex-col lg:flex-row gap-3">
@@ -1319,7 +1319,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
           <div>
             <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">DELIVERY — QC, STIKER QC &amp; PENGIRIMAN SITE</h1>
-            <p class="text-xs text-slate-500 mt-1"><span id="del-sync-label">One Team, One Track, On Budget • Folder GDrive DELIVERY</span></p>
+            <p class="text-xs text-slate-500 mt-1"><span id="del-sync-label">One Team, One Track, On Budget • Tersinkron ke Server</span></p>
           </div>
           <div class="flex flex-wrap items-center gap-2.5">
             <button onclick="syncDeliveryWithGDrive(true)" class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 font-semibold text-sm transition cursor-pointer">Sinkronkan DELIVERY</button>
@@ -1481,7 +1481,7 @@
       <div class="px-6 py-3.5 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-3 shrink-0">
         <div>
           <h3 id="modal-doc-preview-title" class="text-base font-bold text-slate-900">Preview Dokumen</h3>
-          <p id="modal-doc-preview-sub" class="text-xs text-slate-500 mt-0.5">Menampilkan file asli dari Google Drive</p>
+          <p id="modal-doc-preview-sub" class="text-xs text-slate-500 mt-0.5">Menampilkan file asli dari Server</p>
         </div>
         <div class="flex items-center gap-2">
           <a id="btn-doc-preview-download" href="#" target="_blank" rel="noopener noreferrer"
@@ -1504,8 +1504,8 @@
     <div class="bg-white border border-slate-200 w-full max-w-2xl max-h-[90vh] flex flex-col rounded-2xl shadow-2xl overflow-hidden">
       <div class="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between shrink-0">
         <div>
-          <h3 class="text-base font-bold text-slate-900">Tambah Dokumen BAST (Upload PDF ke Google Drive)</h3>
-          <p class="text-[11px] text-slate-500 mt-0.5">Hanya menerima format <strong>.pdf</strong> dan langsung diunggah ke folder Google Drive BAST</p>
+          <h3 class="text-base font-bold text-slate-900">Tambah Dokumen BAST (Upload PDF ke Server)</h3>
+          <p class="text-[11px] text-slate-500 mt-0.5">Hanya menerima format <strong>.pdf</strong> dan langsung diunggah ke Server</p>
         </div>
         <button onclick="closeBastModal()" class="text-slate-400 hover:text-slate-700 cursor-pointer">✕</button>
       </div>
@@ -1550,7 +1550,7 @@
           <label class="block text-xs font-bold text-slate-800">Upload File BAST (Wajib Format PDF — .pdf) <span class="text-red-600">*</span></label>
           <input type="file" id="bast-pdf-upload" required accept="application/pdf,.pdf"
             class="block w-full text-xs text-slate-700 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-red-600 file:text-white hover:file:bg-red-700 cursor-pointer" />
-          <p class="text-[11px] text-slate-500">File PDF ini akan langsung tersimpan di folder Google Drive BAST dan ditampilkan persis sama saat tombol <strong>Preview</strong> maupun <strong>PDF</strong> diklik.</p>
+          <p class="text-[11px] text-slate-500">File PDF ini akan langsung tersimpan di Server dan ditampilkan persis sama saat tombol <strong>Preview</strong> maupun <strong>PDF</strong> diklik.</p>
         </div>
         <div class="pt-2 flex justify-end gap-2.5">
           <button type="button" onclick="closeBastModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold cursor-pointer">Batal</button>
@@ -1604,7 +1604,7 @@
         </div>
         <div class="pt-2 flex justify-end gap-2.5">
           <button type="button" onclick="closeDataModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold cursor-pointer">Batal</button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-sm cursor-pointer">Simpan &amp; Sinkron GDrive</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-sm cursor-pointer">Simpan &amp; Sinkron Server</button>
         </div>
       </form>
     </div>
@@ -1660,7 +1660,7 @@
         </div>
         <div class="pt-2 flex justify-end gap-2.5">
           <button type="button" onclick="closePoProjModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold cursor-pointer">Batal</button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-red-600 text-white font-semibold text-sm cursor-pointer">Simpan ke GDrive</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-red-600 text-white font-semibold text-sm cursor-pointer">Simpan ke Server</button>
         </div>
       </form>
     </div>
@@ -1693,7 +1693,7 @@
         </div>
         <div class="pt-2 flex justify-end gap-2.5">
           <button type="button" onclick="closeAdmLogModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold cursor-pointer">Batal</button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-red-600 text-white font-semibold text-sm cursor-pointer">Simpan ke GDrive</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-red-600 text-white font-semibold text-sm cursor-pointer">Simpan ke Server</button>
         </div>
       </form>
     </div>
@@ -1744,7 +1744,7 @@
         </div>
         <div class="pt-2 flex justify-end gap-2.5">
           <button type="button" onclick="closeEstimatorModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold cursor-pointer">Batal</button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-red-600 text-white font-semibold text-sm cursor-pointer">Simpan ke GDrive</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-red-600 text-white font-semibold text-sm cursor-pointer">Simpan ke Server</button>
         </div>
       </form>
     </div>
@@ -1775,7 +1775,7 @@
         </div>
         <div class="pt-2 flex justify-end gap-2.5">
           <button type="button" onclick="closeCablingModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold cursor-pointer">Batal</button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-red-600 text-white font-semibold text-sm cursor-pointer">Simpan ke GDrive</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-red-600 text-white font-semibold text-sm cursor-pointer">Simpan ke Server</button>
         </div>
       </form>
     </div>
@@ -1829,7 +1829,7 @@
         <div><label class="block text-xs font-semibold text-slate-700 mb-1">Catatan</label><textarea id="del-notes" rows="2" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm"></textarea></div>
         <div class="pt-2 flex justify-end gap-2.5">
           <button type="button" onclick="closeDeliveryModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold cursor-pointer">Batal</button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-red-600 text-white font-semibold text-sm cursor-pointer">Simpan ke GDrive</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-red-600 text-white font-semibold text-sm cursor-pointer">Simpan ke Server</button>
         </div>
       </form>
     </div>
@@ -1946,7 +1946,7 @@
       dataYear: "2026",
       availableYears: ["2026"],
       autoSync: true,
-      syncState: "Mode Lokal / Belum Terhubung GDrive",
+      syncState: "Mode Lokal / Belum Terhubung Server",
       lastSyncAt: "",
       lastSyncMessage: "Login sebagai Admin lalu buka Pengaturan Database GDrive untuk menghubungkan Web App Apps Script."
     };
@@ -2217,7 +2217,7 @@ try {
 }
 
 if (!json || !json.ok) {
-  throw new Error((json && json.error) || "Gagal membaca data dari Google Drive.");
+  throw new Error((json && json.error) || "Gagal membaca data dari Server.");
 }
 return json;
     }
@@ -2237,7 +2237,7 @@ return json;
       });
       const json = await res.json();
       if (!json || !json.ok) {
-        throw new Error((json && json.error) || 'Gagal menyimpan data ke Google Drive.');
+        throw new Error((json && json.error) || 'Gagal menyimpan data ke Server.');
       }
       return json;
     }
@@ -2549,9 +2549,9 @@ return json;
           folderId: fMap[moduleName] || '',
           items
         });
-        cfg.syncState = `Tersinkron ke Google Drive (Tahun ${cfg.dataYear})`;
+        cfg.syncState = `Tersinkron ke Server (Tahun ${cfg.dataYear})`;
         cfg.lastSyncAt = nowTimestamp();
-        cfg.lastSyncMessage = `Modul ${moduleName} tersimpan di Google Drive.`;
+        cfg.lastSyncMessage = `Modul ${moduleName} tersimpan di Server.`;
         saveConfig(cfg);
         updateConnectionBadge();
         return res;
@@ -2586,14 +2586,14 @@ return json;
         if (Array.isArray(resMom.data)) saveMomData(resMom.data);
         else await pushModuleToGDrive('MOM_DOCS', getMomData(), true);
 
-        cfg.syncState = `Tersinkron ke Google Drive (Tahun ${cfg.dataYear})`;
+        cfg.syncState = `Tersinkron ke Server (Tahun ${cfg.dataYear})`;
         cfg.lastSyncAt = nowTimestamp();
-        cfg.lastSyncMessage = `Terhubung ke folder Google Drive tahun ${cfg.dataYear}.`;
+        cfg.lastSyncMessage = `Terhubung ke Server tahun ${cfg.dataYear}.`;
         saveConfig(cfg);
         updateConnectionBadge();
         renderWorkspaceTableOnly();
         renderMomTableOnly();
-        if (showFeedback) showToast('PM ACTIVITY & MOM tersinkron dengan Google Drive.', 'success');
+        if (showFeedback) showToast('PM ACTIVITY & MOM tersinkron ke Server.', 'success');
       } catch (err) {
         if (showFeedback) showToast(err.message, 'warning');
       } finally {
@@ -2609,7 +2609,7 @@ return json;
           saveUsers(res.data);
           renderAdminView();
         }
-        if (showFeedback) showToast('Status tim online & akun diperbarui dari Google Drive.', 'success');
+        if (showFeedback) showToast('Status tim online & akun diperbarui dari Server.', 'success');
       } catch (e) {
         if (showFeedback) showToast(e.message, 'warning');
       }
@@ -2883,7 +2883,7 @@ return json;
       const cfg = getConfig();
       const yr = cfg.dataYear || '2026';
       const connected = isGDriveConfigured();
-      const statusText = connected ? `Tersinkron Google Drive (Tahun ${yr})` : `Mode Lokal • Tahun ${yr}`;
+      const statusText = connected ? `Tersinkron ke Server (Tahun ${yr})` : `Mode Lokal • Tahun ${yr}`;
       document.getElementById('ws-sync-label').textContent = `One Team, One Track, On Budget • ${statusText}`;
       document.getElementById('ws-last-sync-time').textContent = cfg.lastSyncAt ? `(${cfg.lastSyncAt})` : '';
       document.getElementById('pm-header-year').textContent = yr;
@@ -2911,6 +2911,8 @@ return json;
       document.getElementById('btn-back-to-admin')?.classList.toggle('hidden', !adminFlag);
       document.getElementById('nav-btn-gdrive-settings')?.classList.toggle('hidden', !adminFlag);
       document.getElementById('admin-sidebar-tools')?.classList.toggle('hidden', !adminFlag);
+      document.getElementById('btn-open-mom-gdrive')?.classList.toggle('hidden', !adminFlag);
+      document.getElementById('btn-open-bast-gdrive')?.classList.toggle('hidden', !adminFlag);
 
       renderYearSelectOptions();
       updateConnectionBadge();
@@ -3032,7 +3034,7 @@ return json;
           await gdrivePost({ action: 'initFolders', year: newYear });
           await pushModuleToGDrive('PM_ACTIVITY', carriedOverProjects, true);
         } catch (err) {
-          showToast(`Folder GDrive tahun ${newYear}: ${err.message}`, 'warning');
+          showToast(`Server tahun ${newYear}: ${err.message}`, 'warning');
         }
       }
 
@@ -3513,8 +3515,8 @@ return json;
         renderMomTableOnly();
         showToast(
           driveFileMeta
-            ? `MOM "${rec.fileName}" berhasil diupload ke Google Drive!`
-            : `MOM "${rec.fileName}" tersimpan lokal (hubungkan GDrive di Admin untuk sync cloud).`,
+            ? `MOM "${rec.fileName}" berhasil diupload ke Server!`
+            : `MOM "${rec.fileName}" tersimpan lokal (hubungkan Server di Admin untuk sync cloud).`,
           'success'
         );
       } catch (err) {
@@ -3612,7 +3614,7 @@ return json;
       const siteProject = document.getElementById('bast-site').value.trim() || '-';
 
       btn.disabled = true;
-      btn.textContent = 'Mengupload PDF ke GDrive...';
+      btn.textContent = 'Mengupload PDF ke Server...';
 
       try {
         const base64Data = await fileToBase64(file);
@@ -3656,8 +3658,8 @@ return json;
         renderBastTableOnly();
         showToast(
           driveMeta
-            ? `BAST & file "${rec.pdfFileName}" berhasil diupload ke Google Drive!`
-            : `BAST & file "${rec.pdfFileName}" tersimpan lokal (hubungkan GDrive di Admin untuk sync cloud).`,
+            ? `BAST & file "${rec.pdfFileName}" berhasil diupload ke Server!`
+            : `BAST & file "${rec.pdfFileName}" tersimpan lokal (hubungkan Server di Admin untuk sync cloud).`,
           'success'
         );
       } catch (err) {
@@ -3721,7 +3723,7 @@ return json;
         if (Array.isArray(res.data) && res.data.length > 0) saveBastData(res.data);
         else await pushModuleToGDrive('BAST', getBastData(), false);
         renderBastTableOnly();
-        if (showFeedback) showToast('BAST tersinkron dengan folder Google Drive BAST.', 'success');
+        if (showFeedback) showToast('BAST tersinkron ke Server.', 'success');
       } catch (e) {
         if (showFeedback) showToast(e.message, 'warning');
       }
@@ -3746,7 +3748,7 @@ return json;
 
       document.getElementById('modal-doc-preview-title').textContent = `Preview — ${title}`;
       document.getElementById('modal-doc-preview-sub').textContent = item.driveFileId
-        ? 'Menampilkan file PDF asli langsung dari Google Drive'
+        ? 'Menampilkan file PDF asli langsung dari Server'
         : 'Menampilkan file asli dari sesi unggahan lokal';
 
       const dlBtn = document.getElementById('btn-doc-preview-download');
@@ -3782,7 +3784,7 @@ return json;
         if (Array.isArray(res.data) && res.data.length > 0) savePoProjData(res.data);
         else await pushModuleToGDrive('PO_PROJ', getPoProjData(), false);
         renderPoProjTableOnly();
-        if (showFeedback) showToast('PO-PROJ tersinkron dengan Google Drive.', 'success');
+        if (showFeedback) showToast('PO-PROJ tersinkron ke Server.', 'success');
       } catch (e) { if (showFeedback) showToast(e.message, 'warning'); }
     }
     function renderPoProjTableOnly() {
@@ -3910,7 +3912,7 @@ return json;
       const idx = items.findIndex(x => x.id === rec.id); if (idx !== -1) items[idx] = rec; else items.push(rec);
       saveAdmLogData(items); closeAdmLogModal(); renderAdmLogTableOnly(); showToast('ADM Log tersimpan.', 'success'); pushModuleToGDrive('ADM_LOG_ACTIVITY', items, false);
     }
-    async function syncAdmLogWithGDrive(showFeedback = true) { try { const res = await pullModuleFromGDrive('ADM_LOG_ACTIVITY'); if (Array.isArray(res.data) && res.data.length > 0) saveAdmLogData(res.data); else await pushModuleToGDrive('ADM_LOG_ACTIVITY', getAdmLogData(), false); renderAdmLogTableOnly(); if (showFeedback) showToast('ADM LOG tersinkron dengan Google Drive.', 'success'); } catch (e) { if (showFeedback) showToast(e.message, 'warning'); } }
+    async function syncAdmLogWithGDrive(showFeedback = true) { try { const res = await pullModuleFromGDrive('ADM_LOG_ACTIVITY'); if (Array.isArray(res.data) && res.data.length > 0) saveAdmLogData(res.data); else await pushModuleToGDrive('ADM_LOG_ACTIVITY', getAdmLogData(), false); renderAdmLogTableOnly(); if (showFeedback) showToast('ADM LOG ACTIVITY tersinkron ke Server.', 'success'); } catch (e) { if (showFeedback) showToast(e.message, 'warning'); } }
     function exportAdmLogCSV() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([itemsToCsvString(getAdmLogData())], { type: 'text/csv;charset=utf-8;' })); a.download = 'ADM_LOG.csv'; a.click(); }
     async function downloadAdmLogReportPDF(type) {
       if (typeof html2pdf === 'undefined') return;
@@ -3983,7 +3985,7 @@ return json;
       const idx = items.findIndex(x => x.id === rec.id); if (idx !== -1) items[idx] = rec; else items.unshift(rec);
       saveEstimatorData(items); closeEstimatorModal(); renderEstimatorTableOnly(); showToast('Estimasi tersimpan.', 'success'); pushModuleToGDrive('ESTIMATOR_ACTIVITY', items, false);
     }
-    async function syncEstimatorWithGDrive(showFeedback = true) { try { const res = await pullModuleFromGDrive('ESTIMATOR_ACTIVITY'); if (Array.isArray(res.data) && res.data.length > 0) saveEstimatorData(res.data); else await pushModuleToGDrive('ESTIMATOR_ACTIVITY', getEstimatorData(), false); renderEstimatorTableOnly(); if (showFeedback) showToast('ESTIMATOR tersinkron dengan Google Drive.', 'success'); } catch (e) { if (showFeedback) showToast(e.message, 'warning'); } }
+    async function syncEstimatorWithGDrive(showFeedback = true) { try { const res = await pullModuleFromGDrive('ESTIMATOR_ACTIVITY'); if (Array.isArray(res.data) && res.data.length > 0) saveEstimatorData(res.data); else await pushModuleToGDrive('ESTIMATOR_ACTIVITY', getEstimatorData(), false); renderEstimatorTableOnly(); if (showFeedback) showToast('ESTIMATOR ACTIVITY tersinkron ke Server.', 'success'); } catch (e) { if (showFeedback) showToast(e.message, 'warning'); } }
     function exportEstimatorCSV() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([itemsToCsvString(getEstimatorData())], { type: 'text/csv;charset=utf-8;' })); a.download = 'ESTIMATOR.csv'; a.click(); }
 
     function classifyCablingPeriod(item) {
@@ -4046,7 +4048,7 @@ return json;
       const idx = items.findIndex(x => x.id === rec.id); if (idx !== -1) items[idx] = rec; else items.unshift(rec);
       saveCablingData(items); closeCablingModal(); renderCablingTableOnly(); showToast('Schedule Cabling tersimpan.', 'success'); pushModuleToGDrive('CABLING', items, false);
     }
-    async function syncCablingWithGDrive(showFeedback = true) { try { const res = await pullModuleFromGDrive('CABLING'); if (Array.isArray(res.data) && res.data.length > 0) saveCablingData(res.data); else await pushModuleToGDrive('CABLING', getCablingData(), false); renderCablingTableOnly(); if (showFeedback) showToast('CABLING tersinkron dengan Google Drive.', 'success'); } catch (e) { if (showFeedback) showToast(e.message, 'warning'); } }
+    async function syncCablingWithGDrive(showFeedback = true) { try { const res = await pullModuleFromGDrive('CABLING'); if (Array.isArray(res.data) && res.data.length > 0) saveCablingData(res.data); else await pushModuleToGDrive('CABLING', getCablingData(), false); renderCablingTableOnly(); if (showFeedback) showToast('CABLING tersinkron ke Server.', 'success'); } catch (e) { if (showFeedback) showToast(e.message, 'warning'); } }
     function exportCablingCSV() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([itemsToCsvString(getCablingData())], { type: 'text/csv;charset=utf-8;' })); a.download = 'CABLING.csv'; a.click(); }
 
     /* DELIVERY */
@@ -4124,7 +4126,7 @@ return json;
       const sanitized = items.map(x => ({ ...x, qcPhotoUrl: x.qcPhotoUrl ? '[Uploaded]' : '', doPhotoUrl: x.doPhotoUrl ? '[Uploaded]' : '' }));
       pushModuleToGDrive('DELIVERY', sanitized, false);
     }
-    async function syncDeliveryWithGDrive(showFeedback = true) { try { const res = await pullModuleFromGDrive('DELIVERY'); if (Array.isArray(res.data) && res.data.length > 0) saveDeliveryData(res.data); else await pushModuleToGDrive('DELIVERY', getDeliveryData(), false); renderDeliveryTableOnly(); if (showFeedback) showToast('DELIVERY tersinkron dengan Google Drive.', 'success'); } catch (e) { if (showFeedback) showToast(e.message, 'warning'); } }
+    async function syncDeliveryWithGDrive(showFeedback = true) { try { const res = await pullModuleFromGDrive('DELIVERY'); if (Array.isArray(res.data) && res.data.length > 0) saveDeliveryData(res.data); else await pushModuleToGDrive('DELIVERY', getDeliveryData(), false); renderDeliveryTableOnly(); if (showFeedback) showToast('DELIVERY tersinkron ke Server.', 'success'); } catch (e) { if (showFeedback) showToast(e.message, 'warning'); } }
     function openQcStickerModal(id) {
       const it = getDeliveryData().find(x => x.id === id); if (!it) return;
       activeQcStickerItemId = id;
@@ -4151,7 +4153,7 @@ return json;
     function openConfirmModal(action, targetId = null) {
       pendingConfirmAction = action; pendingDeleteId = targetId;
       document.getElementById('confirm-title').textContent = action === 'reset' ? 'Reset Demo Data?' : 'Hapus Data Terpilih?';
-      document.getElementById('confirm-desc').textContent = action === 'reset' ? 'Seluruh cache lokal dikembalikan ke kondisi awal.' : 'Data yang dihapus akan diperbarui ke Google Drive.';
+      document.getElementById('confirm-desc').textContent = action === 'reset' ? 'Seluruh cache lokal dikembalikan ke kondisi awal.' : 'Data yang dihapus akan diperbarui ke Server.';
       document.getElementById('modal-confirm').classList.remove('hidden');
     }
     function closeConfirmModal() { document.getElementById('modal-confirm').classList.add('hidden'); pendingConfirmAction = null; pendingDeleteId = null; }
@@ -4800,9 +4802,9 @@ return json;
           custName: custObj.cust,
           customerData: custObj
         });
-        showToast(`Folder & file GDrive "${res.folderName}" siap untuk ${custObj.cust}.`, 'success');
+        showToast(`Data "${res.folderName}" tersinkron ke Server untuk ${custObj.cust}.`, 'success');
       } catch (err) {
-        showToast(`Info GDrive folder "${custObj.cust}": ${err.message}`, 'warning');
+        showToast(`Info Server "${custObj.cust}": ${err.message}`, 'warning');
       }
     }
   }
@@ -5184,7 +5186,7 @@ return json;
         await pushModuleToGDrive('PERMINTAAN_DANA', pdLoadDb(), false);
       }
       pdRenderAll();
-      if (showFeedback) showToast('Permintaan Dana tersinkron dengan Google Drive.', 'success');
+      if (showFeedback) showToast('PERMINTAAN DANA tersinkron ke Server.', 'success');
     } catch (e) {
       if (showFeedback) showToast(e.message, 'warning');
     }
