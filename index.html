@@ -3385,6 +3385,15 @@ return json;
     function resolvePm1FullName_(pm1Raw) {
       const raw = String(pm1Raw || '').trim();
       if (!raw || raw === '-') return '-';
+      const rawLower = raw.toLowerCase();
+      if (rawLower === 'may' || rawLower.startsWith('may ')) {
+        const users = getUsers();
+        const mayUser = users.find(u => {
+          const n = String(u.name || '').trim().toLowerCase();
+          return n === 'may' || n.startsWith('may ') || n.includes('may ratu');
+        });
+        return (mayUser && mayUser.name) ? mayUser.name : 'May Ratu Rahayu';
+      }
       const keywords = extractNameKeywords_(raw);
       if (!keywords.length) return raw;
       const users = getUsers();
