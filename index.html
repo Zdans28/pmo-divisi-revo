@@ -101,40 +101,22 @@
                 class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm text-slate-900 placeholder-slate-400 tracking-widest focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-600 transition" />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Role yang Diajukan</label>
-              <select id="reg-role" required
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Jabatan</label>
+              <select id="reg-jabatan" required
                 class="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-600 transition">
-                <option value="Member" selected>Member</option>
-                <option value="Admin">Admin</option>
+                <option value="PM" selected>PM</option>
+                <option value="ADMIN">ADMIN</option>
+                <option value="Estimator">Estimator</option>
               </select>
             </div>
           </div>
           <p class="text-[11px] text-slate-500 leading-relaxed bg-amber-50 border border-amber-200/80 rounded-lg p-2.5">
-            Akun baru berstatus <span class="text-amber-700 font-semibold">Pending</span> sampai di-ACC oleh Admin.
+            Akun baru otomatis terdaftar sebagai <span class="font-semibold text-slate-800">Member</span> dengan status <span class="text-amber-700 font-semibold">Pending</span> sampai di-ACC oleh Admin.
           </p>
           <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-sm shadow-xs transition cursor-pointer">
             Ajukan Pendaftaran
           </button>
         </form>
-      </div>
-    </div>
-
-    <div class="mt-5 w-full max-w-md clean-card rounded-2xl p-4 space-y-3 text-xs">
-      <div class="flex items-center justify-between pb-2 border-b border-slate-100">
-        <span class="font-semibold text-slate-700">Akun Demo Cepat</span>
-        <button onclick="openConfirmModal('reset')" class="text-[11px] font-medium text-slate-400 hover:text-red-600 underline underline-offset-2 transition cursor-pointer">
-          Reset Demo
-        </button>
-      </div>
-      <div class="grid grid-cols-2 gap-2">
-        <button onclick="fillDemoCredentials('admin@tim.com', '1234', 'Admin')" class="px-3 py-2 rounded-xl bg-red-50/70 hover:bg-red-50 border border-red-200/80 text-left transition cursor-pointer">
-          <div class="font-bold text-red-700">Admin</div>
-          <div class="text-[10px] text-slate-500 font-mono truncate">admin@tim.com • 1234</div>
-        </button>
-        <button onclick="fillDemoCredentials('zidane@revo.co.id', '1111', 'Member (Zidane)')" class="px-3 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-left transition cursor-pointer">
-          <div class="font-bold text-slate-800">Member (Zidane)</div>
-          <div class="text-[10px] text-slate-500 font-mono truncate">zidane@revo.co.id • 1111</div>
-        </button>
       </div>
     </div>
   </main>
@@ -159,7 +141,7 @@
       <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-left space-y-2.5 mb-6 text-sm">
         <div class="flex justify-between"><span class="text-slate-500">Nama Lengkap</span><span id="wait-user-name" class="font-semibold text-slate-900">-</span></div>
         <div class="flex justify-between"><span class="text-slate-500">Email</span><span id="wait-user-email" class="font-mono text-slate-700 text-xs sm:text-sm">-</span></div>
-        <div class="flex justify-between"><span class="text-slate-500">Role Diajukan</span><span id="wait-user-role" class="font-semibold text-red-600">-</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Jabatan (Akses: Member)</span><span id="wait-user-role" class="font-semibold text-red-600">-</span></div>
       </div>
 
       <div class="flex flex-col sm:flex-row gap-3">
@@ -255,8 +237,9 @@
                 <th class="py-3.5 px-5 font-semibold">Status Online</th>
                 <th class="py-3.5 px-5 font-semibold">Nama Lengkap</th>
                 <th class="py-3.5 px-5 font-semibold">Email</th>
+                <th class="py-3.5 px-5 font-semibold">Jabatan</th>
                 <th class="py-3.5 px-5 font-semibold">Login Terakhir</th>
-                <th class="py-3.5 px-5 font-semibold">Role (Member / Admin)</th>
+                <th class="py-3.5 px-5 font-semibold">Role Akses</th>
                 <th class="py-3.5 px-5 font-semibold">Status Akun</th>
                 <th class="py-3.5 px-5 font-semibold text-right">Aksi</th>
               </tr>
@@ -1452,10 +1435,18 @@
           <label class="block text-xs font-semibold text-slate-700 mb-1">Email Perusahaan</label>
           <input type="email" id="adm-new-email" required placeholder="nama@revo.co.id" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
         </div>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">PIN Akses (4–6 digit)</label>
             <input type="text" id="adm-new-pin" required pattern="[0-9]{4,6}" maxlength="6" placeholder="1234" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-mono" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Jabatan</label>
+            <select id="adm-new-jabatan" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-semibold">
+              <option value="PM" selected>PM</option>
+              <option value="ADMIN">ADMIN</option>
+              <option value="Estimator">Estimator</option>
+            </select>
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Role Akses</label>
@@ -2028,10 +2019,7 @@
        DATA AWAL & ROLE (HANYA 'Admin' DAN 'Member')
     ======================================================================== */
     const DEFAULT_USERS = [
-      { id: 'USR-001', name: 'Admin PMO', email: 'admin@tim.com', pin: '1234', role: 'Admin', status: 'Active', isOnline: false, lastLoginAt: '08 Des 2026, 08:00', lastSeenAt: Date.now() },
-      { id: 'USR-002', name: 'Zidane Pratama', email: 'zidane@revo.co.id', pin: '1111', role: 'Member', status: 'Active', isOnline: true, lastLoginAt: '08 Des 2026, 08:30', lastSeenAt: Date.now() },
-      { id: 'USR-003', name: 'Budi Santoso', email: 'budi@revo.co.id', pin: '2222', role: 'Member', status: 'Active', isOnline: false, lastLoginAt: '07 Des 2026, 17:10', lastSeenAt: 0 },
-      { id: 'USR-004', name: 'Andi Saputra', email: 'andi@revo.co.id', pin: '5555', role: 'Member', status: 'Pending', isOnline: false, lastLoginAt: '-', lastSeenAt: 0 }
+      { id: 'USR-001', name: 'Admin PMO', email: 'admin@revo.co.id', pin: '1234', role: 'Admin', jabatan: 'ADMIN', status: 'Active', isOnline: false, lastLoginAt: '-', lastSeenAt: 0 }
     ];
 
     const DEFAULT_DATA = [
@@ -2676,12 +2664,7 @@ return json;
         : 'py-3.5 text-sm font-semibold transition-all border-b-2 border-transparent text-slate-500 hover:text-slate-800 cursor-pointer';
     }
 
-    function fillDemoCredentials(email, pin, label) {
-      switchAuthTab('login');
-      document.getElementById('login-email').value = email;
-      document.getElementById('login-pin').value = pin;
-      showToast(`Akun ${label} diisi otomatis.`, 'info');
-    }
+
 
     function handleLogin(e) {
       e.preventDefault();
@@ -2696,17 +2679,26 @@ return json;
       renderApp();
     }
 
+    function normalizeJabatan_(val, fallback = 'PM') {
+      const s = String(val || '').trim().toUpperCase();
+      if (s === 'ADMIN') return 'ADMIN';
+      if (s === 'ESTIMATOR') return 'Estimator';
+      if (s === 'PM') return 'PM';
+      return fallback;
+    }
+
     function handleRegister(e) {
       e.preventDefault();
       const name = document.getElementById('reg-name').value.trim();
       const email = document.getElementById('reg-email').value.trim();
       const pin = document.getElementById('reg-pin').value.trim();
-      const role = document.getElementById('reg-role').value === 'Admin' ? 'Admin' : 'Member';
+      const jabatan = normalizeJabatan_(document.getElementById('reg-jabatan').value, 'PM');
+      const role = 'Member'; // Otomatis menjadi Member/User; Admin dibuat/ditetapkan langsung oleh Admin
       const users = getUsers();
       if (users.some(u => u.email.toLowerCase() === email.toLowerCase())) { showToast('Email sudah terdaftar.', 'error'); return; }
       const newUser = {
-        id: 'USR-' + String(users.length + 1).padStart(3, '0'),
-        name, email, pin, role,
+        id: 'USR-' + String(Date.now()).slice(-5),
+        name, email, pin, role, jabatan,
         status: 'Pending',
         isOnline: true,
         lastLoginAt: nowTimestamp(),
@@ -2717,7 +2709,7 @@ return json;
       pushModuleToGDrive('USERS', users, true);
       setSessionEmail(newUser.email);
       document.getElementById('form-register').reset();
-      showToast('Pendaftaran terkirim! Menunggu persetujuan Admin.', 'info');
+      showToast('Pendaftaran terkirim sebagai Member! Menunggu persetujuan Admin.', 'info');
       renderApp();
     }
 
@@ -2734,7 +2726,8 @@ return json;
     function renderWaitingView(user) {
       document.getElementById('wait-user-name').textContent = user.name;
       document.getElementById('wait-user-email').textContent = user.email;
-      document.getElementById('wait-user-role').textContent = user.role;
+      const jab = normalizeJabatan_(user.jabatan, 'PM');
+      document.getElementById('wait-user-role').textContent = `${jab} (Member)`;
     }
 
     function checkApprovalStatus() {
@@ -2779,15 +2772,18 @@ return json;
       if (activeAdminTab === 'pending') list = pendingList;
       else if (activeAdminTab === 'online') list = users.filter(isUserCurrentlyOnline);
 
+      const currentSession = (getSessionEmail() || '').toLowerCase();
       const tbody = document.getElementById('admin-user-tbody');
       if (!list.length) {
-        tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-slate-400 text-sm">Tidak ada data anggota tim pada filter ini.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="py-10 text-center text-slate-400 text-sm">Tidak ada data anggota tim pada filter ini.</td></tr>`;
         return;
       }
 
       tbody.innerHTML = list.map(u => {
         const online = isUserCurrentlyOnline(u);
         const normalizedRole = isUserAdmin(u) ? 'Admin' : 'Member';
+        const normalizedJabatan = normalizeJabatan_(u.jabatan, normalizedRole === 'Admin' ? 'ADMIN' : 'PM');
+        const isSelf = String(u.email || '').toLowerCase() === currentSession;
         const onlineBadge = online
           ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200"><span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>Online</span>`
           : `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-500 border border-slate-200"><span class="w-2 h-2 rounded-full bg-slate-400"></span>Offline</span>`;
@@ -2803,6 +2799,13 @@ return json;
             <td class="py-3.5 px-5 whitespace-nowrap">${onlineBadge}</td>
             <td class="py-3.5 px-5 font-semibold text-slate-900">${escapeHtml(u.name)}</td>
             <td class="py-3.5 px-5 font-mono text-xs text-slate-600">${escapeHtml(u.email)}</td>
+            <td class="py-3.5 px-5">
+              <select onchange="updateUserJabatan('${u.id}', this.value)" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-semibold text-slate-800 cursor-pointer">
+                <option value="ADMIN" ${normalizedJabatan === 'ADMIN' ? 'selected' : ''}>ADMIN</option>
+                <option value="PM" ${normalizedJabatan === 'PM' ? 'selected' : ''}>PM</option>
+                <option value="Estimator" ${normalizedJabatan === 'Estimator' ? 'selected' : ''}>Estimator</option>
+              </select>
+            </td>
             <td class="py-3.5 px-5 text-xs text-slate-600 whitespace-nowrap">${escapeHtml(u.lastLoginAt || '-')}</td>
             <td class="py-3.5 px-5">
               <select onchange="updateUserRole('${u.id}', this.value)" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-bold text-slate-800 cursor-pointer">
@@ -2816,6 +2819,7 @@ return json;
                 ? `<button onclick="updateUserStatus('${u.id}', 'Active')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold text-xs cursor-pointer">ACC</button>
                    <button onclick="updateUserStatus('${u.id}', 'Rejected')" class="px-3 py-1.5 rounded-lg bg-red-50 text-red-700 border border-red-200 font-semibold text-xs cursor-pointer">Tolak</button>`
                 : `<button onclick="updateUserStatus('${u.id}', '${u.status === 'Active' ? 'Disabled' : 'Active'}')" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-semibold cursor-pointer">${u.status === 'Active' ? 'Nonaktifkan' : 'Aktifkan'}</button>`}
+              ${!isSelf ? `<button onclick="deleteUserAccount('${u.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-600 text-red-700 hover:text-white border border-red-200 text-xs font-semibold cursor-pointer">Hapus</button>` : ''}
             </td>
           </tr>
         `;
@@ -2846,11 +2850,38 @@ return json;
 
     function openAdminCreateUserModal() { document.getElementById('modal-admin-create-user').classList.remove('hidden'); }
     function closeAdminCreateUserModal() { document.getElementById('modal-admin-create-user').classList.add('hidden'); }
+    function updateUserJabatan(id, newJabatan) {
+      const users = getUsers();
+      const idx = users.findIndex(x => x.id === id);
+      if (idx === -1) return;
+      users[idx].jabatan = normalizeJabatan_(newJabatan, 'PM');
+      saveUsers(users);
+      renderAdminView();
+      pushModuleToGDrive('USERS', users, true);
+      showToast(`Jabatan ${users[idx].name} diubah menjadi ${users[idx].jabatan}.`, 'success');
+    }
+
+    function deleteUserAccount(id) {
+      const users = getUsers();
+      const target = users.find(x => x.id === id);
+      if (!target) return;
+      if (String(target.email || '').toLowerCase() === (getSessionEmail() || '').toLowerCase()) {
+        showToast('Tidak dapat menghapus akun yang sedang login.', 'error');
+        return;
+      }
+      const rem = users.filter(x => x.id !== id);
+      saveUsers(rem);
+      renderAdminView();
+      pushModuleToGDrive('USERS', rem, true);
+      showToast(`Akun ${target.name} dihapus.`, 'info');
+    }
+
     function handleAdminCreateUser(e) {
       e.preventDefault();
       const name = document.getElementById('adm-new-name').value.trim();
       const email = document.getElementById('adm-new-email').value.trim();
       const pin = document.getElementById('adm-new-pin').value.trim();
+      const jabatan = normalizeJabatan_(document.getElementById('adm-new-jabatan').value, 'PM');
       const role = document.getElementById('adm-new-role').value === 'Admin' ? 'Admin' : 'Member';
       const users = getUsers();
       if (users.some(u => u.email.toLowerCase() === email.toLowerCase())) {
@@ -2858,18 +2889,21 @@ return json;
         return;
       }
       users.push({
-        id: 'USR-' + String(users.length + 1).padStart(3, '0'),
-        name, email, pin, role,
+        id: 'USR-' + String(Date.now()).slice(-5),
+        name, email, pin, role, jabatan,
         status: 'Active',
         isOnline: false,
         lastLoginAt: '-',
         lastSeenAt: 0
       });
       saveUsers(users);
+      document.getElementById('adm-new-name').value = '';
+      document.getElementById('adm-new-email').value = '';
+      document.getElementById('adm-new-pin').value = '';
       closeAdminCreateUserModal();
       renderAdminView();
       pushModuleToGDrive('USERS', users, true);
-      showToast(`Akun ${name} (${role}) berhasil dibuat.`, 'success');
+      showToast(`Akun ${name} (${jabatan} • ${role}) berhasil dibuat.`, 'success');
     }
 
     /* ========================================================================
@@ -2904,7 +2938,8 @@ return json;
       const adminFlag = isUserAdmin(user);
       document.getElementById('ws-user-name').textContent = user.name;
       document.getElementById('ws-user-email').textContent = user.email;
-      document.getElementById('ws-user-role-badge').textContent = adminFlag ? 'Admin' : 'Member';
+      const userJabatan = normalizeJabatan_(user.jabatan, adminFlag ? 'ADMIN' : 'PM');
+      document.getElementById('ws-user-role-badge').textContent = `${adminFlag ? 'Admin' : 'Member'} • ${userJabatan}`;
       document.getElementById('ws-avatar').textContent = user.name.charAt(0).toUpperCase();
 
       // Sembunyikan seluruh pengaturan & panel admin jika user adalah Member biasa
