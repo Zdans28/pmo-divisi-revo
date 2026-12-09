@@ -1083,8 +1083,8 @@
             <div class="flex items-center gap-1.5">
               <label for="admlog-filter-year" class="text-xs font-semibold text-slate-600">Tahun:</label>
               <select id="admlog-filter-year" onchange="renderAdmLogTableOnly()" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-bold text-slate-800 cursor-pointer">
-                <option value="Semua">Semua Tahun</option>
-                <option value="2026" selected>2026</option>
+                <option value="Semua" selected>Semua Tahun</option>
+                <option value="2026">2026</option>
                 <option value="2025">2025</option>
                 <option value="2027">2027</option>
               </select>
@@ -1092,7 +1092,7 @@
             <div class="flex items-center gap-1.5">
               <label for="admlog-filter-month" class="text-xs font-semibold text-slate-600">Bulan:</label>
               <select id="admlog-filter-month" onchange="renderAdmLogTableOnly()" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-bold text-slate-800 cursor-pointer">
-                <option value="Semua">Semua Bulan</option>
+                <option value="Semua" selected>Semua Bulan</option>
                 <option value="01">Januari</option><option value="02">Februari</option><option value="03">Maret</option>
                 <option value="04">April</option><option value="05">Mei</option><option value="06">Juni</option>
                 <option value="07">Juli</option><option value="08">Agustus</option><option value="09">September</option>
@@ -1114,9 +1114,9 @@
         </div>
 
         <div class="clean-card rounded-2xl overflow-hidden bg-white">
-          <div class="overflow-x-auto">
+          <div class="overflow-x-auto overflow-y-scroll" style="max-height: calc(100vh - 380px); min-height: 300px;">
             <table class="w-full text-left border-collapse">
-              <thead>
+              <thead class="sticky top-0 z-10 bg-slate-100 shadow-[0_1px_0_0_#CBD5E1]">
                 <tr class="border-b border-slate-300 bg-slate-100 text-[11px] uppercase tracking-wider text-slate-700 whitespace-nowrap">
                   <th class="py-3 px-3.5 font-bold border-r border-slate-200 text-center">No</th>
                   <th class="py-3 px-3.5 font-bold border-r border-slate-200">PIC Name</th>
@@ -1679,7 +1679,7 @@
           <div><label class="block text-xs font-semibold text-slate-700 mb-1">No</label><input type="number" id="admlog-no" min="1" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
           <div><label class="block text-xs font-semibold text-slate-700 mb-1">PIC Name</label><input type="text" id="admlog-pic1" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
           <div><label class="block text-xs font-semibold text-slate-700 mb-1">Start Date</label><input type="date" id="admlog-start-date" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
-          <div><label class="block text-xs font-semibold text-slate-700 mb-1">End Date</label><input type="date" id="admlog-end-date" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
+          <div><label class="block text-xs font-semibold text-slate-700 mb-1">End Date</label><input type="date" id="admlog-end-date" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
           <div><label class="block text-xs font-semibold text-slate-700 mb-1">Customer Name</label><input type="text" id="admlog-customer" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
@@ -3842,17 +3842,26 @@ return json;
     function exportPoProjCSV() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([itemsToCsvString(getPoProjData())], { type: 'text/csv;charset=utf-8;' })); a.download = 'PO_PROJ.csv'; a.click(); }
 
     function resetAdmLogFilters() { document.getElementById('admlog-filter-year').value = 'Semua'; document.getElementById('admlog-filter-month').value = 'Semua'; document.getElementById('admlog-search').value = ''; renderAdmLogTableOnly(); }
-    function parseYearMonthFlexible_(dateStr) {
+    function parseDatePartsFlexible_(dateStr) {
       const s = String(dateStr || '').trim();
-      if (!s || s === '-') return { y: '', m: '' };
+      if (!s || s === '-') return { y: '', m: '', d: '' };
+      const normYear = y => (y.length === 2 ? '20' + y : y);
       let m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
-      if (m) return { y: m[1], m: m[2].padStart(2, '0') };
-      m = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
-      if (m) return { y: m[3], m: m[2].padStart(2, '0') };
-      const months = { jan:'01', feb:'02', mar:'03', apr:'04', mei:'05', may:'05', jun:'06', jul:'07', agu:'08', aug:'08', sep:'09', okt:'10', oct:'10', nov:'11', des:'12', dec:'12' };
-      m = s.toLowerCase().match(/(\d{1,2})\s+([a-z]{3})[a-z]*\s+(\d{4})/);
-      if (m && months[m[2]]) return { y: m[3], m: months[m[2]] };
-      return { y: '', m: '' };
+      if (m) return { y: m[1], m: m[2].padStart(2, '0'), d: m[3].padStart(2, '0') };
+      m = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{2,4})/);
+      if (m) return { y: normYear(m[3]), m: m[2].padStart(2, '0'), d: m[1].padStart(2, '0') };
+      const months = { jan:'01', feb:'02', mar:'03', apr:'04', mei:'05', may:'05', jun:'06', jul:'07', agu:'08', aug:'08', agt:'08', sep:'09', okt:'10', oct:'10', nov:'11', des:'12', dec:'12' };
+      m = s.toLowerCase().match(/^(\d{1,2})[\s/-]+([a-z]{3})[a-z]*[\s/-]+(\d{2,4})/);
+      if (m && months[m[2]]) return { y: normYear(m[3]), m: months[m[2]], d: m[1].padStart(2, '0') };
+      return { y: '', m: '', d: '' };
+    }
+    function parseYearMonthFlexible_(dateStr) {
+      const p = parseDatePartsFlexible_(dateStr);
+      return { y: p.y, m: p.m };
+    }
+    function toIsoDateInput_(dateStr) {
+      const p = parseDatePartsFlexible_(dateStr);
+      return (p.y && p.m && p.d) ? `${p.y}-${p.m}-${p.d}` : '';
     }
     function getFilteredAdmLogItems() {
       const q = (document.getElementById('admlog-search')?.value || '').trim().toLowerCase();
@@ -3890,7 +3899,7 @@ return json;
     function openAdmLogModal(mode, id = null) {
       const m = document.getElementById('modal-admlog'); const today = new Date().toISOString().slice(0, 10);
       if (mode === 'add') { document.getElementById('admlog-id').value = ''; document.getElementById('admlog-no').value = getAdmLogData().length + 1; document.getElementById('admlog-pic1').value = getCurrentUser()?.name || ''; document.getElementById('admlog-start-date').value = today; document.getElementById('admlog-end-date').value = today; document.getElementById('admlog-customer').value = ''; document.getElementById('admlog-rsid').value = ''; document.getElementById('admlog-pic2').value = ''; document.getElementById('admlog-activity').value = ''; document.getElementById('admlog-highlight').value = '-'; document.getElementById('admlog-remaks').value = '-'; }
-      else { const it = getAdmLogData().find(x => x.id === id); if (!it) return; document.getElementById('admlog-id').value = it.id; document.getElementById('admlog-no').value = it.no; document.getElementById('admlog-pic1').value = it.picName; document.getElementById('admlog-start-date').value = it.startDate; document.getElementById('admlog-end-date').value = it.endDate; document.getElementById('admlog-customer').value = it.customerName; document.getElementById('admlog-rsid').value = it.rsid; document.getElementById('admlog-pic2').value = it.picName2; document.getElementById('admlog-activity').value = it.activity; document.getElementById('admlog-highlight').value = it.highlight; document.getElementById('admlog-remaks').value = it.remaks; }
+      else { const it = getAdmLogData().find(x => x.id === id); if (!it) return; document.getElementById('admlog-id').value = it.id; document.getElementById('admlog-no').value = it.no; document.getElementById('admlog-pic1').value = it.picName; document.getElementById('admlog-start-date').value = toIsoDateInput_(it.startDate) || today; document.getElementById('admlog-end-date').value = toIsoDateInput_(it.endDate); document.getElementById('admlog-customer').value = it.customerName; document.getElementById('admlog-rsid').value = it.rsid; document.getElementById('admlog-pic2').value = it.picName2; document.getElementById('admlog-activity').value = it.activity; document.getElementById('admlog-highlight').value = it.highlight; document.getElementById('admlog-remaks').value = it.remaks; }
       m.classList.remove('hidden');
     }
     function closeAdmLogModal() { document.getElementById('modal-admlog').classList.add('hidden'); }
@@ -3908,9 +3917,9 @@ return json;
       const yearVal = document.getElementById('admlog-filter-year')?.value || 'Semua';
       const monthVal = document.getElementById('admlog-filter-month')?.value || 'Semua';
       const rows = getAdmLogData().filter(i => {
-        const refDate = String(i.startDate || i.endDate || '').trim();
-        const matchYear = yearVal === 'Semua' || refDate.startsWith(yearVal);
-        const matchMonth = type === 'yearly' || monthVal === 'Semua' || (refDate.length >= 7 && refDate.slice(5, 7) === monthVal);
+        const ym = parseYearMonthFlexible_(i.startDate || i.endDate || '');
+        const matchYear = yearVal === 'Semua' || !ym.y || ym.y === yearVal;
+        const matchMonth = type === 'yearly' || monthVal === 'Semua' || !ym.m || ym.m === monthVal;
         return matchYear && matchMonth;
       });
       const rowsHtml = rows.length ? rows.map((r, idx) => `<tr><td style="border:1px solid #cbd5e1;padding:6px;">${idx + 1}</td><td style="border:1px solid #cbd5e1;padding:6px;">${escapeHtml(r.picName)}</td><td style="border:1px solid #cbd5e1;padding:6px;">${escapeHtml(r.customerName)}</td><td style="border:1px solid #cbd5e1;padding:6px;">${escapeHtml(r.rsid)}</td><td style="border:1px solid #cbd5e1;padding:6px;">${escapeHtml(r.activity)}</td></tr>`).join('') : `<tr><td colspan="5" style="border:1px solid #cbd5e1;padding:8px;">Tidak ada data.</td></tr>`;
