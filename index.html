@@ -2831,6 +2831,19 @@ return json;
       }).join('');
     }
 
+    async function syncUsersChangeToGDrive_(users, successLabel) {
+      if (!isGDriveConfigured()) {
+        showToast(`${successLabel} (mode lokal — hubungkan Web App URL di Pengaturan Database GDrive untuk push ke DB).`, 'info');
+        return;
+      }
+      try {
+        await writeModuleToDB('USERS', users, false);
+        showToast(`${successLabel} & tersinkron ke DB GDrive.`, 'success');
+      } catch (err) {
+        showToast(`${successLabel}, tetapi gagal push ke DB GDrive: ${err.message}`, 'warning');
+      }
+    }
+
     function updateUserRole(id, newRole) {
       const users = getUsers();
       const idx = users.findIndex(x => x.id === id);
@@ -2838,8 +2851,7 @@ return json;
       users[idx].role = newRole === 'Admin' ? 'Admin' : 'Member';
       saveUsers(users);
       renderAdminView();
-      pushModuleToGDrive('USERS', users, true);
-      showToast(`Role ${users[idx].name} diubah menjadi ${users[idx].role}.`, 'success');
+      syncUsersChangeToGDrive_(users, `Role ${users[idx].name} diubah menjadi ${users[idx].role}`);
     }
 
     function updateUserStatus(id, newStatus) {
@@ -2849,8 +2861,7 @@ return json;
       users[idx].status = newStatus;
       saveUsers(users);
       renderAdminView();
-      pushModuleToGDrive('USERS', users, true);
-      showToast(`Status akun ${users[idx].name}: ${newStatus}.`, 'success');
+      syncUsersChangeToGDrive_(users, `Status akun ${users[idx].name}: ${newStatus}`);
     }
 
     function openAdminCreateUserModal() { document.getElementById('modal-admin-create-user').classList.remove('hidden'); }
@@ -2862,8 +2873,7 @@ return json;
       users[idx].jabatan = normalizeJabatan_(newJabatan, 'PM');
       saveUsers(users);
       renderAdminView();
-      pushModuleToGDrive('USERS', users, true);
-      showToast(`Jabatan ${users[idx].name} diubah menjadi ${users[idx].jabatan}.`, 'success');
+      syncUsersChangeToGDrive_(users, `Jabatan ${users[idx].name} diubah menjadi ${users[idx].jabatan}`);
     }
 
     function deleteUserAccount(id) {
@@ -3378,7 +3388,7 @@ return json;
       return (mgr && mgr.name) ? mgr.name : 'May Ratu Rahayu';
     }
 
-    /* Resolver Nama Lengkap PM 1 berdasarkan akun login yang terdaftar */
+    /* Resolver Nama Lengkap PM 1 berdasarkan akun login yang terdaftar (selalu prioritaskan nama akun PM yang cocok, walau menjabat Manager PMO) */
     function resolvePm1FullName_(pm1Raw) {
       const raw = String(pm1Raw || '').trim();
       if (!raw || raw === '-') return '-';
