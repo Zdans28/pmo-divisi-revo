@@ -685,6 +685,9 @@
               </p>
             </div>
             <div class="flex items-center gap-2">
+              <button onclick="syncPermintaanDanaWithGDrive(true)" class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-xs sm:text-sm font-semibold cursor-pointer transition">
+                Sinkronkan GDrive
+              </button>
               <button onclick="pdOpenNewCustomerModal()" class="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-semibold cursor-pointer transition shadow-2xs">
                 + Tambah Cust Baru
               </button>
@@ -2317,24 +2320,257 @@ return json;
       return mapped.filter(Boolean);
     }
 
-    async function pushModuleToGDrive(moduleName, items, silent = true) {
+    function normalizePoProjRows(rows) {
+      if (!Array.isArray(rows)) return [];
+      return rows.map((r, idx) => {
+        if (!r || typeof r !== 'object') return null;
+        const ent = pickSheetVal_(r, ['ent', 'ENT'], 'REVO');
+        const poAdminSales = pickSheetVal_(r, ['poAdminSales', 'PO (Admin Sales)', 'PO Admin Sales', 'po_admin_sales'], '-');
+        const rsid = pickSheetVal_(r, ['rsid', 'RSID'], '-');
+        const sales = pickSheetVal_(r, ['sales', 'SALES', 'AM'], '-');
+        const poNumber = pickSheetVal_(r, ['poNumber', 'PO NUMBER', 'NO PO', 'NO. PO', 'po_number'], '-');
+        const custName = pickSheetVal_(r, ['custName', 'CUST NAME', 'CUSTOMER', 'Customer Name', 'cust_name'], '-');
+        const projectName = pickSheetVal_(r, ['projectName', 'PROJECT NAME', 'PROJECT', 'project_name'], '-');
+        const qty = pickSheetVal_(r, ['qty', 'QTY'], '-');
+        const service = pickSheetVal_(r, ['service', 'SERVICE'], '-');
+        const maintenance = pickSheetVal_(r, ['maintenance', 'MAINTENANCE'], '-');
+        const srvCoverage = pickSheetVal_(r, ['srvCoverage', 'SRV COVERAGE', 'SERVICE COVERAGE', 'srv_coverage'], '-');
+        const prAdminPm = pickSheetVal_(r, ['prAdminPm', 'PR (Admin PM)', 'PR Admin PM', 'pr_admin_pm'], '-');
+        const purchasePo = pickSheetVal_(r, ['purchasePo', 'PURCHASE PO', 'purchase_po'], '-');
+        const rfsStart = pickSheetVal_(r, ['rfsStart', 'RFS Start', 'Start', 'RFS - Start', 'rfs_start'], '-');
+        const rfsEnd = pickSheetVal_(r, ['rfsEnd', 'RFS End', 'End', 'RFS - End', 'rfs_end'], '-');
+        const statusMaterial = pickSheetVal_(r, ['statusMaterial', 'STATUS MATERIAL', 'status_material', 'Status'], '-');
+        const brand = pickSheetVal_(r, ['brand', 'BRAND'], '-');
+        const picNama = pickSheetVal_(r, ['picNama', 'PIC NAMA', 'NAMA', 'PIC - NAMA', 'pic_nama'], '-');
+        const picNoContact = pickSheetVal_(r, ['picNoContact', 'PIC NO CONTACT', 'NO CONTACT', 'PIC - NO CONTACT', 'pic_no_contact'], '-');
+        const alamatPengiriman = pickSheetVal_(r, ['alamatPengiriman', 'ALAMAT PENGIRIMAN', 'ALAMAT', 'alamat_pengiriman'], '-');
+        const doctBast = pickSheetVal_(r, ['doctBast', 'DOCT BAST', 'BAST', 'DOCT - BAST', 'doct_bast'], '-');
+        const doctInv = pickSheetVal_(r, ['doctInv', 'DOCT INV', 'INV', 'DOCT - INV', 'doct_inv'], '-');
+        const hasAny = [rsid, sales, poNumber, custName, projectName, brand, picNama].some(v => v && v !== '-');
+        if (!hasAny) return null;
+        return {
+          id: pickSheetVal_(r, ['id', 'ID'], `PO-${101 + idx}`),
+          ent, poAdminSales, rsid, sales, poNumber, custName, projectName, qty,
+          service, maintenance, srvCoverage, prAdminPm, purchasePo, rfsStart, rfsEnd,
+          statusMaterial, brand, picNama, picNoContact, alamatPengiriman, doctBast, doctInv
+        };
+      }).filter(Boolean);
+    }
+
+    function normalizeAdmLogRows(rows) {
+      if (!Array.isArray(rows)) return [];
+      return rows.map((r, idx) => {
+        if (!r || typeof r !== 'object') return null;
+        const picName = pickSheetVal_(r, ['picName', 'PIC Name', 'PIC', 'pic_name'], '-');
+        const startDate = pickSheetVal_(r, ['startDate', 'Start Date', 'start_date'], '');
+        const endDate = pickSheetVal_(r, ['endDate', 'End Date', 'end_date'], '');
+        const customerName = pickSheetVal_(r, ['customerName', 'Customer Name', 'Customer', 'customer_name'], '-');
+        const rsid = pickSheetVal_(r, ['rsid', 'RSID'], '-');
+        const activity = pickSheetVal_(r, ['activity', 'Activity', 'ACTIVITY'], '-');
+        const highlight = pickSheetVal_(r, ['highlight', 'Highlight', 'HIGHLIGHT'], '-');
+        const remaks = pickSheetVal_(r, ['remaks', 'Remaks', 'Remarks', 'REMARKS'], '-');
+        const picName2 = pickSheetVal_(r, ['picName2', 'PIC Name (2)', 'PIC 2', 'pic_name_2'], '-');
+        const hasAny = [picName, customerName, rsid, activity, highlight].some(v => v && v !== '-');
+        if (!hasAny) return null;
+        return {
+          id: pickSheetVal_(r, ['id', 'ID'], `LOG-${101 + idx}`),
+          no: Number(pickSheetVal_(r, ['no', 'No', 'NO'], idx + 1)) || (idx + 1),
+          picName, startDate, endDate, customerName, rsid, activity, highlight, remaks, picName2,
+          lastUpdatedAt: pickSheetVal_(r, ['lastUpdatedAt', 'Last Update', 'LAST UPDATE'], nowTimestamp())
+        };
+      }).filter(Boolean);
+    }
+
+    function normalizeEstimatorRows(rows) {
+      if (!Array.isArray(rows)) return [];
+      return rows.map((r, idx) => {
+        if (!r || typeof r !== 'object') return null;
+        const tanggalPermintaan = pickSheetVal_(r, ['tanggalPermintaan', 'Tanggal Permintaan', 'Tgl Permintaan', 'tanggal_permintaan'], '');
+        const estimator = pickSheetVal_(r, ['estimator', 'Estimator', 'ESTIMATOR'], '-');
+        const prioritas = pickSheetVal_(r, ['prioritas', 'Prioritas', 'PRIORITAS'], 'Medium');
+        const namaOptyProyek = pickSheetVal_(r, ['namaOptyProyek', 'Nama Opty/Proyek', 'Nama Opty', 'Proyek', 'nama_opty_proyek'], '-');
+        const customer = pickSheetVal_(r, ['customer', 'Customer', 'CUSTOMER'], '-');
+        const jenisPekerjaan = pickSheetVal_(r, ['jenisPekerjaan', 'Jenis Pekerjaan', 'jenis_pekerjaan'], '-');
+        const kebutuhanSurvey = pickSheetVal_(r, ['kebutuhanSurvey', 'Kebutuhan Survey', 'Survey', 'kebutuhan_survey'], 'Tidak');
+        const tanggalSurvey = pickSheetVal_(r, ['tanggalSurvey', 'Tanggal Survey', 'tanggal_survey'], '-');
+        const lokasiSurvey = pickSheetVal_(r, ['lokasiSurvey', 'Lokasi Survey', 'lokasi_survey'], '-');
+        const statusEstimasi = pickSheetVal_(r, ['statusEstimasi', 'Status Estimasi', 'status_estimasi'], '-');
+        const targetSubmit = pickSheetVal_(r, ['targetSubmit', 'Target Submit', 'target_submit'], '');
+        const status = pickSheetVal_(r, ['status', 'Status', 'STATUS'], 'On Progress');
+        const catatan = pickSheetVal_(r, ['catatan', 'Catatan', 'CATATAN'], '-');
+        const nextAction = pickSheetVal_(r, ['nextAction', 'Next Action', 'next_action'], '-');
+        const hasAny = [estimator, namaOptyProyek, customer, jenisPekerjaan].some(v => v && v !== '-');
+        if (!hasAny) return null;
+        return {
+          id: pickSheetVal_(r, ['id', 'ID'], `EST-${101 + idx}`),
+          tanggalPermintaan, estimator, prioritas, namaOptyProyek, customer, jenisPekerjaan,
+          kebutuhanSurvey, tanggalSurvey, lokasiSurvey, statusEstimasi, targetSubmit, status, catatan, nextAction
+        };
+      }).filter(Boolean);
+    }
+
+    function normalizeCablingRows(rows) {
+      if (!Array.isArray(rows)) return [];
+      return rows.map((r, idx) => {
+        if (!r || typeof r !== 'object') return null;
+        const teknisi = pickSheetVal_(r, ['teknisi', 'CABLING / REVO', 'CABLING/REVO', 'Teknisi', 'REVO', 'Nama Teknisi'], '-');
+        const post = pickSheetVal_(r, ['post', 'POST', 'Site', 'Lokasi'], '-');
+        const activity = pickSheetVal_(r, ['activity', 'ACTIVITY', 'Activity'], '-');
+        const schedule = pickSheetVal_(r, ['schedule', 'SCHEDULE', 'Schedule', 'Tanggal'], '');
+        const cycle = pickSheetVal_(r, ['cycle', 'KATEGORI JADWAL', 'Kategori', 'Siklus'], 'Otomatis dari Tanggal');
+        const hasAny = [teknisi, post, activity].some(v => v && v !== '-');
+        if (!hasAny) return null;
+        return {
+          id: pickSheetVal_(r, ['id', 'ID'], `CAB-${101 + idx}`),
+          teknisi, post, activity, schedule, cycle
+        };
+      }).filter(Boolean);
+    }
+
+    function normalizeBastRows(rows) {
+      if (!Array.isArray(rows)) return [];
+      return rows.map((r, idx) => {
+        if (!r || typeof r !== 'object') return null;
+        const seqNo = pickSheetVal_(r, ['seqNo', 'No', 'NO', 'No. Urut'], String(idx + 1).padStart(3, '0'));
+        const bastNo = pickSheetVal_(r, ['bastNo', 'Judul / File PDF BAST', 'Judul BAST', 'No BAST', 'bast_no'], '-');
+        const customerName = pickSheetVal_(r, ['customerName', 'Customer', 'CUSTOMER', 'customer_name'], '-');
+        const noPo = pickSheetVal_(r, ['noPo', 'No. PO / Referensi', 'NO PO', 'No. PO', 'no_po'], '-');
+        const siteProject = pickSheetVal_(r, ['siteProject', 'Site / Area & Catatan', 'Site', 'Area', 'site_project'], '-');
+        const bastDate = pickSheetVal_(r, ['bastDate', 'Tanggal', 'bast_date'], '');
+        const status = pickSheetVal_(r, ['status', 'Status', 'STATUS'], 'Signed');
+        const pdfFileName = pickSheetVal_(r, ['pdfFileName', 'File PDF', 'fileName', 'pdf_file_name'], '');
+        const driveFileId = pickSheetVal_(r, ['driveFileId', 'drive_file_id'], '');
+        const previewUrl = pickSheetVal_(r, ['previewUrl', 'preview_url'], '');
+        const downloadUrl = pickSheetVal_(r, ['downloadUrl', 'download_url'], '');
+        const viewUrl = pickSheetVal_(r, ['viewUrl', 'view_url'], '');
+        const hasAny = [bastNo, customerName, noPo, pdfFileName].some(v => v && v !== '-');
+        if (!hasAny) return null;
+        return {
+          id: pickSheetVal_(r, ['id', 'ID'], `BAST-${101 + idx}`),
+          seqNo, bastNo, customerName, noPo, siteProject, bastDate, status,
+          pdfFileName, driveFileId, previewUrl, downloadUrl, viewUrl
+        };
+      }).filter(Boolean);
+    }
+
+    function normalizeDeliveryRows(rows) {
+      if (!Array.isArray(rows)) return [];
+      return rows.map((r, idx) => {
+        if (!r || typeof r !== 'object') return null;
+        const itemName = pickSheetVal_(r, ['itemName', 'Nama Barang', 'Barang', 'item_name'], '-');
+        const qty = Math.max(1, Number(pickSheetVal_(r, ['qty', 'QTY', 'Qty'], 1)) || 1);
+        const rsid = pickSheetVal_(r, ['rsid', 'RSID'], '-');
+        const noPo = pickSheetVal_(r, ['noPo', 'No. PO', 'NO PO', 'no_po'], '-');
+        const customer = pickSheetVal_(r, ['customer', 'Customer', 'CUSTOMER'], '-');
+        const estArrival = pickSheetVal_(r, ['estArrival', 'Estimasi Tiba', 'Estimasi Barang Tiba', 'est_arrival'], '');
+        const qcPic = pickSheetVal_(r, ['qcPic', 'PIC QC', 'qc_pic'], '-');
+        const qcStickerRaw = String(pickSheetVal_(r, ['qcStickerDownloaded', 'Stiker QC', 'qc_sticker_downloaded'], 'false')).toLowerCase();
+        const qcStickerDownloaded = qcStickerRaw === 'true' || qcStickerRaw === 'ya' || qcStickerRaw === '1' || qcStickerRaw.includes('unduh');
+        const qcPhotoUrl = pickSheetVal_(r, ['qcPhotoUrl', 'qc_photo_url'], '');
+        const siteDestination = pickSheetVal_(r, ['siteDestination', 'Site Tujuan', 'Site Tujuan Delivery', 'site_destination'], '-');
+        const deliveryDate = pickSheetVal_(r, ['deliveryDate', 'Tanggal Delivery', 'Tanggal Delivery Site', 'delivery_date'], '');
+        const doPhotoUrl = pickSheetVal_(r, ['doPhotoUrl', 'do_photo_url'], '');
+        const status = pickSheetVal_(r, ['status', 'Status', 'STATUS'], 'QC');
+        const notes = pickSheetVal_(r, ['notes', 'Catatan', 'Notes'], '-');
+        const hasAny = [itemName, rsid, noPo, customer, siteDestination].some(v => v && v !== '-');
+        if (!hasAny) return null;
+        return {
+          id: pickSheetVal_(r, ['id', 'ID'], `DEL-${101 + idx}`),
+          itemName, qty, rsid, noPo, customer, estArrival, qcPic,
+          qcStickerDownloaded, qcPhotoUrl, siteDestination, deliveryDate, doPhotoUrl, status, notes
+        };
+      }).filter(Boolean);
+    }
+
+    function normalizeMomRows(rows) {
+      if (!Array.isArray(rows)) return [];
+      return rows.map((r, idx) => {
+        if (!r || typeof r !== 'object') return null;
+        const rsid = pickSheetVal_(r, ['rsid', 'RSID'], '-');
+        const title = pickSheetVal_(r, ['title', 'Judul Meeting', 'Judul', 'Topik'], '-');
+        const meetingDate = pickSheetVal_(r, ['meetingDate', 'Tanggal', 'Tanggal Meeting', 'meeting_date'], '');
+        const fileName = pickSheetVal_(r, ['fileName', 'Nama File', 'file_name'], '-');
+        const uploadedBy = pickSheetVal_(r, ['uploadedBy', 'Diupload Oleh', 'uploaded_by'], '-');
+        const hasAny = [rsid, title, fileName].some(v => v && v !== '-');
+        if (!hasAny) return null;
+        return {
+          id: pickSheetVal_(r, ['id', 'ID'], `MOM-${101 + idx}`),
+          rsid, title, meetingDate, fileName,
+          mimeType: pickSheetVal_(r, ['mimeType'], 'application/pdf'),
+          uploadedBy,
+          uploadedAt: pickSheetVal_(r, ['uploadedAt'], nowTimestamp()),
+          driveFileId: pickSheetVal_(r, ['driveFileId'], ''),
+          previewUrl: pickSheetVal_(r, ['previewUrl'], ''),
+          downloadUrl: pickSheetVal_(r, ['downloadUrl'], ''),
+          viewUrl: pickSheetVal_(r, ['viewUrl'], '')
+        };
+      }).filter(Boolean);
+    }
+
+    function normalizeModuleRows(moduleName, rows) {
+      if (!Array.isArray(rows)) return [];
+      switch (moduleName) {
+        case 'PM_ACTIVITY': return normalizePmActivityRows(rows);
+        case 'PO_PROJ': return normalizePoProjRows(rows);
+        case 'ADM_LOG_ACTIVITY': return normalizeAdmLogRows(rows);
+        case 'ESTIMATOR_ACTIVITY': return normalizeEstimatorRows(rows);
+        case 'CABLING': return normalizeCablingRows(rows);
+        case 'BAST': return normalizeBastRows(rows);
+        case 'DELIVERY': return normalizeDeliveryRows(rows);
+        case 'MOM_DOCS': return normalizeMomRows(rows);
+        default: return rows;
+      }
+    }
+
+    /* Fungsi terpusat READ & WRITE Database Google Drive untuk semua menu */
+    async function readModuleFromDB(moduleName, extraParams = {}) {
+      const fMap = getNormalizedFolderMap();
+      const res = await gdriveGet({
+        action: 'read',
+        module: moduleName,
+        folderId: fMap[moduleName] || '',
+        ...extraParams
+      });
+      const rawRows = Array.isArray(res.data) ? res.data : (Array.isArray(res.items) ? res.items : null);
+      return {
+        ...res,
+        data: rawRows ? normalizeModuleRows(moduleName, rawRows) : null
+      };
+    }
+
+    async function writeModuleToDB(moduleName, items, silent = true) {
       const cfg = getConfig();
-      if (!isGDriveConfigured() || !cfg.autoSync) return;
+      if (!isGDriveConfigured() || !cfg.autoSync) return { ok: false, skipped: true };
       try {
-        await gdrivePost({ action: 'save', module: moduleName, items });
+        const fMap = getNormalizedFolderMap();
+        const res = await gdrivePost({
+          action: 'save',
+          module: moduleName,
+          folderId: fMap[moduleName] || '',
+          items
+        });
         cfg.syncState = `Tersinkron ke Google Drive (Tahun ${cfg.dataYear})`;
         cfg.lastSyncAt = nowTimestamp();
         cfg.lastSyncMessage = `Modul ${moduleName} tersimpan di Google Drive.`;
         saveConfig(cfg);
         updateConnectionBadge();
+        return res;
       } catch (err) {
-        if (!silent) showToast(`Gagal sync ${moduleName}: ${err.message}`, 'error');
+        if (!silent) showToast(`Gagal menyimpan ${moduleName} ke DB: ${err.message}`, 'error');
+        throw err;
+      }
+    }
+
+    async function pushModuleToGDrive(moduleName, items, silent = true) {
+      try {
+        return await writeModuleToDB(moduleName, items, silent);
+      } catch (_) {
+        return null;
       }
     }
 
     async function pullModuleFromGDrive(moduleName) {
-      const res = await gdriveGet({ action: 'read', module: moduleName });
-      return res;
+      return await readModuleFromDB(moduleName);
     }
 
     async function syncWithGDrive(showFeedback = true) {
@@ -3980,17 +4216,21 @@ return json;
 
     async function syncAllModulesFromGDrive(showFeedback = true) {
       try {
-        const res = await gdriveGet({ action: 'loadAll' });
+        const res = await gdriveGet({ action: 'loadAll', folderMap: JSON.stringify(getNormalizedFolderMap()) });
         const d = res.data || {};
         if (Array.isArray(d.USERS) && d.USERS.length) saveUsers(d.USERS);
-        if (Array.isArray(d.PM_ACTIVITY)) saveData(normalizePmActivityRows(d.PM_ACTIVITY));
-        if (Array.isArray(d.MOM_DOCS)) saveMomData(d.MOM_DOCS);
-        if (Array.isArray(d.PO_PROJ)) savePoProjData(d.PO_PROJ);
-        if (Array.isArray(d.ADM_LOG_ACTIVITY)) saveAdmLogData(d.ADM_LOG_ACTIVITY);
-        if (Array.isArray(d.ESTIMATOR_ACTIVITY)) saveEstimatorData(d.ESTIMATOR_ACTIVITY);
-        if (Array.isArray(d.CABLING)) saveCablingData(d.CABLING);
-        if (Array.isArray(d.BAST)) saveBastData(d.BAST);
-        if (Array.isArray(d.DELIVERY)) saveDeliveryData(d.DELIVERY);
+        if (Array.isArray(d.PM_ACTIVITY)) saveData(normalizeModuleRows('PM_ACTIVITY', d.PM_ACTIVITY));
+        if (Array.isArray(d.MOM_DOCS)) saveMomData(normalizeModuleRows('MOM_DOCS', d.MOM_DOCS));
+        if (Array.isArray(d.PO_PROJ)) savePoProjData(normalizeModuleRows('PO_PROJ', d.PO_PROJ));
+        if (Array.isArray(d.ADM_LOG_ACTIVITY)) saveAdmLogData(normalizeModuleRows('ADM_LOG_ACTIVITY', d.ADM_LOG_ACTIVITY));
+        if (Array.isArray(d.ESTIMATOR_ACTIVITY)) saveEstimatorData(normalizeModuleRows('ESTIMATOR_ACTIVITY', d.ESTIMATOR_ACTIVITY));
+        if (Array.isArray(d.CABLING)) saveCablingData(normalizeModuleRows('CABLING', d.CABLING));
+        if (Array.isArray(d.BAST)) saveBastData(normalizeModuleRows('BAST', d.BAST));
+        if (Array.isArray(d.DELIVERY)) saveDeliveryData(normalizeModuleRows('DELIVERY', d.DELIVERY));
+        if (Array.isArray(d.PERMINTAAN_DANA) && d.PERMINTAAN_DANA.length) {
+          localStorage.setItem('pmo_gdrive_permintaan_dana_v1', JSON.stringify(d.PERMINTAAN_DANA));
+          if (typeof pdRenderCustomerGrid === 'function') pdRenderCustomerGrid();
+        }
 
         const cfg = getConfig();
         cfg.lastSyncAt = nowTimestamp();
@@ -4017,6 +4257,10 @@ return json;
         await pushModuleToGDrive('CABLING', getCablingData(), true);
         await pushModuleToGDrive('BAST', getBastData(), true);
         await pushModuleToGDrive('DELIVERY', getDeliveryData(), true);
+        try {
+          const pdRaw = JSON.parse(localStorage.getItem('pmo_gdrive_permintaan_dana_v1') || '[]');
+          if (Array.isArray(pdRaw) && pdRaw.length) await pushModuleToGDrive('PERMINTAAN_DANA', pdRaw, true);
+        } catch (_) {}
         updateConnectionBadge();
         showToast('Struktur folder Google Drive terbentuk & seluruh data tersinkron!', 'success');
       } catch (err) {
@@ -4904,6 +5148,24 @@ return json;
     if (menu === 'permintaandana') {
       pdBackToCustomerList();
       pdRenderAll();
+    }
+  };
+
+  window.syncPermintaanDanaWithGDrive = async function(showFeedback = true) {
+    try {
+      const res = await pullModuleFromGDrive('PERMINTAAN_DANA');
+      if (Array.isArray(res.data) && res.data.length) {
+        localStorage.setItem(PD_KEY, JSON.stringify(res.data));
+        pdDb = res.data;
+        pdSelectedCustId = pdDb[0].id;
+        pdSelectedHistId = pdDb[0].history?.[0]?.id || '';
+      } else {
+        await pushModuleToGDrive('PERMINTAAN_DANA', pdLoadDb(), true);
+      }
+      pdRenderAll();
+      if (showFeedback) showToast('Permintaan Dana tersinkron dengan Google Drive.', 'success');
+    } catch (e) {
+      if (showFeedback) showToast(e.message, 'warning');
     }
   };
 
