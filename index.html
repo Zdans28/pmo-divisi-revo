@@ -334,6 +334,18 @@
             Panel Admin &amp; Tim Online
           </button>
 
+          <button id="nav-btn-dashboard" onclick="switchWorkspaceMenu('dashboard')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 text-sm font-medium transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v5a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm10 0a1 1 0 011-1h4a1 1 0 011 1v2a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zm10-3a1 1 0 011-1h4a1 1 0 011 1v7a1 1 0 01-1 1h-4a1 1 0 01-1-1v-7z" />
+            </svg>
+            DASHBOARD
+          </button>
+          <button id="nav-btn-auditlog" onclick="switchWorkspaceMenu('auditlog')" class="hidden w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 text-sm font-medium transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            LOG ACTIVITY
+          </button>
           <button id="nav-btn-projects" onclick="switchWorkspaceMenu('projects')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl bg-red-600 text-white text-sm font-semibold shadow-2xs transition cursor-pointer">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
@@ -374,7 +386,7 @@
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M8 17h8M8 17a2 2 0 11-4 0 2 2 0 014 0zm8 0a2 2 0 104 0 2 2 0 00-4 0zM3 9h13l4 4v4h-2m-15-8v8h1m0-8V6a1 1 0 011-1h10a1 1 0 011 1v3" />
             </svg>
-            Delivery
+            DELIVERY
           </button>
           <button id="nav-btn-permintaan-dana" onclick="switchWorkspaceMenu('permintaandana')" class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 text-sm font-medium transition cursor-pointer">
             <span class="flex items-center gap-2.5 truncate">
@@ -423,6 +435,185 @@
     </aside>
 
     <main class="flex-1 min-w-0 md:h-full p-4 sm:p-6 overflow-y-auto overflow-x-hidden bg-white">
+      <!-- =========================================================
+           SECTION: DASHBOARD (SUMMARY PROYEK + LEADERBOARD + TIM ONLINE + PDF REPORT)
+      ========================================================== -->
+      <div id="section-dashboard" class="hidden max-w-7xl mx-auto space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+          <div>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">DASHBOARD — PMO DIVISI (<span id="dash-header-year">2026</span>)</h1>
+            <p class="text-xs text-slate-500 mt-1 flex flex-wrap items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+              <span id="dash-sync-label">One Team, One Track, On Budget • Ringkasan Proyek, Leaderboard &amp; Tim Online</span>
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button onclick="syncAllModulesFromGDrive(true)" class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 font-semibold text-xs sm:text-sm transition cursor-pointer">
+              Sinkronkan Data
+            </button>
+            <button id="btn-dash-download-pdf" onclick="downloadDashboardReportPDF()" class="hidden px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-xs sm:text-sm shadow-xs transition cursor-pointer flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              <span>Download Report PDF</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Summary Keseluruhan Proyek & Distribusi Status (Sesuai SS) -->
+        <section class="clean-card rounded-2xl p-5 sm:p-6 bg-white">
+          <div class="flex flex-col lg:flex-row items-center lg:items-start gap-6">
+            <div class="w-full lg:w-52 shrink-0 flex flex-col items-center justify-center">
+              <div class="relative w-36 h-36 sm:w-40 sm:h-40 flex items-center justify-center">
+                <svg id="dash-donut-svg" viewBox="0 0 140 140" class="w-full h-full -rotate-90" role="img" aria-label="Diagram Donat Status Proyek Dashboard">
+                  <circle cx="70" cy="70" r="52" fill="none" stroke="#E2E8F0" stroke-width="15"></circle>
+                  <circle id="dash-donut-ongoing" cx="70" cy="70" r="52" fill="none" stroke="#0284C7" stroke-width="15" stroke-dasharray="0 326.73" stroke-dashoffset="0" class="transition-all duration-500"></circle>
+                  <circle id="dash-donut-done" cx="70" cy="70" r="52" fill="none" stroke="#059669" stroke-width="15" stroke-dasharray="0 326.73" stroke-dashoffset="0" class="transition-all duration-500"></circle>
+                  <circle id="dash-donut-delayed" cx="70" cy="70" r="52" fill="none" stroke="#DC2626" stroke-width="15" stroke-dasharray="0 326.73" stroke-dashoffset="0" class="transition-all duration-500"></circle>
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center">
+                  <span id="dash-donut-total" class="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-none">0</span>
+                  <span class="text-[11px] font-medium text-slate-500 mt-1">Total Proyek</span>
+                </div>
+              </div>
+              <div class="mt-3 flex flex-wrap items-center justify-center gap-3 text-[11px] font-medium text-slate-600">
+                <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-sky-600 shrink-0"></span>On Going</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-600 shrink-0"></span>Done</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-red-600 shrink-0"></span>Delayed</span>
+              </div>
+            </div>
+
+            <div class="flex-1 w-full min-w-0 space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <h2 class="text-sm sm:text-base font-bold text-slate-900">Summary Keseluruhan Proyek &amp; Distribusi Status</h2>
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-xs self-start sm:self-auto shrink-0">
+                  <span class="text-slate-600 font-medium">Rata-rata Progress:</span>
+                  <span id="dash-avg-progress" class="font-extrabold text-slate-900">0%</span>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                <div class="rounded-xl bg-white border border-slate-200 p-4 shadow-2xs">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-semibold text-slate-600">On Going</span>
+                    <span id="dash-ongoing-pct" class="px-2 py-0.5 rounded-full bg-sky-50 border border-sky-100 text-[11px] font-bold text-sky-700">0%</span>
+                  </div>
+                  <div id="dash-ongoing-count" class="text-2xl font-extrabold text-sky-600 mt-2 leading-none">0</div>
+                  <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-3.5">
+                    <div id="dash-bar-ongoing" class="h-full bg-sky-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+                  </div>
+                </div>
+                <div class="rounded-xl bg-white border border-slate-200 p-4 shadow-2xs">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-semibold text-slate-600">Done</span>
+                    <span id="dash-done-pct" class="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-100 text-[11px] font-bold text-emerald-700">0%</span>
+                  </div>
+                  <div id="dash-done-count" class="text-2xl font-extrabold text-emerald-600 mt-2 leading-none">0</div>
+                  <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-3.5">
+                    <div id="dash-bar-done" class="h-full bg-emerald-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+                  </div>
+                </div>
+                <div class="rounded-xl bg-white border border-slate-200 p-4 shadow-2xs">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-semibold text-slate-600">Delayed</span>
+                    <span id="dash-delayed-pct" class="px-2 py-0.5 rounded-full bg-red-50 border border-red-100 text-[11px] font-bold text-red-700">0%</span>
+                  </div>
+                  <div id="dash-delayed-count" class="text-2xl font-extrabold text-red-600 mt-2 leading-none">0</div>
+                  <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-3.5">
+                    <div id="dash-bar-delayed" class="h-full bg-red-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Metrik Pendukung Lintas Modul -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div class="clean-card rounded-2xl p-4 bg-white">
+            <p class="text-xs font-semibold text-slate-500">Tim Sedang Online</p>
+            <p id="dash-kpi-online" class="text-2xl font-extrabold text-emerald-600 mt-1">0</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Sesi aktif saat ini</p>
+          </div>
+          <div class="clean-card rounded-2xl p-4 bg-white">
+            <p class="text-xs font-semibold text-slate-500">Total PO-PROJ</p>
+            <p id="dash-kpi-poproj" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">PO &amp; material proyek</p>
+          </div>
+          <div class="clean-card rounded-2xl p-4 bg-white">
+            <p class="text-xs font-semibold text-slate-500">Dokumen BAST &amp; MOM</p>
+            <p id="dash-kpi-docs" class="text-2xl font-extrabold text-sky-600 mt-1">0</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">File arsip terunggah</p>
+          </div>
+          <div class="clean-card rounded-2xl p-4 bg-white">
+            <p class="text-xs font-semibold text-slate-500">Item Delivery &amp; Cabling</p>
+            <p id="dash-kpi-ops-items" class="text-2xl font-extrabold text-red-600 mt-1">0</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Pengiriman &amp; jadwal cabling</p>
+          </div>
+        </div>
+
+        <!-- Leaderboard Paling Banyak Mengerjakan Proyek + Tim Online Realtime -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <section class="lg:col-span-7 clean-card rounded-2xl p-5 bg-white space-y-4">
+            <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <div>
+                <h2 class="text-sm sm:text-base font-bold text-slate-900">Leaderboard Beban &amp; Penyelesaian Proyek</h2>
+                <p class="text-xs text-slate-500">Peringkat PM / personil berdasarkan jumlah proyek yang ditangani (PM 1 &amp; PM 2).</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-red-50 text-red-700 border border-red-200">Top Workload</span>
+            </div>
+            <div id="dash-leaderboard-list" class="space-y-2.5"></div>
+          </section>
+
+          <section class="lg:col-span-5 clean-card rounded-2xl p-5 bg-white space-y-4">
+            <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <div>
+                <h2 class="text-sm sm:text-base font-bold text-slate-900">Tim Online (Realtime)</h2>
+                <p class="text-xs text-slate-500">Daftar anggota tim yang sedang aktif online di aplikasi.</p>
+              </div>
+              <button onclick="syncUsersFromGDrive(true)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold cursor-pointer">Refresh</button>
+            </div>
+            <div id="dash-online-team-list" class="space-y-2.5"></div>
+          </section>
+        </div>
+      </div>
+
+      <!-- =========================================================
+           SECTION: LOG ACTIVITY (HANYA ROLE ADMIN)
+      ========================================================== -->
+      <div id="section-auditlog" class="hidden max-w-7xl mx-auto space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+          <div>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">LOG ACTIVITY — RIWAYAT PERUBAHAN TIM (ADMIN)</h1>
+            <p class="text-xs text-slate-500 mt-1">Catatan otomatis setiap perubahan data yang dilakukan oleh tim di seluruh modul.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="text" id="auditlog-search" oninput="renderAuditLogTableOnly()" placeholder="Cari user, modul, atau aktivitas..."
+              class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-xs text-slate-900 focus:outline-none focus:border-red-600" />
+            <button onclick="clearAuditLogHistory()" class="px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-600 text-red-700 hover:text-white border border-red-200 text-xs font-semibold transition cursor-pointer">
+              Bersihkan Log
+            </button>
+          </div>
+        </div>
+
+        <div class="clean-card rounded-2xl overflow-hidden bg-white">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-300 bg-slate-100 text-[11px] uppercase tracking-wider text-slate-700 whitespace-nowrap">
+                  <th class="py-3 px-4 font-bold border-r border-slate-200">Waktu</th>
+                  <th class="py-3 px-4 font-bold border-r border-slate-200">Dilakukan Oleh</th>
+                  <th class="py-3 px-4 font-bold border-r border-slate-200">Modul</th>
+                  <th class="py-3 px-4 font-bold border-r border-slate-200">Aksi</th>
+                  <th class="py-3 px-4 font-bold">Keterangan Perubahan</th>
+                </tr>
+              </thead>
+              <tbody id="auditlog-data-tbody" class="divide-y divide-slate-100 text-xs"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
       <!-- =========================================================
            SECTION: PM ACTIVITY + SUB-MENU MOM (MINUTES OF MEETING)
       ========================================================== -->
@@ -2903,10 +3094,12 @@ return json;
       const users = getUsers();
       const idx = users.findIndex(x => x.id === id);
       if (idx === -1) return;
-      users[idx].jabatan = normalizeJabatan_(newJabatan, 'PM');
+      const cleanJab = normalizeJabatan_(newJabatan, 'PM');
+      users[idx].jabatan = cleanJab;
+      users[idx].jabatanUpdatedAt = Date.now();
       saveUsers(users);
       renderAdminView();
-      syncUsersChangeToGDrive_(users, `Jabatan ${users[idx].name} diubah menjadi ${users[idx].jabatan}`);
+      syncUsersChangeToGDrive_(users, `Jabatan ${users[idx].name} diubah menjadi ${cleanJab}`);
     }
 
     function deleteUserAccount(id) {
@@ -2961,6 +3154,351 @@ return json;
       return isUserAdmin(getCurrentUser());
     }
 
+    const KEY_AUDITLOG = 'pmo_gdrive_auditlog_v1';
+
+    function getAuditLogData() { return loadOrInit_(KEY_AUDITLOG, []); }
+    function saveAuditLogData(items) { localStorage.setItem(KEY_AUDITLOG, JSON.stringify(items)); }
+
+    function recordAuditActivity(moduleName, actionLabel, detailText) {
+      const user = getCurrentUser();
+      const actorName = user ? `${user.name} (${isUserAdmin(user) ? 'Admin' : 'Member'})` : 'Sistem';
+      const logs = getAuditLogData();
+      logs.unshift({
+        id: 'AUD-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+        timestamp: nowTimestamp(),
+        actor: actorName,
+        module: String(moduleName || 'PMO'),
+        action: String(actionLabel || 'Update'),
+        detail: String(detailText || '-')
+      });
+      if (logs.length > 300) logs.length = 300;
+      saveAuditLogData(logs);
+      if (typeof renderAuditLogTableOnly === 'function') renderAuditLogTableOnly();
+    }
+
+    function clearAuditLogHistory() {
+      if (!isUserAdmin(getCurrentUser())) {
+        showToast('Menu Log Activity hanya tersedia untuk role Admin.', 'error');
+        return;
+      }
+      saveAuditLogData([]);
+      renderAuditLogTableOnly();
+      showToast('Riwayat Log Activity dibersihkan.', 'info');
+    }
+
+    function renderAuditLogTableOnly() {
+      const tbody = document.getElementById('auditlog-data-tbody');
+      if (!tbody) return;
+      const user = getCurrentUser();
+      if (!isUserAdmin(user)) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400">Akses khusus role Admin.</td></tr>`;
+        return;
+      }
+      const q = (document.getElementById('auditlog-search')?.value || '').trim().toLowerCase();
+      const logs = getAuditLogData().filter(item =>
+        !q || Object.values(item).some(v => String(v || '').toLowerCase().includes(q))
+      );
+      if (!logs.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-slate-400">Belum ada catatan perubahan aktivitas tim.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = logs.map(l => `
+        <tr class="hover:bg-slate-50/80 align-top">
+          <td class="py-3 px-4 font-mono text-[11px] text-slate-500 border-r border-slate-100 whitespace-nowrap">${escapeHtml(l.timestamp)}</td>
+          <td class="py-3 px-4 font-semibold text-slate-900 border-r border-slate-100 whitespace-nowrap">${escapeHtml(l.actor)}</td>
+          <td class="py-3 px-4 border-r border-slate-100 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-bold text-[11px]">${escapeHtml(l.module)}</span></td>
+          <td class="py-3 px-4 font-semibold text-red-700 border-r border-slate-100 whitespace-nowrap">${escapeHtml(l.action)}</td>
+          <td class="py-3 px-4 text-slate-700">${escapeHtml(l.detail)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function computeProjectLeaderboard_(projects) {
+      const map = new Map();
+      const addEntry = (rawPerson, status, progress) => {
+        const clean = String(rawPerson || '').trim();
+        if (!clean || clean === '-') return;
+        const key = clean.toLowerCase();
+        if (!map.has(key)) {
+          map.set(key, {
+            name: resolvePm1FullName_(clean) || clean,
+            total: 0,
+            ongoing: 0,
+            done: 0,
+            delayed: 0,
+            progressSum: 0
+          });
+        }
+        const entry = map.get(key);
+        entry.total += 1;
+        if (status === 'Done') entry.done += 1;
+        else if (status === 'Delayed') entry.delayed += 1;
+        else entry.ongoing += 1;
+        entry.progressSum += (Number(progress) || 0);
+      };
+
+      (projects || []).forEach(p => {
+        addEntry(p.pm1, p.status, p.progress);
+        if (p.pm2 && String(p.pm2).trim() !== '-' && String(p.pm2).trim().toLowerCase() !== String(p.pm1 || '').trim().toLowerCase()) {
+          addEntry(p.pm2, p.status, p.progress);
+        }
+      });
+
+      return Array.from(map.values())
+        .map(x => ({
+          ...x,
+          avgProgress: x.total > 0 ? Math.round(x.progressSum / x.total) : 0
+        }))
+        .sort((a, b) => b.total - a.total || b.done - a.done || b.avgProgress - a.avgProgress);
+    }
+
+    function renderDashboardView() {
+      const cfg = getConfig();
+      const projects = getData();
+      const users = getUsers();
+      const currentUser = getCurrentUser();
+      const adminFlag = isUserAdmin(currentUser);
+
+      document.getElementById('dash-header-year').textContent = cfg.dataYear || '2026';
+      document.getElementById('btn-dash-download-pdf')?.classList.toggle('hidden', !adminFlag);
+
+      const total = projects.length;
+      const ongoing = projects.filter(i => i.status === 'On Going').length;
+      const done = projects.filter(i => i.status === 'Done').length;
+      const delayed = projects.filter(i => i.status === 'Delayed').length;
+      const pctOngoing = total > 0 ? Math.round((ongoing / total) * 100) : 0;
+      const pctDone = total > 0 ? Math.round((done / total) * 100) : 0;
+      const pctDelayed = total > 0 ? Math.round((delayed / total) * 100) : 0;
+      const avgProgress = total > 0 ? Math.round(projects.reduce((s, i) => s + (Number(i.progress) || 0), 0) / total) : 0;
+
+      document.getElementById('dash-donut-total').textContent = total;
+      document.getElementById('dash-avg-progress').textContent = `${avgProgress}%`;
+      document.getElementById('dash-ongoing-count').textContent = ongoing;
+      document.getElementById('dash-done-count').textContent = done;
+      document.getElementById('dash-delayed-count').textContent = delayed;
+      document.getElementById('dash-ongoing-pct').textContent = `${pctOngoing}%`;
+      document.getElementById('dash-done-pct').textContent = `${pctDone}%`;
+      document.getElementById('dash-delayed-pct').textContent = `${pctDelayed}%`;
+      document.getElementById('dash-bar-ongoing').style.width = `${pctOngoing}%`;
+      document.getElementById('dash-bar-done').style.width = `${pctDone}%`;
+      document.getElementById('dash-bar-delayed').style.width = `${pctDelayed}%`;
+
+      const circ = 2 * Math.PI * 52;
+      const lenO = total > 0 ? (ongoing / total) * circ : 0;
+      const lenD = total > 0 ? (done / total) * circ : 0;
+      const lenL = total > 0 ? (delayed / total) * circ : 0;
+      document.getElementById('dash-donut-ongoing')?.setAttribute('stroke-dasharray', `${lenO} ${circ}`);
+      document.getElementById('dash-donut-done')?.setAttribute('stroke-dasharray', `${lenD} ${circ}`);
+      document.getElementById('dash-donut-done')?.setAttribute('stroke-dashoffset', `${-lenO}`);
+      document.getElementById('dash-donut-delayed')?.setAttribute('stroke-dasharray', `${lenL} ${circ}`);
+      document.getElementById('dash-donut-delayed')?.setAttribute('stroke-dashoffset', `${-(lenO + lenD)}`);
+
+      const onlineUsers = users.filter(isUserCurrentlyOnline);
+      document.getElementById('dash-kpi-online').textContent = onlineUsers.length;
+      document.getElementById('dash-kpi-poproj').textContent = getPoProjData().length;
+      document.getElementById('dash-kpi-docs').textContent = getBastData().length + getMomData().length;
+      document.getElementById('dash-kpi-ops-items').textContent = getDeliveryData().length + getCablingData().length;
+
+      // Leaderboard
+      const lb = computeProjectLeaderboard_(projects);
+      const lbBox = document.getElementById('dash-leaderboard-list');
+      if (lbBox) {
+        if (!lb.length) {
+          lbBox.innerHTML = `<div class="py-8 text-center text-xs text-slate-400">Belum ada data proyek untuk dihitung.</div>`;
+        } else {
+          const maxTotal = Math.max(...lb.map(x => x.total), 1);
+          lbBox.innerHTML = lb.map((person, idx) => {
+            const widthPct = Math.round((person.total / maxTotal) * 100);
+            const medalCls = idx === 0
+              ? 'bg-amber-100 text-amber-800 border-amber-300'
+              : idx === 1
+                ? 'bg-slate-200 text-slate-800 border-slate-300'
+                : idx === 2
+                  ? 'bg-orange-100 text-orange-800 border-orange-200'
+                  : 'bg-slate-100 text-slate-600 border-slate-200';
+            return `
+              <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/50 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-6 h-6 rounded-full border text-xs font-extrabold flex items-center justify-center shrink-0 ${medalCls}">#${idx + 1}</span>
+                    <div class="min-w-0">
+                      <div class="text-xs sm:text-sm font-bold text-slate-900 truncate">${escapeHtml(person.name)}</div>
+                      <div class="text-[11px] text-slate-500">
+                        Done: <strong class="text-emerald-700">${person.done}</strong> • On Going: <strong class="text-sky-700">${person.ongoing}</strong> • Delayed: <strong class="text-red-700">${person.delayed}</strong> • Avg: <strong>${person.avgProgress}%</strong>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <div class="text-base font-extrabold text-slate-900 leading-none">${person.total}</div>
+                    <div class="text-[10px] font-medium text-slate-500">Proyek</div>
+                  </div>
+                </div>
+                <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                  <div class="h-full bg-red-600 rounded-full" style="width:${widthPct}%"></div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      // Online Team List
+      const onlineBox = document.getElementById('dash-online-team-list');
+      if (onlineBox) {
+        if (!onlineUsers.length) {
+          onlineBox.innerHTML = `<div class="py-8 text-center text-xs text-slate-400">Tidak ada anggota tim yang sedang online saat ini.</div>`;
+        } else {
+          onlineBox.innerHTML = onlineUsers.map(u => {
+            const jab = normalizeJabatan_(u.jabatan, 'PM');
+            const roleLabel = isUserAdmin(u) ? 'Admin' : 'Member';
+            return `
+              <div class="p-3 rounded-xl border border-slate-200 bg-white flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+                  <div class="min-w-0">
+                    <div class="text-xs sm:text-sm font-bold text-slate-900 truncate">${escapeHtml(u.name)}</div>
+                    <div class="text-[11px] text-slate-500 truncate">${escapeHtml(jab)} • ${escapeHtml(roleLabel)}</div>
+                  </div>
+                </div>
+                <span class="text-[10px] font-mono text-slate-400 shrink-0">${escapeHtml(u.lastLoginAt || 'Online')}</span>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+    }
+
+    async function downloadDashboardReportPDF() {
+      if (!isUserAdmin(getCurrentUser())) {
+        showToast('Download Report PDF pada Dashboard hanya tersedia untuk role Admin.', 'error');
+        return;
+      }
+      if (typeof html2pdf === 'undefined') return;
+
+      const cfg = getConfig();
+      const projects = getData();
+      const total = projects.length;
+      const ongoing = projects.filter(i => i.status === 'On Going').length;
+      const done = projects.filter(i => i.status === 'Done').length;
+      const delayed = projects.filter(i => i.status === 'Delayed').length;
+      const avgProgress = total > 0 ? Math.round(projects.reduce((s, i) => s + (Number(i.progress) || 0), 0) / total) : 0;
+      const lb = computeProjectLeaderboard_(projects);
+      const onlineUsers = getUsers().filter(isUserCurrentlyOnline);
+
+      const activeLogoSrc = localStorage.getItem(KEY_CUSTOM_LOGO) || DEFAULT_REVO_LOGO_URI;
+      const printedDateStr = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
+
+      const lbRowsHtml = lb.length
+        ? lb.map((p, i) => `
+            <tr>
+              <td style="border:1px solid #CBD5E1;padding:5px 8px;text-align:center;font-weight:700;">#${i + 1}</td>
+              <td style="border:1px solid #CBD5E1;padding:5px 8px;font-weight:700;">${escapeHtml(p.name)}</td>
+              <td style="border:1px solid #CBD5E1;padding:5px 8px;text-align:center;font-weight:700;">${p.total}</td>
+              <td style="border:1px solid #CBD5E1;padding:5px 8px;text-align:center;color:#0284C7;">${p.ongoing}</td>
+              <td style="border:1px solid #CBD5E1;padding:5px 8px;text-align:center;color:#059669;">${p.done}</td>
+              <td style="border:1px solid #CBD5E1;padding:5px 8px;text-align:center;color:#DC2626;">${p.delayed}</td>
+              <td style="border:1px solid #CBD5E1;padding:5px 8px;text-align:center;font-weight:700;">${p.avgProgress}%</td>
+            </tr>
+          `).join('')
+        : `<tr><td colspan="7" style="border:1px solid #CBD5E1;padding:8px;text-align:center;">Tidak ada data proyek.</td></tr>`;
+
+      const el = document.createElement('div');
+      el.innerHTML = `
+        <div style="width:794px;min-height:1120px;padding:28px 42px 26px 42px;font-family:Arial,sans-serif;color:#0F172A;background:#FFFFFF;display:flex;flex-direction:column;justify-content:space-between;box-sizing:border-box;">
+          <div>
+            <div style="padding-bottom:10px;border-bottom:2.2px solid #DC2626;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;">
+                <div style="display:flex;align-items:center;gap:14px;min-width:0;">
+                  <img src="${activeLogoSrc}" style="height:46px;width:auto;object-fit:contain;display:block;flex-shrink:0;" />
+                  <div style="min-width:0;">
+                    <div style="font-family:'Times New Roman',Georgia,serif;font-size:21px;font-weight:900;letter-spacing:0.6px;color:#0F172A;line-height:1.1;white-space:nowrap;">PT. REVO SOLUSINDO</div>
+                    <div style="font-family:Arial,sans-serif;font-size:11.5px;font-weight:700;letter-spacing:4.2px;color:#DC2626;margin-top:3px;white-space:nowrap;">IT Solution Expert</div>
+                  </div>
+                </div>
+                <div style="text-align:right;flex-shrink:0;line-height:1.25;">
+                  <div style="font-family:Arial,sans-serif;font-size:10px;font-weight:800;letter-spacing:0.8px;color:#475569;text-transform:uppercase;">Project Management Office</div>
+                  <div style="font-family:Arial,sans-serif;font-size:12.5px;font-weight:800;color:#1E293B;margin-top:2px;white-space:nowrap;">One Team, One Track, On Budget</div>
+                </div>
+              </div>
+              <div style="border-bottom:1.5px solid #1E293B;margin-top:9px;"></div>
+            </div>
+
+            <div style="margin-top:14px;padding:10px 14px;background:#F8FAFC;border:1px solid #CBD5E1;border-left:4px solid #DC2626;border-radius:4px;">
+              <div style="font-size:13px;font-weight:800;color:#0F172A;">DASHBOARD EXECUTIVE REPORT — PMO DIVISI (${escapeHtml(cfg.dataYear || '2026')})</div>
+              <div style="font-size:9.5px;color:#475569;margin-top:3px;">Tanggal Cetak: ${escapeHtml(printedDateStr)} • Tim Online Saat Ini: ${onlineUsers.length} Orang</div>
+            </div>
+
+            <table style="width:100%;border-collapse:collapse;font-size:10.5px;margin-top:12px;">
+              <tr style="background:#F1F5F9;font-weight:700;text-align:center;">
+                <th style="border:1px solid #CBD5E1;padding:6px;">Total Proyek</th>
+                <th style="border:1px solid #CBD5E1;padding:6px;color:#0284C7;">On Going</th>
+                <th style="border:1px solid #CBD5E1;padding:6px;color:#059669;">Done</th>
+                <th style="border:1px solid #CBD5E1;padding:6px;color:#DC2626;">Delayed</th>
+                <th style="border:1px solid #CBD5E1;padding:6px;">Rata-rata Progress</th>
+              </tr>
+              <tr style="font-size:13px;font-weight:800;text-align:center;">
+                <td style="border:1px solid #CBD5E1;padding:8px;">${total}</td>
+                <td style="border:1px solid #CBD5E1;padding:8px;color:#0284C7;">${ongoing}</td>
+                <td style="border:1px solid #CBD5E1;padding:8px;color:#059669;">${done}</td>
+                <td style="border:1px solid #CBD5E1;padding:8px;color:#DC2626;">${delayed}</td>
+                <td style="border:1px solid #CBD5E1;padding:8px;">${avgProgress}%</td>
+              </tr>
+            </table>
+
+            <div style="margin-top:14px;font-size:11.5px;font-weight:800;color:#0F172A;">Leaderboard Paling Banyak Mengerjakan Proyek</div>
+            <table style="width:100%;border-collapse:collapse;font-size:10px;margin-top:6px;">
+              <thead>
+                <tr style="background:#F8FAFC;font-weight:700;text-align:center;">
+                  <th style="border:1px solid #CBD5E1;padding:6px;width:44px;">Rank</th>
+                  <th style="border:1px solid #CBD5E1;padding:6px;text-align:left;">Nama Personil / PM</th>
+                  <th style="border:1px solid #CBD5E1;padding:6px;">Total</th>
+                  <th style="border:1px solid #CBD5E1;padding:6px;">On Going</th>
+                  <th style="border:1px solid #CBD5E1;padding:6px;">Done</th>
+                  <th style="border:1px solid #CBD5E1;padding:6px;">Delayed</th>
+                  <th style="border:1px solid #CBD5E1;padding:6px;">Avg %</th>
+                </tr>
+              </thead>
+              <tbody>${lbRowsHtml}</tbody>
+            </table>
+
+            <table style="width:100%;border-collapse:collapse;font-size:10.5px;margin-top:22px;">
+              <tr>
+                <td style="width:50%;text-align:center;padding:6px;">
+                  <div style="font-weight:600;color:#334155;">Disusun Oleh,</div>
+                  <div style="height:44px;"></div>
+                  <div style="font-weight:700;text-decoration:underline;color:#0F172A;">${escapeHtml(getCurrentUser()?.name || 'Admin PMO')}</div>
+                  <div style="font-size:9.5px;color:#64748B;">Administrator PMO</div>
+                </td>
+                <td style="width:50%;text-align:center;padding:6px;">
+                  <div style="font-weight:600;color:#334155;">Mengetahui,</div>
+                  <div style="height:44px;"></div>
+                  <div style="font-weight:700;text-decoration:underline;color:#0F172A;">${escapeHtml(resolveManagerPmoName_())}</div>
+                  <div style="font-size:9.5px;color:#64748B;">Manager PMO</div>
+                </td>
+              </tr>
+            </table>
+          </div>
+
+          <div style="border-top:1.5px solid #0F172A;padding-top:7px;text-align:center;font-size:9px;color:#334155;line-height:1.4;">
+            <div>Gedung Griya Sinta Lantai 5-D2. Jl. Tomang Raya No.39, Tomang, Jakarta Barat 11440 - Indonesia</div>
+            <div>Phone: (62-21) 2933 6465/66, Fax: (62-21) 5600 403</div>
+            <div style="font-weight:700;text-decoration:underline;color:#0F172A;">www.revo.co.id</div>
+          </div>
+        </div>
+      `;
+
+      const fn = `Dashboard_Report_PMO_${cfg.dataYear || '2026'}.pdf`;
+      await html2pdf().set({
+        margin: 0,
+        filename: fn,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: 'px', format: [794, 1122], orientation: 'portrait' }
+      }).from(el).save();
+      recordAuditActivity('DASHBOARD', 'Export PDF', `Mengunduh laporan ${fn}`);
+      showToast(`${fn} berhasil diunduh.`, 'success');
+    }
+
     function getCurrentUser() {
       return getUsers().find(u => u.email.toLowerCase() === (getSessionEmail() || '').toLowerCase());
     }
@@ -3001,9 +3539,12 @@ return json;
       document.getElementById('btn-open-mom-gdrive')?.classList.toggle('hidden', !adminFlag);
       document.getElementById('btn-open-bast-gdrive')?.classList.toggle('hidden', !adminFlag);
 
+      document.getElementById('nav-btn-auditlog')?.classList.toggle('hidden', !adminFlag);
       renderYearSelectOptions();
       updateConnectionBadge();
-      switchWorkspaceMenu(activeWorkspaceMenu);
+      switchWorkspaceMenu(activeWorkspaceMenu || 'dashboard');
+      renderDashboardView();
+      if (adminFlag) renderAuditLogTableOnly();
       renderWorkspaceTableOnly();
       renderMomTableOnly();
       renderPoProjTableOnly();
@@ -3015,8 +3556,14 @@ return json;
     }
 
     function switchWorkspaceMenu(menu) {
+      if (menu === 'auditlog' && !isUserAdmin(getCurrentUser())) {
+        showToast('Menu Log Activity hanya tersedia untuk role Admin.', 'error');
+        menu = 'dashboard';
+      }
       activeWorkspaceMenu = menu;
       const mapSections = {
+        dashboard: 'section-dashboard',
+        auditlog: 'section-auditlog',
         projects: 'section-projects',
         poproj: 'section-poproj',
         admlog: 'section-admlog',
@@ -3034,6 +3581,8 @@ return json;
             : 'w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 text-sm font-medium transition cursor-pointer';
         }
       });
+      if (menu === 'dashboard') renderDashboardView();
+      if (menu === 'auditlog') renderAuditLogTableOnly();
     }
 
     /* ========================================================================
@@ -3400,6 +3949,8 @@ return json;
       saveData(items);
       closeDataModal();
       renderWorkspaceTableOnly();
+      renderDashboardView();
+      recordAuditActivity('PM ACTIVITY', id ? 'Edit Proyek' : 'Tambah Proyek', `${payload.rsid} — ${payload.projectName} (${payload.status}, ${payload.progress}%)`);
       showToast('Data proyek tersimpan.', 'success');
       pushModuleToGDrive('PM_ACTIVITY', items, false);
     }
@@ -3992,7 +4543,7 @@ return json;
       const items = getPoProjData(); const id = document.getElementById('po-id').value;
       const rec = { id: id || 'PO-' + (100 + items.length + 1), ent: document.getElementById('po-ent').value.trim() || 'REVO', poAdminSales: document.getElementById('po-admin-sales').value.trim() || '-', rsid: document.getElementById('po-rsid').value.trim() || '-', sales: document.getElementById('po-sales').value.trim() || '-', poNumber: document.getElementById('po-number').value.trim() || '-', custName: document.getElementById('po-cust-name').value.trim() || '-', projectName: document.getElementById('po-project-name').value.trim() || '-', qty: document.getElementById('po-qty').value.trim() || '-', service: document.getElementById('po-service').value.trim() || '-', maintenance: document.getElementById('po-maintenance').value.trim() || '-', srvCoverage: document.getElementById('po-srv-coverage').value.trim() || '-', prAdminPm: document.getElementById('po-pr-admin').value.trim() || '-', purchasePo: document.getElementById('po-purchase-po').value.trim() || '-', rfsStart: document.getElementById('po-rfs-start').value.trim() || '-', rfsEnd: document.getElementById('po-rfs-end').value.trim() || '-', statusMaterial: document.getElementById('po-status-material').value, brand: document.getElementById('po-brand').value.trim() || '-', picNama: document.getElementById('po-pic-nama').value.trim() || '-', picNoContact: document.getElementById('po-pic-contact').value.trim() || '-', alamatPengiriman: document.getElementById('po-alamat').value.trim() || '-', doctBast: document.getElementById('po-doct-bast').value.trim() || '-', doctInv: document.getElementById('po-doct-inv').value.trim() || '-' };
       const idx = items.findIndex(x => x.id === rec.id); if (idx !== -1) items[idx] = rec; else items.unshift(rec);
-      savePoProjData(items); closePoProjModal(); renderPoProjTableOnly(); showToast('PO-PROJ tersimpan.', 'success'); pushModuleToGDrive('PO_PROJ', items, false);
+      savePoProjData(items); closePoProjModal(); renderPoProjTableOnly(); renderDashboardView(); recordAuditActivity('PO-PROJ', id ? 'Edit PO-PROJ' : 'Tambah PO-PROJ', `${rec.rsid} — ${rec.custName} (${rec.poNumber})`); showToast('PO-PROJ tersimpan.', 'success'); pushModuleToGDrive('PO_PROJ', items, false);
     }
     function exportPoProjCSV() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([itemsToCsvString(getPoProjData())], { type: 'text/csv;charset=utf-8;' })); a.download = 'PO_PROJ.csv'; a.click(); }
 
@@ -4063,7 +4614,7 @@ return json;
       const items = getAdmLogData(); const id = document.getElementById('admlog-id').value;
       const rec = { id: id || 'LOG-' + (100 + items.length + 1), no: parseInt(document.getElementById('admlog-no').value, 10) || 1, picName: document.getElementById('admlog-pic1').value.trim(), startDate: document.getElementById('admlog-start-date').value, endDate: document.getElementById('admlog-end-date').value, customerName: document.getElementById('admlog-customer').value.trim(), rsid: document.getElementById('admlog-rsid').value.trim(), activity: document.getElementById('admlog-activity').value.trim(), highlight: document.getElementById('admlog-highlight').value.trim() || '-', remaks: document.getElementById('admlog-remaks').value.trim() || '-', picName2: document.getElementById('admlog-pic2').value.trim() || '-', lastUpdatedAt: nowTimestamp() };
       const idx = items.findIndex(x => x.id === rec.id); if (idx !== -1) items[idx] = rec; else items.push(rec);
-      saveAdmLogData(items); closeAdmLogModal(); renderAdmLogTableOnly(); showToast('ADM Log tersimpan.', 'success'); pushModuleToGDrive('ADM_LOG_ACTIVITY', items, false);
+      saveAdmLogData(items); closeAdmLogModal(); renderAdmLogTableOnly(); recordAuditActivity('ADM LOG ACTIVITY', id ? 'Edit Log' : 'Tambah Log', `${rec.rsid} — ${rec.customerName}: ${rec.activity}`); showToast('ADM Log tersimpan.', 'success'); pushModuleToGDrive('ADM_LOG_ACTIVITY', items, false);
     }
     async function syncAdmLogWithGDrive(showFeedback = true) { try { const res = await pullModuleFromGDrive('ADM_LOG_ACTIVITY'); if (Array.isArray(res.data) && res.data.length > 0) saveAdmLogData(res.data); else await pushModuleToGDrive('ADM_LOG_ACTIVITY', getAdmLogData(), false); renderAdmLogTableOnly(); if (showFeedback) showToast('ADM LOG ACTIVITY tersinkron ke Server.', 'success'); } catch (e) { if (showFeedback) showToast(e.message, 'warning'); } }
     function exportAdmLogCSV() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([itemsToCsvString(getAdmLogData())], { type: 'text/csv;charset=utf-8;' })); a.download = 'ADM_LOG.csv'; a.click(); }
@@ -4136,7 +4687,7 @@ return json;
       const items = getEstimatorData(); const id = document.getElementById('est-id').value;
       const rec = { id: id || 'EST-' + (100 + items.length + 1), tanggalPermintaan: document.getElementById('est-tgl-permintaan').value, estimator: document.getElementById('est-estimator').value.trim(), prioritas: document.getElementById('est-prioritas').value, namaOptyProyek: document.getElementById('est-opty').value.trim(), customer: document.getElementById('est-customer').value.trim(), jenisPekerjaan: document.getElementById('est-jenis').value.trim() || '-', kebutuhanSurvey: document.getElementById('est-kebutuhan-survey').value, tanggalSurvey: document.getElementById('est-tgl-survey').value || '-', lokasiSurvey: document.getElementById('est-lokasi-survey').value.trim() || '-', statusEstimasi: document.getElementById('est-status-estimasi').value.trim() || '-', targetSubmit: document.getElementById('est-target-submit').value, status: document.getElementById('est-status').value, catatan: document.getElementById('est-catatan').value.trim() || '-', nextAction: document.getElementById('est-next-action').value.trim() || '-' };
       const idx = items.findIndex(x => x.id === rec.id); if (idx !== -1) items[idx] = rec; else items.unshift(rec);
-      saveEstimatorData(items); closeEstimatorModal(); renderEstimatorTableOnly(); showToast('Estimasi tersimpan.', 'success'); pushModuleToGDrive('ESTIMATOR_ACTIVITY', items, false);
+      saveEstimatorData(items); closeEstimatorModal(); renderEstimatorTableOnly(); recordAuditActivity('ESTIMATOR ACTIVITY', id ? 'Edit Estimasi' : 'Tambah Estimasi', `${rec.customer} — ${rec.namaOptyProyek} (${rec.status})`); showToast('Estimasi tersimpan.', 'success'); pushModuleToGDrive('ESTIMATOR_ACTIVITY', items, false);
     }
     async function syncEstimatorWithGDrive(showFeedback = true) { try { const res = await pullModuleFromGDrive('ESTIMATOR_ACTIVITY'); if (Array.isArray(res.data) && res.data.length > 0) saveEstimatorData(res.data); else await pushModuleToGDrive('ESTIMATOR_ACTIVITY', getEstimatorData(), false); renderEstimatorTableOnly(); if (showFeedback) showToast('ESTIMATOR ACTIVITY tersinkron ke Server.', 'success'); } catch (e) { if (showFeedback) showToast(e.message, 'warning'); } }
     function exportEstimatorCSV() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([itemsToCsvString(getEstimatorData())], { type: 'text/csv;charset=utf-8;' })); a.download = 'ESTIMATOR.csv'; a.click(); }
@@ -4199,7 +4750,7 @@ return json;
       const items = getCablingData(); const id = document.getElementById('cab-id').value;
       const rec = { id: id || 'CAB-' + (100 + items.length + 1), teknisi: document.getElementById('cab-teknisi').value.trim(), post: document.getElementById('cab-post').value.trim(), activity: document.getElementById('cab-activity').value.trim(), schedule: document.getElementById('cab-schedule').value, cycle: document.getElementById('cab-cycle').value };
       const idx = items.findIndex(x => x.id === rec.id); if (idx !== -1) items[idx] = rec; else items.unshift(rec);
-      saveCablingData(items); closeCablingModal(); renderCablingTableOnly(); showToast('Schedule Cabling tersimpan.', 'success'); pushModuleToGDrive('CABLING', items, false);
+      saveCablingData(items); closeCablingModal(); renderCablingTableOnly(); renderDashboardView(); recordAuditActivity('CABLING', id ? 'Edit Schedule' : 'Tambah Schedule', `${rec.teknisi} @ ${rec.post} — ${rec.activity}`); showToast('Schedule Cabling tersimpan.', 'success'); pushModuleToGDrive('CABLING', items, false);
     }
     async function syncCablingWithGDrive(showFeedback = true) { try { const res = await pullModuleFromGDrive('CABLING'); if (Array.isArray(res.data) && res.data.length > 0) saveCablingData(res.data); else await pushModuleToGDrive('CABLING', getCablingData(), false); renderCablingTableOnly(); if (showFeedback) showToast('CABLING tersinkron ke Server.', 'success'); } catch (e) { if (showFeedback) showToast(e.message, 'warning'); } }
     function exportCablingCSV() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([itemsToCsvString(getCablingData())], { type: 'text/csv;charset=utf-8;' })); a.download = 'CABLING.csv'; a.click(); }
@@ -4275,7 +4826,7 @@ return json;
       const items = getDeliveryData(); const id = document.getElementById('del-id').value;
       const rec = { id: id || 'DEL-' + (100 + items.length + 1), itemName: document.getElementById('del-item-name').value.trim(), qty: Math.max(1, parseInt(document.getElementById('del-qty').value, 10) || 1), rsid: document.getElementById('del-rsid').value.trim(), noPo: document.getElementById('del-nopo').value.trim(), customer: document.getElementById('del-customer').value.trim(), estArrival: document.getElementById('del-est-arrival').value, qcPic: document.getElementById('del-qc-pic').value.trim() || '-', qcStickerDownloaded: stickerDownloaded, qcPhotoUrl: draftQcPhotoDataUrl, siteDestination: document.getElementById('del-site').value.trim(), deliveryDate: document.getElementById('del-date').value || '', doPhotoUrl: draftDoPhotoDataUrl, status: targetStatus, notes: document.getElementById('del-notes').value.trim() || '-' };
       const idx = items.findIndex(x => x.id === rec.id); if (idx !== -1) items[idx] = rec; else items.unshift(rec);
-      saveDeliveryData(items); closeDeliveryModal(); renderDeliveryTableOnly(); showToast('Data Delivery tersimpan.', 'success');
+      saveDeliveryData(items); closeDeliveryModal(); renderDeliveryTableOnly(); renderDashboardView(); recordAuditActivity('DELIVERY', id ? 'Edit Delivery' : 'Tambah Delivery', `${rec.itemName} (${rec.qty} Unit) -> ${rec.siteDestination} [${rec.status}]`); showToast('Data Delivery tersimpan.', 'success');
       const sanitized = items.map(x => ({ ...x, qcPhotoUrl: x.qcPhotoUrl ? '[Uploaded]' : '', doPhotoUrl: x.doPhotoUrl ? '[Uploaded]' : '' }));
       pushModuleToGDrive('DELIVERY', sanitized, false);
     }
@@ -4399,16 +4950,24 @@ return json;
         const res = await gdriveGet({ action: 'loadAll', folderMap: JSON.stringify(getNormalizedFolderMap()) });
         const d = res.data || {};
         if (Array.isArray(d.USERS) && d.USERS.length) {
+          const localUsers = getUsers();
           saveUsers(d.USERS.map(u => {
             const normRole = String(u.role || '').toLowerCase() === 'admin' ? 'Admin' : 'Member';
             const rawJab = String(u.jabatan || '').trim();
-            const normJab = rawJab
-              ? normalizeJabatan_(rawJab, 'PM')
-              : (normRole === 'Admin' ? 'PM ADMIN' : 'PM');
+            const matchedLocal = localUsers.find(lu =>
+              (u.id && lu.id === u.id) ||
+              (u.email && lu.email && String(lu.email).toLowerCase() === String(u.email).toLowerCase())
+            );
+            const hasRecentLocalJab = matchedLocal && matchedLocal.jabatan &&
+              (Date.now() - Number(matchedLocal.jabatanUpdatedAt || 0) < 5 * 60 * 1000);
+            const normJab = hasRecentLocalJab
+              ? normalizeJabatan_(matchedLocal.jabatan, 'PM')
+              : (rawJab ? normalizeJabatan_(rawJab, 'PM') : (matchedLocal?.jabatan ? normalizeJabatan_(matchedLocal.jabatan, 'PM') : 'PM'));
             return {
               ...u,
               role: normRole,
-              jabatan: normJab
+              jabatan: normJab,
+              jabatanUpdatedAt: hasRecentLocalJab ? matchedLocal.jabatanUpdatedAt : (matchedLocal?.jabatanUpdatedAt || 0)
             };
           }));
         }
@@ -4481,11 +5040,26 @@ return json;
       try {
         const res = await pullModuleFromGDrive('USERS');
         if (Array.isArray(res.data) && res.data.length) {
-          saveUsers(res.data.map(u => ({
-            ...u,
-            role: String(u.role || '').toLowerCase() === 'admin' ? 'Admin' : 'Member',
-            jabatan: normalizeJabatan_(u.jabatan, String(u.role || '').toLowerCase() === 'admin' ? 'ADMIN' : 'PM')
-          })));
+          const localUsers = getUsers();
+          saveUsers(res.data.map(u => {
+            const normRole = String(u.role || '').toLowerCase() === 'admin' ? 'Admin' : 'Member';
+            const rawJab = String(u.jabatan || '').trim();
+            const matchedLocal = localUsers.find(lu =>
+              (u.id && lu.id === u.id) ||
+              (u.email && lu.email && String(lu.email).toLowerCase() === String(u.email).toLowerCase())
+            );
+            const hasRecentLocalJab = matchedLocal && matchedLocal.jabatan &&
+              (Date.now() - Number(matchedLocal.jabatanUpdatedAt || 0) < 5 * 60 * 1000);
+            const normJab = hasRecentLocalJab
+              ? normalizeJabatan_(matchedLocal.jabatan, 'PM')
+              : (rawJab ? normalizeJabatan_(rawJab, 'PM') : (matchedLocal?.jabatan ? normalizeJabatan_(matchedLocal.jabatan, 'PM') : 'PM'));
+            return {
+              ...u,
+              role: normRole,
+              jabatan: normJab,
+              jabatanUpdatedAt: hasRecentLocalJab ? matchedLocal.jabatanUpdatedAt : (matchedLocal?.jabatanUpdatedAt || 0)
+            };
+          }));
           if (!getSessionEmail()) {
             renderApp();
           }
