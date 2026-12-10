@@ -3074,6 +3074,7 @@ return json;
       if (idx === -1) return;
       users[idx].role = newRole === 'Admin' ? 'Admin' : 'Member';
       saveUsers(users);
+      recordAuditActivity('PANEL ADMIN', 'Ubah Role', `Role ${users[idx].name} diubah menjadi ${users[idx].role}`);
       renderAdminView();
       syncUsersChangeToGDrive_(users, `Role ${users[idx].name} diubah menjadi ${users[idx].role}`);
     }
@@ -3084,6 +3085,7 @@ return json;
       if (idx === -1) return;
       users[idx].status = newStatus;
       saveUsers(users);
+      recordAuditActivity('PANEL ADMIN', 'Ubah Status Akun', `Status akun ${users[idx].name} diubah menjadi ${newStatus}`);
       renderAdminView();
       syncUsersChangeToGDrive_(users, `Status akun ${users[idx].name}: ${newStatus}`);
     }
@@ -3098,6 +3100,7 @@ return json;
       users[idx].jabatan = cleanJab;
       users[idx].jabatanUpdatedAt = Date.now();
       saveUsers(users);
+      recordAuditActivity('PANEL ADMIN', 'Ubah Jabatan', `Jabatan ${users[idx].name} diubah menjadi ${cleanJab}`);
       renderAdminView();
       syncUsersChangeToGDrive_(users, `Jabatan ${users[idx].name} diubah menjadi ${cleanJab}`);
     }
@@ -3113,6 +3116,7 @@ return json;
       const rem = users.filter(x => x.id !== id);
       saveUsers(rem);
       renderAdminView();
+      recordAuditActivity('PANEL ADMIN', 'Hapus Akun', `Menghapus akun ${target.name} (${target.email})`);
       pushModuleToGDrive('USERS', rem, true);
       showToast(`Akun ${target.name} dihapus.`, 'info');
     }
@@ -3143,6 +3147,7 @@ return json;
       document.getElementById('adm-new-pin').value = '';
       closeAdminCreateUserModal();
       renderAdminView();
+      recordAuditActivity('PANEL ADMIN', 'Buat Akun', `Membuat akun ${name} (${email}, ${jabatan} • ${role})`);
       pushModuleToGDrive('USERS', users, true);
       showToast(`Akun ${name} (${jabatan} • ${role}) berhasil dibuat.`, 'success');
     }
@@ -3606,6 +3611,7 @@ return json;
         if (val === currentYr) return;
         cfg.dataYear = val;
         saveConfig(cfg);
+        recordAuditActivity('TAHUN DATA', 'Ganti Tahun', `Beralih ke Tahun Data ${val}`);
         renderYearSelectOptions();
         updateConnectionBadge();
         if (isGDriveConfigured()) {
@@ -3654,6 +3660,7 @@ return json;
       cfg.availableYears = Array.from(new Set([...(cfg.availableYears || ['2026']), newYear])).sort();
       cfg.dataYear = newYear;
       saveConfig(cfg);
+      recordAuditActivity('TAHUN DATA', 'Buat Tahun Baru', `Membuat Tahun Data ${newYear} (${carriedOverProjects.length} proyek carry-over dari ${prevYear})`);
 
       // Reset modul lain untuk tahun baru, sementara PM_ACTIVITY berisi carry-over dari tahun sebelumnya
       saveData(carriedOverProjects);
@@ -3967,6 +3974,7 @@ return json;
       a.href = URL.createObjectURL(new Blob([itemsToCsvString(getData())], { type: 'text/csv;charset=utf-8;' }));
       a.download = `PM_ACTIVITY_${getConfig().dataYear}.csv`;
       a.click();
+      recordAuditActivity('PM ACTIVITY', 'Download CSV', `Mengunduh file ${a.download}`);
     }
 
     /* Resolver Nama Lengkap dari Database Akun (USERS) berdasarkan nama/panggilan pada kolom PM 1 */
@@ -4155,6 +4163,7 @@ return json;
         html2canvas: { scale: 2, useCORS: true },
         jsPDF: { unit: 'px', format: [794, 1122], orientation: 'portrait' }
       }).from(el).save();
+      recordAuditActivity('PM ACTIVITY', 'Download PDF', `Mengunduh PDF proyek ${safeFileName} (${item.projectName})`);
       showToast(`PDF ${safeFileName} berhasil diunduh.`, 'success');
     }
 
@@ -4211,6 +4220,7 @@ return json;
 
         list.unshift(rec);
         saveMomData(list);
+        recordAuditActivity('MOM', 'Upload File', `Mengupload MOM "${rec.fileName}" (RSID: ${rsid}, Judul: ${title})`);
         await pushModuleToGDrive('MOM_DOCS', list, true);
 
         document.getElementById('mom-rsid').value = '';
@@ -4356,6 +4366,7 @@ return json;
 
         items.unshift(rec);
         saveBastData(items);
+        recordAuditActivity('BAST', 'Upload PDF', `Mengupload BAST "${rec.bastNo}" (${rec.pdfFileName}, Cust: ${customerName}, PO: ${noPo})`);
         await pushModuleToGDrive('BAST', items, true);
 
         closeBastModal();
@@ -4545,7 +4556,7 @@ return json;
       const idx = items.findIndex(x => x.id === rec.id); if (idx !== -1) items[idx] = rec; else items.unshift(rec);
       savePoProjData(items); closePoProjModal(); renderPoProjTableOnly(); renderDashboardView(); recordAuditActivity('PO-PROJ', id ? 'Edit PO-PROJ' : 'Tambah PO-PROJ', `${rec.rsid} — ${rec.custName} (${rec.poNumber})`); showToast('PO-PROJ tersimpan.', 'success'); pushModuleToGDrive('PO_PROJ', items, false);
     }
-    function exportPoProjCSV() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([itemsToCsvString(getPoProjData())], { type: 'text/csv;charset=utf-8;' })); a.download = 'PO_PROJ.csv'; a.click(); }
+    function exportPoProjCSV() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([itemsToCsvString(getPoProjData())], { type: 'text/csv;charset=utf-8;' })); a.download = 'PO_PROJ.csv'; a.click(); recordAuditActivity('PO-PROJ', 'Download CSV', 'Mengunduh file PO_PROJ.csv'); }
 
     function resetAdmLogFilters() { document.getElementById('admlog-filter-year').value = 'Semua'; document.getElementById('admlog-filter-month').value = 'Semua'; document.getElementById('admlog-search').value = ''; renderAdmLogTableOnly(); }
     function parseDatePartsFlexible_(dateStr) {
@@ -4617,7 +4628,7 @@ return json;
       saveAdmLogData(items); closeAdmLogModal(); renderAdmLogTableOnly(); recordAuditActivity('ADM LOG ACTIVITY', id ? 'Edit Log' : 'Tambah Log', `${rec.rsid} — ${rec.customerName}: ${rec.activity}`); showToast('ADM Log tersimpan.', 'success'); pushModuleToGDrive('ADM_LOG_ACTIVITY', items, false);
     }
     async function syncAdmLogWithGDrive(showFeedback = true) { try { const res = await pullModuleFromGDrive('ADM_LOG_ACTIVITY'); if (Array.isArray(res.data) && res.data.length > 0) saveAdmLogData(res.data); else await pushModuleToGDrive('ADM_LOG_ACTIVITY', getAdmLogData(), false); renderAdmLogTableOnly(); if (showFeedback) showToast('ADM LOG ACTIVITY tersinkron ke Server.', 'success'); } catch (e) { if (showFeedback) showToast(e.message, 'warning'); } }
-    function exportAdmLogCSV() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([itemsToCsvString(getAdmLogData())], { type: 'text/csv;charset=utf-8;' })); a.download = 'ADM_LOG.csv'; a.click(); }
+    function exportAdmLogCSV() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([itemsToCsvString(getAdmLogData())], { type: 'text/csv;charset=utf-8;' })); a.download = 'ADM_LOG.csv'; a.click(); recordAuditActivity('ADM LOG ACTIVITY', 'Download CSV', 'Mengunduh file ADM_LOG.csv'); }
     async function downloadAdmLogReportPDF(type) {
       if (typeof html2pdf === 'undefined') return;
       const yearVal = document.getElementById('admlog-filter-year')?.value || 'Semua';
@@ -4631,7 +4642,7 @@ return json;
       const rowsHtml = rows.length ? rows.map((r, idx) => `<tr><td style="border:1px solid #cbd5e1;padding:6px;">${idx + 1}</td><td style="border:1px solid #cbd5e1;padding:6px;">${escapeHtml(r.picName)}</td><td style="border:1px solid #cbd5e1;padding:6px;">${escapeHtml(r.customerName)}</td><td style="border:1px solid #cbd5e1;padding:6px;">${escapeHtml(r.rsid)}</td><td style="border:1px solid #cbd5e1;padding:6px;">${escapeHtml(r.activity)}</td></tr>`).join('') : `<tr><td colspan="5" style="border:1px solid #cbd5e1;padding:8px;">Tidak ada data.</td></tr>`;
       const el = document.createElement('div');
       el.innerHTML = `<div style="padding:24px;font-family:Arial,sans-serif;font-size:11px;"><h2>PT. REVO SOLUSINDO — LAPORAN ADM LOG (${type})</h2><table style="width:100%;border-collapse:collapse;"><thead><tr><th style="border:1px solid #cbd5e1;padding:6px;">No</th><th style="border:1px solid #cbd5e1;padding:6px;">PIC</th><th style="border:1px solid #cbd5e1;padding:6px;">Customer</th><th style="border:1px solid #cbd5e1;padding:6px;">RSID</th><th style="border:1px solid #cbd5e1;padding:6px;">Activity</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>`;
-      await html2pdf().set({ jsPDF: { orientation: 'landscape' } }).from(el).save(`ADM_LOG_${type}_${yearVal}.pdf`);
+      await html2pdf().set({ jsPDF: { orientation: 'landscape' } }).from(el).save(`ADM_LOG_${type}_${yearVal}.pdf`); recordAuditActivity('ADM LOG ACTIVITY', 'Download PDF', `Mengunduh laporan ADM_LOG_${type}_${yearVal}.pdf`);
     }
 
     function setEstStatusFilter(s) {
@@ -4690,7 +4701,7 @@ return json;
       saveEstimatorData(items); closeEstimatorModal(); renderEstimatorTableOnly(); recordAuditActivity('ESTIMATOR ACTIVITY', id ? 'Edit Estimasi' : 'Tambah Estimasi', `${rec.customer} — ${rec.namaOptyProyek} (${rec.status})`); showToast('Estimasi tersimpan.', 'success'); pushModuleToGDrive('ESTIMATOR_ACTIVITY', items, false);
     }
     async function syncEstimatorWithGDrive(showFeedback = true) { try { const res = await pullModuleFromGDrive('ESTIMATOR_ACTIVITY'); if (Array.isArray(res.data) && res.data.length > 0) saveEstimatorData(res.data); else await pushModuleToGDrive('ESTIMATOR_ACTIVITY', getEstimatorData(), false); renderEstimatorTableOnly(); if (showFeedback) showToast('ESTIMATOR ACTIVITY tersinkron ke Server.', 'success'); } catch (e) { if (showFeedback) showToast(e.message, 'warning'); } }
-    function exportEstimatorCSV() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([itemsToCsvString(getEstimatorData())], { type: 'text/csv;charset=utf-8;' })); a.download = 'ESTIMATOR.csv'; a.click(); }
+    function exportEstimatorCSV() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([itemsToCsvString(getEstimatorData())], { type: 'text/csv;charset=utf-8;' })); a.download = 'ESTIMATOR.csv'; a.click(); recordAuditActivity('ESTIMATOR ACTIVITY', 'Download CSV', 'Mengunduh file ESTIMATOR.csv'); }
 
     function classifyCablingPeriod(item) {
       const today = new Date(); today.setHours(0, 0, 0, 0);
@@ -4753,7 +4764,7 @@ return json;
       saveCablingData(items); closeCablingModal(); renderCablingTableOnly(); renderDashboardView(); recordAuditActivity('CABLING', id ? 'Edit Schedule' : 'Tambah Schedule', `${rec.teknisi} @ ${rec.post} — ${rec.activity}`); showToast('Schedule Cabling tersimpan.', 'success'); pushModuleToGDrive('CABLING', items, false);
     }
     async function syncCablingWithGDrive(showFeedback = true) { try { const res = await pullModuleFromGDrive('CABLING'); if (Array.isArray(res.data) && res.data.length > 0) saveCablingData(res.data); else await pushModuleToGDrive('CABLING', getCablingData(), false); renderCablingTableOnly(); if (showFeedback) showToast('CABLING tersinkron ke Server.', 'success'); } catch (e) { if (showFeedback) showToast(e.message, 'warning'); } }
-    function exportCablingCSV() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([itemsToCsvString(getCablingData())], { type: 'text/csv;charset=utf-8;' })); a.download = 'CABLING.csv'; a.click(); }
+    function exportCablingCSV() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([itemsToCsvString(getCablingData())], { type: 'text/csv;charset=utf-8;' })); a.download = 'CABLING.csv'; a.click(); recordAuditActivity('CABLING', 'Download CSV', 'Mengunduh file CABLING.csv'); }
 
     /* DELIVERY */
     function setDeliveryStatusFilter(s) {
@@ -4847,9 +4858,9 @@ return json;
       const it = items[idx]; const qty = Math.max(1, Number(it.qty) || 1);
       const fn = `STIKER_QC_${(it.rsid || it.id).replace(/[^a-zA-Z0-9_-]/g, '_')}_${qty}UNIT.pdf`;
       await html2pdf().from(document.getElementById('qc-sticker-preview-container').firstElementChild).save(fn);
-      items[idx].qcStickerDownloaded = true; saveDeliveryData(items); renderDeliveryTableOnly(); showToast(`${fn} diunduh.`, 'success');
+      items[idx].qcStickerDownloaded = true; saveDeliveryData(items); renderDeliveryTableOnly(); recordAuditActivity('DELIVERY', 'Download PDF', `Mengunduh Stiker QC ${fn} (${qty} Unit)`); showToast(`${fn} diunduh.`, 'success');
     }
-    function exportDeliveryCSV() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([itemsToCsvString(getDeliveryData())], { type: 'text/csv;charset=utf-8;' })); a.download = 'DELIVERY.csv'; a.click(); }
+    function exportDeliveryCSV() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([itemsToCsvString(getDeliveryData())], { type: 'text/csv;charset=utf-8;' })); a.download = 'DELIVERY.csv'; a.click(); recordAuditActivity('DELIVERY', 'Download CSV', 'Mengunduh file DELIVERY.csv'); }
 
     /* ========================================================================
        KONFIRMASI HAPUS & RESET
@@ -4872,22 +4883,22 @@ return json;
         renderApp(); showToast('Data demo direset.', 'info'); return;
       }
       if (!id) return;
-      if (act === 'delete') { const rem = getData().filter(i => i.id !== id); saveData(rem); renderWorkspaceTableOnly(); pushModuleToGDrive('PM_ACTIVITY', rem, true); }
+      if (act === 'delete') { const target = getData().find(i => i.id === id); const rem = getData().filter(i => i.id !== id); saveData(rem); renderWorkspaceTableOnly(); renderDashboardView(); recordAuditActivity('PM ACTIVITY', 'Hapus Proyek', `${target?.rsid || id} — ${target?.projectName || '-'}`); pushModuleToGDrive('PM_ACTIVITY', rem, true); }
       else if (act === 'delete-mom') {
         const target = getMomData().find(i => i.id === id);
-        const rem = getMomData().filter(i => i.id !== id); saveMomData(rem); renderMomTableOnly(); pushModuleToGDrive('MOM_DOCS', rem, true);
+        const rem = getMomData().filter(i => i.id !== id); saveMomData(rem); renderMomTableOnly(); recordAuditActivity('MOM', 'Hapus File', `Menghapus MOM ${target?.fileName || target?.title || id}`); pushModuleToGDrive('MOM_DOCS', rem, true);
         if (target?.driveFileId && isGDriveConfigured()) gdrivePost({ action: 'deleteFile', fileId: target.driveFileId }).catch(() => {});
       }
-      else if (act === 'delete-poproj') { const rem = getPoProjData().filter(i => i.id !== id); savePoProjData(rem); renderPoProjTableOnly(); pushModuleToGDrive('PO_PROJ', rem, true); }
-      else if (act === 'delete-admlog') { const rem = getAdmLogData().filter(i => i.id !== id); saveAdmLogData(rem); renderAdmLogTableOnly(); pushModuleToGDrive('ADM_LOG_ACTIVITY', rem, true); }
-      else if (act === 'delete-estimator') { const rem = getEstimatorData().filter(i => i.id !== id); saveEstimatorData(rem); renderEstimatorTableOnly(); pushModuleToGDrive('ESTIMATOR_ACTIVITY', rem, true); }
-      else if (act === 'delete-cabling') { const rem = getCablingData().filter(i => i.id !== id); saveCablingData(rem); renderCablingTableOnly(); pushModuleToGDrive('CABLING', rem, true); }
+      else if (act === 'delete-poproj') { const target = getPoProjData().find(i => i.id === id); const rem = getPoProjData().filter(i => i.id !== id); savePoProjData(rem); renderPoProjTableOnly(); renderDashboardView(); recordAuditActivity('PO-PROJ', 'Hapus PO-PROJ', `${target?.rsid || id} — ${target?.custName || '-'}`); pushModuleToGDrive('PO_PROJ', rem, true); }
+      else if (act === 'delete-admlog') { const target = getAdmLogData().find(i => i.id === id); const rem = getAdmLogData().filter(i => i.id !== id); saveAdmLogData(rem); renderAdmLogTableOnly(); recordAuditActivity('ADM LOG ACTIVITY', 'Hapus Log', `${target?.rsid || id} — ${target?.customerName || '-'}`); pushModuleToGDrive('ADM_LOG_ACTIVITY', rem, true); }
+      else if (act === 'delete-estimator') { const target = getEstimatorData().find(i => i.id === id); const rem = getEstimatorData().filter(i => i.id !== id); saveEstimatorData(rem); renderEstimatorTableOnly(); recordAuditActivity('ESTIMATOR ACTIVITY', 'Hapus Estimasi', `${target?.customer || id} — ${target?.namaOptyProyek || '-'}`); pushModuleToGDrive('ESTIMATOR_ACTIVITY', rem, true); }
+      else if (act === 'delete-cabling') { const target = getCablingData().find(i => i.id === id); const rem = getCablingData().filter(i => i.id !== id); saveCablingData(rem); renderCablingTableOnly(); renderDashboardView(); recordAuditActivity('CABLING', 'Hapus Schedule', `${target?.teknisi || id} @ ${target?.post || '-'}`); pushModuleToGDrive('CABLING', rem, true); }
       else if (act === 'delete-bast') {
         const target = getBastData().find(i => i.id === id);
-        const rem = getBastData().filter(i => i.id !== id); saveBastData(rem); renderBastTableOnly(); pushModuleToGDrive('BAST', rem, true);
+        const rem = getBastData().filter(i => i.id !== id); saveBastData(rem); renderBastTableOnly(); recordAuditActivity('BAST', 'Hapus BAST', `${target?.bastNo || id} (${target?.pdfFileName || '-'})`); pushModuleToGDrive('BAST', rem, true);
         if (target?.driveFileId && isGDriveConfigured()) gdrivePost({ action: 'deleteFile', fileId: target.driveFileId }).catch(() => {});
       }
-      else if (act === 'delete-delivery') { const rem = getDeliveryData().filter(i => i.id !== id); saveDeliveryData(rem); renderDeliveryTableOnly(); pushModuleToGDrive('DELIVERY', rem, true); }
+      else if (act === 'delete-delivery') { const target = getDeliveryData().find(i => i.id === id); const rem = getDeliveryData().filter(i => i.id !== id); saveDeliveryData(rem); renderDeliveryTableOnly(); renderDashboardView(); recordAuditActivity('DELIVERY', 'Hapus Delivery', `${target?.itemName || id} (${target?.siteDestination || '-'})`); pushModuleToGDrive('DELIVERY', rem, true); }
     }
 
     /* ========================================================================
@@ -5405,6 +5416,7 @@ return json;
     c.history.unshift(newHist);
     pdSelectedHistId = newHist.id;
     pdSaveDb(pdDb);
+    if (typeof recordAuditActivity === 'function') recordAuditActivity('PERMINTAAN DANA', 'Create Riwayat', `Menyimpan riwayat ${newHist.batchLabel} untuk ${c.cust}`);
     pdSyncSingleCustomerFolderToGDrive(pdGetCust());
     pdRenderAll();
     showToast(`Riwayat baru disimpan untuk ${c.shortName}.`, 'success');
@@ -5600,6 +5612,7 @@ return json;
     if (idx === -1) return;
     pdDb[idx] = { ...pdDb[idx], cust: custName, shortName, rsid, noPo, proj };
     pdSaveDb(pdDb);
+    if (typeof recordAuditActivity === 'function') recordAuditActivity('PERMINTAAN DANA', 'Edit Cust', `Mengubah info customer ${custName} (${rsid})`);
     pdCloseEditCustomerModal();
     pdRenderAll();
     showToast(`Informasi Customer "${custName}" diperbarui.`, 'success');
@@ -5648,6 +5661,7 @@ return json;
     };
     pdDb.unshift(newCust);
     pdSaveDb(pdDb);
+    if (typeof recordAuditActivity === 'function') recordAuditActivity('PERMINTAAN DANA', 'Create Cust', `Menambahkan customer baru ${custName} (${rsid})`);
     pdCloseNewCustomerModal();
     pdSelectCustomer(newCust.id);
     await pdSyncSingleCustomerFolderToGDrive(newCust);
@@ -5901,6 +5915,7 @@ return json;
     el.innerHTML = pdWrapPdfPage(pdBuildReqSheetHtml(), false);
     const fn = `Permintaan_Dana_${c.rsid.replace(/[^a-zA-Z0-9_-]/g, '_')}.pdf`;
     await html2pdf().set({ margin: 0, filename: fn, image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2, useCORS: true }, jsPDF: { unit: 'px', format: [794, 1122], orientation: 'portrait' } }).from(el).save();
+    if (typeof recordAuditActivity === 'function') recordAuditActivity('PERMINTAAN DANA', 'Download PDF', `Mengunduh PDF ${fn}`);
     showToast(`${fn} berhasil diunduh.`, 'success');
   };
 
