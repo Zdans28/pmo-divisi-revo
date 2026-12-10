@@ -4428,11 +4428,30 @@ return json;
       }
     });
 
-    window.addEventListener('DOMContentLoaded', () => {
+    async function hydrateAuthUsersFromServerOnLoad_() {
+      if (!isGDriveConfigured()) return;
+      try {
+        const res = await pullModuleFromGDrive('USERS');
+        if (Array.isArray(res.data) && res.data.length) {
+          saveUsers(res.data.map(u => ({
+            ...u,
+            role: String(u.role || '').toLowerCase() === 'admin' ? 'Admin' : 'Member',
+            jabatan: normalizeJabatan_(u.jabatan, String(u.role || '').toLowerCase() === 'admin' ? 'ADMIN' : 'PM')
+          })));
+          if (!getSessionEmail()) {
+            renderApp();
+          }
+        }
+      } catch (_) {}
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
       [getUsers, getData, getMomData, getPoProjData, getAdmLogData, getEstimatorData, getCablingData, getBastData, getDeliveryData].forEach(fn => fn());
       renderApp();
       if (getSessionEmail() && isGDriveConfigured()) {
-        syncAllModulesFromGDrive(false);
+        await syncAllModulesFromGDrive(false);
+      } else if (isGDriveConfigured()) {
+        await hydrateAuthUsersFromServerOnLoad_();
       }
     });
   </script>
