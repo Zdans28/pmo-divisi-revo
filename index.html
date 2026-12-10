@@ -2810,6 +2810,7 @@ return json;
       users[idx].isOnline = onlineFlag;
       users[idx].lastSeenAt = onlineFlag ? Date.now() : 0;
       if (onlineFlag) users[idx].lastLoginAt = nowTimestamp();
+      setJabatanOverride_(users[users.length - 1], jabatan);
       saveUsers(users);
       pushModuleToGDrive('USERS', users, true);
     }
@@ -2875,18 +2876,7 @@ return json;
         try {
           const res = await pullModuleFromGDrive('USERS');
           if (Array.isArray(res.data) && res.data.length) {
-            const normalizedUsers = res.data.map(u => {
-              const normRole = String(u.role || '').toLowerCase() === 'admin' ? 'Admin' : 'Member';
-              const rawJab = String(u.jabatan || '').trim();
-              const normJab = rawJab
-                ? normalizeJabatan_(rawJab, 'PM')
-                : (normRole === 'Admin' ? 'PM ADMIN' : 'PM');
-              return {
-                ...u,
-                role: normRole,
-                jabatan: normJab
-              };
-            });
+            const normalizedUsers = mergeUsersWithJabatan_(res.data, getUsers());
             saveUsers(normalizedUsers);
             user = normalizedUsers.find(u => u.email.toLowerCase() === email.toLowerCase() && u.pin === pin);
           }
@@ -3092,17 +3082,68 @@ return json;
 
     function openAdminCreateUserModal() { document.getElementById('modal-admin-create-user').classList.remove('hidden'); }
     function closeAdminCreateUserModal() { document.getElementById('modal-admin-create-user').classList.add('hidden'); }
-    function updateUserJabatan(id, newJabatan) {
+    const KEY_JABATAN_OVERRIDES = 'pmo_gdrive_jabatan_overrides_v1';
+
+    function getJabatanOverrides_() {
+      try {
+        return JSON.parse(localStorage.getItem(KEY_JABATAN_OVERRIDES) || '{}') || {};
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function setJabatanOverride_(user, jabatanVal) {
+      const map = getJabatanOverrides_();
+      const cleanJab = normalizeJabatan_(jabatanVal, 'PM');
+      const entry = { jabatan: cleanJab, updatedAt: Date.now() };
+      if (user?.id) map['id:' + String(user.id).toLowerCase()] = entry;
+      if (user?.email) map['email:' + String(user.email).toLowerCase()] = entry;
+      localStorage.setItem(KEY_JABATAN_OVERRIDES, JSON.stringify(map));
+    }
+
+    function mergeUsersWithJabatan_(remoteUsers, localUsers) {
+      const overrides = getJabatanOverrides_();
+      const localArr = Array.isArray(localUsers) ? localUsers : getUsers();
+      return (Array.isArray(remoteUsers) ? remoteUsers : []).map(u => {
+        const normRole = String(u.role || '').toLowerCase() === 'admin' ? 'Admin' : 'Member';
+        const rawJab = String(u.jabatan || '').trim();
+        const ovById = u.id ? overrides['id:' + String(u.id).toLowerCase()] : null;
+        const ovByEmail = u.email ? overrides['email:' + String(u.email).toLowerCase()] : null;
+        const ov = ovById || ovByEmail || null;
+
+        const matchedLocal = localArr.find(lu =>
+          (u.id && lu.id === u.id) ||
+          (u.email && lu.email && String(lu.email).toLowerCase() === String(u.email).toLowerCase())
+        );
+
+        const normJab = ov?.jabatan
+          ? normalizeJabatan_(ov.jabatan, 'PM')
+          : (rawJab
+              ? normalizeJabatan_(rawJab, 'PM')
+              : (matchedLocal?.jabatan ? normalizeJabatan_(matchedLocal.jabatan, 'PM') : 'PM'));
+
+        return {
+          ...u,
+          role: normRole,
+          jabatan: normJab,
+          jabatanUpdatedAt: ov?.updatedAt || matchedLocal?.jabatanUpdatedAt || 0
+        };
+      });
+    }
+
+    async function updateUserJabatan(id, newJabatan) {
       const users = getUsers();
       const idx = users.findIndex(x => x.id === id);
       if (idx === -1) return;
       const cleanJab = normalizeJabatan_(newJabatan, 'PM');
+      const nowMs = Date.now();
       users[idx].jabatan = cleanJab;
-      users[idx].jabatanUpdatedAt = Date.now();
+      users[idx].jabatanUpdatedAt = nowMs;
+      setJabatanOverride_(users[idx], cleanJab);
       saveUsers(users);
       recordAuditActivity('PANEL ADMIN', 'Ubah Jabatan', `Jabatan ${users[idx].name} diubah menjadi ${cleanJab}`);
       renderAdminView();
-      syncUsersChangeToGDrive_(users, `Jabatan ${users[idx].name} diubah menjadi ${cleanJab}`);
+      await syncUsersChangeToGDrive_(users, `Jabatan ${users[idx].name} diubah menjadi ${cleanJab}`);
     }
 
     function deleteUserAccount(id) {
@@ -4962,25 +5003,7 @@ return json;
         const d = res.data || {};
         if (Array.isArray(d.USERS) && d.USERS.length) {
           const localUsers = getUsers();
-          saveUsers(d.USERS.map(u => {
-            const normRole = String(u.role || '').toLowerCase() === 'admin' ? 'Admin' : 'Member';
-            const rawJab = String(u.jabatan || '').trim();
-            const matchedLocal = localUsers.find(lu =>
-              (u.id && lu.id === u.id) ||
-              (u.email && lu.email && String(lu.email).toLowerCase() === String(u.email).toLowerCase())
-            );
-            const hasRecentLocalJab = matchedLocal && matchedLocal.jabatan &&
-              (Date.now() - Number(matchedLocal.jabatanUpdatedAt || 0) < 5 * 60 * 1000);
-            const normJab = hasRecentLocalJab
-              ? normalizeJabatan_(matchedLocal.jabatan, 'PM')
-              : (rawJab ? normalizeJabatan_(rawJab, 'PM') : (matchedLocal?.jabatan ? normalizeJabatan_(matchedLocal.jabatan, 'PM') : 'PM'));
-            return {
-              ...u,
-              role: normRole,
-              jabatan: normJab,
-              jabatanUpdatedAt: hasRecentLocalJab ? matchedLocal.jabatanUpdatedAt : (matchedLocal?.jabatanUpdatedAt || 0)
-            };
-          }));
+          saveUsers(mergeUsersWithJabatan_(d.USERS, getUsers()));
         }
         if (Array.isArray(d.PM_ACTIVITY) && d.PM_ACTIVITY.length) saveData(normalizeModuleRows('PM_ACTIVITY', d.PM_ACTIVITY));
         if (Array.isArray(d.MOM_DOCS) && d.MOM_DOCS.length) saveMomData(normalizeModuleRows('MOM_DOCS', d.MOM_DOCS));
