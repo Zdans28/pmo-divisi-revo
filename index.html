@@ -106,7 +106,7 @@
                 class="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-600 transition">
                 <option value="PM" selected>PM</option>
                 <option value="Manager PMO">Manager PMO</option>
-                <option value="ADMIN">ADMIN</option>
+                <option value="PM ADMIN">PM ADMIN</option>
                 <option value="ESTIMATOR">ESTIMATOR</option>
               </select>
             </div>
@@ -381,7 +381,7 @@
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
-              <span class="truncate">Permintaan Dana</span>
+              <span class="truncate">PERMINTAAN DANA</span>
             </span>
             <span id="pd-sidebar-cust-badge" class="px-1.5 py-0.5 rounded-md text-[10px] bg-slate-200 text-slate-700 font-bold">3</span>
           </button>
@@ -1446,7 +1446,7 @@
             <select id="adm-new-jabatan" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-semibold">
               <option value="PM" selected>PM</option>
               <option value="Manager PMO">Manager PMO</option>
-              <option value="ADMIN">ADMIN</option>
+              <option value="PM ADMIN">PM ADMIN</option>
               <option value="ESTIMATOR">ESTIMATOR</option>
             </select>
           </div>
@@ -1923,7 +1923,7 @@
        KONFIGURASI DEFAULT DATABASE GOOGLE DRIVE (BISA DIUBAH DI SINI ATAU DI MENU ADMIN)
     ======================================================================== */
     const DEFAULT_GDRIVE_CONFIG = {
-      gasWebAppUrl: "https://script.google.com/macros/s/AKfycbwIUozYyt6Y2xBfBY19Bdf9tQwyJm60irkYHNEthsEHDkuWul_AXTWsvyH0EWYfCSdw/exec", // Tempel URL Web App Apps Script (https://script.google.com/macros/s/.../exec)
+      gasWebAppUrl: "", // Tempel URL Web App Apps Script (https://script.google.com/macros/s/.../exec)
       rootFolderId: "", // Tempel ID atau URL Folder Utama Google Drive
       folderMap: {
         PM_ACTIVITY: "",
@@ -2021,7 +2021,7 @@
        DATA AWAL & ROLE (HANYA 'Admin' DAN 'Member')
     ======================================================================== */
     const DEFAULT_USERS = [
-      { id: 'USR-001', name: 'Admin PMO', email: 'admin@revo.co.id', pin: '1234', role: 'Admin', jabatan: 'ADMIN', status: 'Active', isOnline: false, lastLoginAt: '-', lastSeenAt: 0 }
+      { id: 'USR-001', name: 'Admin PMO', email: 'admin@revo.co.id', pin: '1234', role: 'Admin', jabatan: 'PM ADMIN', status: 'Active', isOnline: false, lastLoginAt: '-', lastSeenAt: 0 }
     ];
 
     const DEFAULT_DATA = [
@@ -2682,13 +2682,14 @@ return json;
     }
 
     function normalizeJabatan_(val, fallback = 'PM') {
-      const s = String(val || '').trim().toUpperCase().replace(/\s+/g, ' ');
+      const raw = String(val || '').trim();
+      const s = raw.toUpperCase().replace(/\s+/g, ' ');
       if (!s) return fallback;
-      if (s.includes('MANAGER') || s === 'MANAGER PMO' || s === 'PMO MANAGER') return 'Manager PMO';
-      if (s === 'ADMIN' || s === 'ADMINISTRATOR') return 'ADMIN';
+      if (s === 'MANAGER PMO' || s === 'PMO MANAGER' || s === 'MANAGER' || s.includes('MANAGER PMO')) return 'Manager PMO';
+      if (s === 'PM ADMIN' || s === 'ADMIN' || s === 'ADMINISTRATOR' || s === 'ADMIN PMO') return 'PM ADMIN';
       if (s === 'ESTIMATOR') return 'ESTIMATOR';
-      if (s === 'PM' || s === 'PROJECT MANAGER') return 'PM';
-      return fallback;
+      if (s === 'PM' || s === 'PM 1' || s === 'PM 2' || s === 'PROJECT MANAGER' || s === 'MEMBER' || s === 'USER') return 'PM';
+      return raw || fallback;
     }
 
     function handleRegister(e) {
@@ -2807,7 +2808,7 @@ return json;
               <select onchange="updateUserJabatan('${u.id}', this.value)" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-semibold text-slate-800 cursor-pointer">
                 <option value="Manager PMO" ${normalizedJabatan === 'Manager PMO' ? 'selected' : ''}>Manager PMO</option>
                 <option value="PM" ${normalizedJabatan === 'PM' ? 'selected' : ''}>PM</option>
-                <option value="ADMIN" ${normalizedJabatan === 'ADMIN' ? 'selected' : ''}>ADMIN</option>
+                <option value="PM ADMIN" ${normalizedJabatan === 'PM ADMIN' ? 'selected' : ''}>PM ADMIN</option>
                 <option value="ESTIMATOR" ${normalizedJabatan === 'ESTIMATOR' ? 'selected' : ''}>ESTIMATOR</option>
               </select>
             </td>
@@ -2924,6 +2925,10 @@ return json;
     /* ========================================================================
        WORKSPACE RENDERING (MEMBER BERSIH TANPA MENU ADMIN & TANPA GITHUB)
     ======================================================================== */
+    function canCurrentUserDelete_() {
+      return isUserAdmin(getCurrentUser());
+    }
+
     function getCurrentUser() {
       return getUsers().find(u => u.email.toLowerCase() === (getSessionEmail() || '').toLowerCase());
     }
@@ -2953,7 +2958,7 @@ return json;
       const adminFlag = isUserAdmin(user);
       document.getElementById('ws-user-name').textContent = user.name;
       document.getElementById('ws-user-email').textContent = user.email;
-      const userJabatan = normalizeJabatan_(user.jabatan, adminFlag ? 'ADMIN' : 'PM');
+      const userJabatan = normalizeJabatan_(user.jabatan, adminFlag ? 'PM ADMIN' : 'PM');
       document.getElementById('ws-user-role-badge').textContent = `${adminFlag ? 'Admin' : 'Member'} • ${userJabatan}`;
       document.getElementById('ws-avatar').textContent = user.name.charAt(0).toUpperCase();
 
@@ -3279,7 +3284,7 @@ return json;
             <td class="py-3.5 px-4 text-right space-x-1.5 whitespace-nowrap">
               <button onclick="downloadProjectPDF('${item.id}')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition cursor-pointer">PDF</button>
               <button onclick="openDataModal('edit', '${item.id}')" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs font-semibold cursor-pointer">Edit</button>
-              <button onclick="openConfirmModal('delete', '${item.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-600 text-red-700 hover:text-white border border-red-200 text-xs font-semibold cursor-pointer">Hapus</button>
+              ${canCurrentUserDelete_() ? `<button onclick="openConfirmModal('delete', '${item.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-600 text-red-700 hover:text-white border border-red-200 text-xs font-semibold cursor-pointer">Hapus</button>` : ''}
             </td>
           </tr>
         `;
@@ -3669,7 +3674,7 @@ return json;
             <button onclick="openUploadedDocPreview('mom', '${m.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold cursor-pointer">Preview</button>
             <a href="${escapeHtml(m.downloadUrl || '#')}" download="${escapeHtml(m.fileName)}" target="_blank" rel="noopener noreferrer"
               class="inline-block px-2.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[11px] font-semibold">Download</a>
-            <button onclick="openConfirmModal('delete-mom', '${m.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 text-red-700 border border-red-200 text-[11px] font-semibold cursor-pointer">Hapus</button>
+            ${canCurrentUserDelete_() ? `<button onclick="openConfirmModal('delete-mom', '${m.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 text-red-700 border border-red-200 text-[11px] font-semibold cursor-pointer">Hapus</button>` : ''}
           </td>
         </tr>
       `).join('');
@@ -3827,7 +3832,7 @@ return json;
             <button onclick="openUploadedDocPreview('bast', '${item.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold cursor-pointer">Preview</button>
             <a href="${escapeHtml(item.downloadUrl || '#')}" download="${escapeHtml(item.pdfFileName || 'BAST.pdf')}" target="_blank" rel="noopener noreferrer"
               class="inline-block px-2.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[11px] font-semibold">PDF</a>
-            <button onclick="openConfirmModal('delete-bast', '${item.id}')" class="px-2 py-1.5 rounded-lg bg-red-50 text-red-700 border border-red-200 text-[11px] font-semibold cursor-pointer">Hapus</button>
+            ${canCurrentUserDelete_() ? `<button onclick="openConfirmModal('delete-bast', '${item.id}')" class="px-2 py-1.5 rounded-lg bg-red-50 text-red-700 border border-red-200 text-[11px] font-semibold cursor-pointer">Hapus</button>` : ''}
           </td>
         </tr>
       `).join('');
@@ -3935,7 +3940,7 @@ return json;
           <td class="py-3 px-3 border-r border-slate-100">${escapeHtml(item.alamatPengiriman)}</td>
           <td class="py-3 px-3 border-r border-slate-100">${escapeHtml(item.doctBast)}</td>
           <td class="py-3 px-3 border-r border-slate-100">${escapeHtml(item.doctInv)}</td>
-          <td class="py-3 px-3 text-right space-x-1"><button onclick="openPoProjModal('edit', '${item.id}')" class="px-2 py-1 rounded bg-white border border-slate-300 text-[11px] font-semibold cursor-pointer">Edit</button><button onclick="openConfirmModal('delete-poproj', '${item.id}')" class="px-2 py-1 rounded bg-red-50 text-red-700 border border-red-200 text-[11px] font-semibold cursor-pointer">Hapus</button></td>
+          <td class="py-3 px-3 text-right space-x-1"><button onclick="openPoProjModal('edit', '${item.id}')" class="px-2 py-1 rounded bg-white border border-slate-300 text-[11px] font-semibold cursor-pointer">Edit</button>${canCurrentUserDelete_() ? `<button onclick="openConfirmModal('delete-poproj', '${item.id}')" class="px-2 py-1 rounded bg-red-50 text-red-700 border border-red-200 text-[11px] font-semibold cursor-pointer">Hapus</button>` : ''}</td>
         </tr>
       `).join('') : `<tr><td colspan="23" class="py-8 text-center text-slate-400">Tidak ada data PO-PROJ.</td></tr>`;
     }
@@ -4010,7 +4015,7 @@ return json;
           <td class="py-3 px-3.5 border-r border-slate-100">${escapeHtml(item.remaks)}</td>
           <td class="py-3 px-3.5 border-r border-slate-100 whitespace-nowrap">${escapeHtml(item.picName2)}</td>
           <td class="py-3 px-3.5 text-slate-500 border-r border-slate-100 whitespace-nowrap">${escapeHtml(item.lastUpdatedAt)}</td>
-          <td class="py-3 px-3.5 text-right space-x-1 whitespace-nowrap"><button onclick="openAdmLogModal('edit', '${item.id}')" class="px-2 py-1 rounded bg-white border border-slate-300 text-[11px] font-semibold cursor-pointer">Edit</button><button onclick="openConfirmModal('delete-admlog', '${item.id}')" class="px-2 py-1 rounded bg-red-50 text-red-700 border border-red-200 text-[11px] font-semibold cursor-pointer">Hapus</button></td>
+          <td class="py-3 px-3.5 text-right space-x-1 whitespace-nowrap"><button onclick="openAdmLogModal('edit', '${item.id}')" class="px-2 py-1 rounded bg-white border border-slate-300 text-[11px] font-semibold cursor-pointer">Edit</button>${canCurrentUserDelete_() ? `<button onclick="openConfirmModal('delete-admlog', '${item.id}')" class="px-2 py-1 rounded bg-red-50 text-red-700 border border-red-200 text-[11px] font-semibold cursor-pointer">Hapus</button>` : ''}</td>
         </tr>
       `).join('') : `<tr><td colspan="12" class="py-8 text-center text-slate-400">Tidak ada data ADM LOG ACTIVITY.</td></tr>`;
     }
@@ -4083,7 +4088,7 @@ return json;
           <td class="py-3 px-3.5 border-r border-slate-100">${escapeHtml(item.status)}</td>
           <td class="py-3 px-3.5 border-r border-slate-100">${escapeHtml(item.catatan)}</td>
           <td class="py-3 px-3.5 border-r border-slate-100">${escapeHtml(item.nextAction)}</td>
-          <td class="py-3 px-3.5 text-right space-x-1 whitespace-nowrap"><button onclick="openEstimatorModal('edit', '${item.id}')" class="px-2 py-1 rounded bg-white border border-slate-300 text-[11px] font-semibold cursor-pointer">Edit</button><button onclick="openConfirmModal('delete-estimator', '${item.id}')" class="px-2 py-1 rounded bg-red-50 text-red-700 border border-red-200 text-[11px] font-semibold cursor-pointer">Hapus</button></td>
+          <td class="py-3 px-3.5 text-right space-x-1 whitespace-nowrap"><button onclick="openEstimatorModal('edit', '${item.id}')" class="px-2 py-1 rounded bg-white border border-slate-300 text-[11px] font-semibold cursor-pointer">Edit</button>${canCurrentUserDelete_() ? `<button onclick="openConfirmModal('delete-estimator', '${item.id}')" class="px-2 py-1 rounded bg-red-50 text-red-700 border border-red-200 text-[11px] font-semibold cursor-pointer">Hapus</button>` : ''}</td>
         </tr>
       `).join('') : `<tr><td colspan="15" class="py-8 text-center text-slate-400">Tidak ada data Estimator.</td></tr>`;
     }
@@ -4146,7 +4151,7 @@ return json;
           <td class="py-3 px-4 border-r border-slate-100">${escapeHtml(item.activity)}</td>
           <td class="py-3 px-4 text-center font-mono border-r border-slate-100">${escapeHtml(item.schedule ? formatDisplayDateId(item.schedule) : 'Standby')}</td>
           <td class="py-3 px-4 text-center border-r border-slate-100">${escapeHtml(item._period?.badge || item.cycle || 'Terjadwal')}</td>
-          <td class="py-3 px-4 text-right space-x-1 whitespace-nowrap"><button onclick="openCablingModal('edit', '${item.id}')" class="px-2 py-1 rounded bg-white border border-slate-300 text-[11px] font-semibold cursor-pointer">Edit</button><button onclick="openConfirmModal('delete-cabling', '${item.id}')" class="px-2 py-1 rounded bg-red-50 text-red-700 border border-red-200 text-[11px] font-semibold cursor-pointer">Hapus</button></td>
+          <td class="py-3 px-4 text-right space-x-1 whitespace-nowrap"><button onclick="openCablingModal('edit', '${item.id}')" class="px-2 py-1 rounded bg-white border border-slate-300 text-[11px] font-semibold cursor-pointer">Edit</button>${canCurrentUserDelete_() ? `<button onclick="openConfirmModal('delete-cabling', '${item.id}')" class="px-2 py-1 rounded bg-red-50 text-red-700 border border-red-200 text-[11px] font-semibold cursor-pointer">Hapus</button>` : ''}</td>
         </tr>
       `).join('') : `<tr><td colspan="6" class="py-8 text-center text-slate-400">Tidak ada jadwal Cabling.</td></tr>`;
     }
@@ -4198,7 +4203,7 @@ return json;
             <td class="py-3.5 px-3.5 text-right space-x-1 whitespace-nowrap">
               <button onclick="openQcStickerModal('${item.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-semibold cursor-pointer">Stiker QC (${qty})</button>
               <button onclick="openDeliveryModal('edit', '${item.id}')" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-[11px] font-semibold cursor-pointer">Edit</button>
-              <button onclick="openConfirmModal('delete-delivery', '${item.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 text-red-700 border border-red-200 text-[11px] font-semibold cursor-pointer">Hapus</button>
+              ${canCurrentUserDelete_() ? `<button onclick="openConfirmModal('delete-delivery', '${item.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 text-red-700 border border-red-200 text-[11px] font-semibold cursor-pointer">Hapus</button>` : ''}
             </td>
           </tr>
         `;
@@ -4275,6 +4280,10 @@ return json;
     function closeConfirmModal() { document.getElementById('modal-confirm').classList.add('hidden'); pendingConfirmAction = null; pendingDeleteId = null; }
     async function executeConfirmAction() {
       const act = pendingConfirmAction; const id = pendingDeleteId; closeConfirmModal();
+      if (!canCurrentUserDelete_()) {
+        showToast('Akses hapus data hanya tersedia untuk role Admin.', 'error');
+        return;
+      }
       if (act === 'reset') {
         [KEY_USERS, KEY_DATA, KEY_MOM, KEY_POPROJ, KEY_ADMLOG, KEY_ESTIMATOR, KEY_CABLING, KEY_BAST, KEY_DELIVERY, KEY_SESSION, KEY_CONFIG, KEY_CUSTOM_LOGO].forEach(k => localStorage.removeItem(k));
         renderApp(); showToast('Data demo direset.', 'info'); return;
@@ -4358,11 +4367,18 @@ return json;
         const res = await gdriveGet({ action: 'loadAll', folderMap: JSON.stringify(getNormalizedFolderMap()) });
         const d = res.data || {};
         if (Array.isArray(d.USERS) && d.USERS.length) {
-          saveUsers(d.USERS.map(u => ({
-            ...u,
-            role: String(u.role || '').toLowerCase() === 'admin' ? 'Admin' : 'Member',
-            jabatan: normalizeJabatan_(u.jabatan, String(u.role || '').toLowerCase() === 'admin' ? 'ADMIN' : 'PM')
-          })));
+          saveUsers(d.USERS.map(u => {
+            const normRole = String(u.role || '').toLowerCase() === 'admin' ? 'Admin' : 'Member';
+            const rawJab = String(u.jabatan || '').trim();
+            const normJab = rawJab
+              ? normalizeJabatan_(rawJab, 'PM')
+              : (normRole === 'Admin' ? 'PM ADMIN' : 'PM');
+            return {
+              ...u,
+              role: normRole,
+              jabatan: normJab
+            };
+          }));
         }
         if (Array.isArray(d.PM_ACTIVITY) && d.PM_ACTIVITY.length) saveData(normalizeModuleRows('PM_ACTIVITY', d.PM_ACTIVITY));
         if (Array.isArray(d.MOM_DOCS) && d.MOM_DOCS.length) saveMomData(normalizeModuleRows('MOM_DOCS', d.MOM_DOCS));
