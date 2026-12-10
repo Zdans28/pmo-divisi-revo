@@ -1923,7 +1923,7 @@
        KONFIGURASI DEFAULT DATABASE GOOGLE DRIVE (BISA DIUBAH DI SINI ATAU DI MENU ADMIN)
     ======================================================================== */
     const DEFAULT_GDRIVE_CONFIG = {
-      gasWebAppUrl: "", // Tempel URL Web App Apps Script (https://script.google.com/macros/s/.../exec)
+      gasWebAppUrl: "https://script.google.com/macros/s/AKfycbwIUozYyt6Y2xBfBY19Bdf9tQwyJm60irkYHNEthsEHDkuWul_AXTWsvyH0EWYfCSdw/exec", // Tempel URL Web App Apps Script (https://script.google.com/macros/s/.../exec)
       rootFolderId: "", // Tempel ID atau URL Folder Utama Google Drive
       folderMap: {
         PM_ACTIVITY: "",
@@ -2668,11 +2668,43 @@ return json;
 
 
 
-    function handleLogin(e) {
+    async function handleLogin(e) {
       e.preventDefault();
-      const email = document.getElementById('login-email').value.trim();
-      const pin = document.getElementById('login-pin').value.trim();
-      const user = getUsers().find(u => u.email.toLowerCase() === email.toLowerCase() && u.pin === pin);
+      const emailInput = document.getElementById('login-email');
+      const pinInput = document.getElementById('login-pin');
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      const email = emailInput.value.trim();
+      const pin = pinInput.value.trim();
+
+      let user = getUsers().find(u => u.email.toLowerCase() === email.toLowerCase() && u.pin === pin);
+
+      if (!user && isGDriveConfigured()) {
+        const prevBtnText = submitBtn ? submitBtn.textContent : '';
+        if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Memeriksa akun ke Server...'; }
+        try {
+          const res = await pullModuleFromGDrive('USERS');
+          if (Array.isArray(res.data) && res.data.length) {
+            const normalizedUsers = res.data.map(u => {
+              const normRole = String(u.role || '').toLowerCase() === 'admin' ? 'Admin' : 'Member';
+              const rawJab = String(u.jabatan || '').trim();
+              const normJab = rawJab
+                ? normalizeJabatan_(rawJab, 'PM')
+                : (normRole === 'Admin' ? 'PM ADMIN' : 'PM');
+              return {
+                ...u,
+                role: normRole,
+                jabatan: normJab
+              };
+            });
+            saveUsers(normalizedUsers);
+            user = normalizedUsers.find(u => u.email.toLowerCase() === email.toLowerCase() && u.pin === pin);
+          }
+        } catch (_) {
+        } finally {
+          if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = prevBtnText || 'Masuk ke PMO DIVISI'; }
+        }
+      }
+
       if (!user) { showToast('Email atau PIN tidak sesuai.', 'error'); return; }
       setSessionEmail(user.email);
       markUserOnlineState(user.email, true);
