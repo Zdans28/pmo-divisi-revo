@@ -346,6 +346,12 @@
             </svg>
             LOG ACTIVITY
           </button>
+          <button id="nav-btn-calendar" onclick="switchWorkspaceMenu('calendar')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 text-sm font-medium transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            KALENDER
+          </button>
           <button id="nav-btn-projects" onclick="switchWorkspaceMenu('projects')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl bg-red-600 text-white text-sm font-semibold shadow-2xs transition cursor-pointer">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
@@ -637,6 +643,10 @@
                 MOM (Minutes of Meeting)
                 <span id="mom-count-badge" class="px-1.5 py-0.2 rounded-full text-[10px] bg-red-100 text-red-700 font-bold">0</span>
               </button>
+              <button id="subtab-pm-permit" onclick="switchPmSubTab('permit')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer transition flex items-center gap-1.5">
+                PERMIT
+                <span id="permit-count-badge" class="px-1.5 py-0.2 rounded-full text-[10px] bg-red-100 text-red-700 font-bold">0</span>
+              </button>
             </div>
 
             <button id="btn-sync-now" onclick="syncWithGDrive(true)" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 font-semibold text-xs sm:text-sm transition cursor-pointer flex items-center gap-2">
@@ -834,6 +844,130 @@
               </table>
             </div>
           </div>
+        </div>
+
+        <!-- SUB-VIEW C: PERMIT (KELOMPOK FOLDER CUSTOMER + MULTIPLE FILE PERMIT DI DALAMNYA) -->
+        <div id="pm-subview-permit" class="hidden space-y-5 md:flex-1 md:min-h-0 md:overflow-y-auto">
+          <div class="clean-card rounded-2xl p-5 bg-white space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+              <div>
+                <h2 class="text-base font-bold text-slate-900">Arsip Dokumen PERMIT per Folder Customer — Server</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Setiap Customer memiliki folder sendiri dan bisa menampung banyak file PERMIT (izin masuk gedung, izin kerja, keamanan, dll.), lalu preview atau download kapan saja.</p>
+              </div>
+              <a id="btn-open-permit-gdrive" href="https://drive.google.com" target="_blank" rel="noopener noreferrer"
+                class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition inline-flex items-center gap-1.5 self-start">
+                Buka Folder GDrive PERMIT
+              </a>
+            </div>
+
+            <form onsubmit="handlePermitUpload(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+              <div class="sm:col-span-3">
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Folder Customer (Cust)</label>
+                <input type="text" id="permit-cust" list="permit-cust-suggestions" required placeholder="Contoh: ASPI / RSPIK / BCA"
+                  class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-semibold text-slate-900 focus:outline-none focus:border-red-600" />
+                <datalist id="permit-cust-suggestions"></datalist>
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-700 mb-1">RSID / Site</label>
+                <input type="text" id="permit-rsid" required placeholder="RS-26-0101"
+                  class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-mono text-slate-900 focus:outline-none focus:border-red-600" />
+              </div>
+              <div class="sm:col-span-3">
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Nama / Jenis Permit</label>
+                <input type="text" id="permit-title" required placeholder="Izin Kerja Malam / Access Card"
+                  class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs text-slate-900 focus:outline-none focus:border-red-600" />
+              </div>
+              <div class="sm:col-span-4">
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Pilih File PERMIT (Bisa Banyak File Sekaligus)</label>
+                <div class="flex gap-2">
+                  <input type="file" id="permit-file-input" required multiple accept=".pdf,.doc,.docx,.xls,.xlsx,application/pdf,image/*"
+                    class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-900 file:text-white cursor-pointer border border-slate-300 rounded-xl p-1" />
+                  <button type="submit" id="btn-upload-permit" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold shrink-0 cursor-pointer">
+                    Upload PERMIT
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <div class="rounded-2xl bg-white border border-slate-200 p-3.5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+            <input type="text" id="permit-search" oninput="renderPermitFoldersView()" placeholder="Cari folder Customer, RSID, Jenis Permit, Nama File, atau Pengunggah..."
+              class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-red-600" />
+          </div>
+
+          <div id="permit-folders-container" class="space-y-4"></div>
+        </div>
+      </div>
+
+      <!-- =========================================================
+           SECTION: KALENDER PM (ACTIVITY HARIAN & LINK MEETING ONLINE PER TANGGAL)
+      ========================================================== -->
+      <div id="section-calendar" class="hidden max-w-7xl mx-auto space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+          <div>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">KALENDER PM</h1>
+            <p class="text-xs text-slate-500 mt-1">Kelola dan edit agenda aktivitas harian PM serta link meeting online (Zoom / Google Meet / Teams) per tanggal.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="pmCalShiftMonth(-1)" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-xs font-semibold cursor-pointer">← Bulan Lalu</button>
+            <span id="pm-cal-month-label" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">-</span>
+            <button onclick="pmCalShiftMonth(1)" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-xs font-semibold cursor-pointer">Bulan Depan →</button>
+            <button onclick="pmCalGoToday()" class="px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-xs font-semibold cursor-pointer">Hari Ini</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Grid Kalender Bulanan -->
+          <section class="lg:col-span-7 clean-card rounded-2xl p-4 sm:p-5 bg-white space-y-3">
+            <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-bold text-slate-500 pb-1">
+              <div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div><div class="text-red-600">Min</div>
+            </div>
+            <div id="pm-cal-grid" class="grid grid-cols-7 gap-1.5"></div>
+          </section>
+
+          <!-- Editor Activity & Link Meeting Online per Tanggal -->
+          <section class="lg:col-span-5 clean-card rounded-2xl p-5 bg-white space-y-4">
+            <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <div>
+                <h2 class="text-sm sm:text-base font-bold text-slate-900">Detail Tanggal: <span id="pm-cal-selected-date-label" class="text-red-600">-</span></h2>
+                <p class="text-xs text-slate-500">Tambah atau edit aktivitas harian &amp; link meeting online.</p>
+              </div>
+              <input type="date" id="pm-cal-date-picker" onchange="pmCalSelectDate(this.value)"
+                class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-mono text-slate-800" />
+            </div>
+
+            <form onsubmit="pmCalSaveEntry(event)" class="space-y-3">
+              <input type="hidden" id="pm-cal-edit-id" />
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Waktu / Jam (Opsional)</label>
+                <input type="text" id="pm-cal-time" placeholder="09:30 - 10:30 WIB"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs text-slate-900" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Activity Harian / Agenda PM</label>
+                <textarea id="pm-cal-activity" rows="2" required placeholder="Contoh: Review BOQ, Koordinasi Site / UAT, Follow up PO..."
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs text-slate-900"></textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Link Meeting Online (Zoom / Google Meet / Teams)</label>
+                <input type="url" id="pm-cal-link" placeholder="https://meet.google.com/... atau https://zoom.us/j/..."
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono text-slate-900" />
+              </div>
+              <div class="flex items-center gap-2 pt-1">
+                <button type="submit" id="pm-cal-submit-btn" class="flex-1 py-2 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold cursor-pointer">
+                  + Simpan ke Tanggal Ini
+                </button>
+                <button type="button" onclick="pmCalResetForm()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">
+                  Reset
+                </button>
+              </div>
+            </form>
+
+            <div class="border-t border-slate-100 pt-3 space-y-2">
+              <div class="text-xs font-bold text-slate-800">Daftar Agenda pada Tanggal Terpilih</div>
+              <div id="pm-cal-day-entries" class="space-y-2 max-h-64 overflow-y-auto"></div>
+            </div>
+          </section>
         </div>
       </div>
 
@@ -3593,6 +3727,8 @@ return json;
       if (adminFlag) renderAuditLogTableOnly();
       renderWorkspaceTableOnly();
       renderMomTableOnly();
+      renderPermitFoldersView();
+      renderPmCalendarView();
       renderPoProjTableOnly();
       renderAdmLogTableOnly();
       renderEstimatorTableOnly();
@@ -3610,6 +3746,7 @@ return json;
       const mapSections = {
         dashboard: 'section-dashboard',
         auditlog: 'section-auditlog',
+        calendar: 'section-calendar',
         projects: 'section-projects',
         poproj: 'section-poproj',
         admlog: 'section-admlog',
@@ -3629,6 +3766,7 @@ return json;
       });
       if (menu === 'dashboard') renderDashboardView();
       if (menu === 'auditlog') renderAuditLogTableOnly();
+      if (menu === 'calendar') renderPmCalendarView();
     }
 
     /* ========================================================================
@@ -3737,17 +3875,23 @@ return json;
     function switchPmSubTab(tab) {
       activePmSubTab = tab;
       const isList = tab === 'list';
+      const isMom = tab === 'mom';
+      const isPermit = tab === 'permit';
+
       document.getElementById('pm-subview-list').classList.toggle('hidden', !isList);
-      document.getElementById('pm-subview-mom').classList.toggle('hidden', isList);
+      document.getElementById('pm-subview-mom').classList.toggle('hidden', !isMom);
+      document.getElementById('pm-subview-permit')?.classList.toggle('hidden', !isPermit);
       document.getElementById('btn-add-data').classList.toggle('hidden', !isList);
       document.getElementById('btn-export-pm-csv').classList.toggle('hidden', !isList);
 
-      document.getElementById('subtab-pm-list').className = isList
-        ? 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-red-600 shadow-2xs cursor-pointer transition'
-        : 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer transition';
-      document.getElementById('subtab-pm-mom').className = !isList
-        ? 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-red-600 shadow-2xs cursor-pointer transition flex items-center gap-1.5'
-        : 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer transition flex items-center gap-1.5';
+      const activeCls = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-red-600 shadow-2xs cursor-pointer transition flex items-center gap-1.5';
+      const idleCls = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer transition flex items-center gap-1.5';
+
+      document.getElementById('subtab-pm-list').className = isList ? activeCls : idleCls;
+      document.getElementById('subtab-pm-mom').className = isMom ? activeCls : idleCls;
+      const permitBtn = document.getElementById('subtab-pm-permit');
+      if (permitBtn) permitBtn.className = isPermit ? activeCls : idleCls;
+      if (isPermit && typeof renderPermitFoldersView === 'function') renderPermitFoldersView();
     }
 
     function extractNameKeywords_(rawName) {
@@ -5007,6 +5151,8 @@ return json;
         }
         if (Array.isArray(d.PM_ACTIVITY) && d.PM_ACTIVITY.length) saveData(normalizeModuleRows('PM_ACTIVITY', d.PM_ACTIVITY));
         if (Array.isArray(d.MOM_DOCS) && d.MOM_DOCS.length) saveMomData(normalizeModuleRows('MOM_DOCS', d.MOM_DOCS));
+        if (Array.isArray(d.PERMIT_DOCS) && d.PERMIT_DOCS.length) savePermitData(d.PERMIT_DOCS);
+        if (Array.isArray(d.PM_CALENDAR) && d.PM_CALENDAR.length) savePmCalendarEntries(d.PM_CALENDAR);
         if (Array.isArray(d.PO_PROJ) && d.PO_PROJ.length) savePoProjData(normalizeModuleRows('PO_PROJ', d.PO_PROJ));
         if (Array.isArray(d.ADM_LOG_ACTIVITY) && d.ADM_LOG_ACTIVITY.length) saveAdmLogData(normalizeModuleRows('ADM_LOG_ACTIVITY', d.ADM_LOG_ACTIVITY));
         if (Array.isArray(d.ESTIMATOR_ACTIVITY) && d.ESTIMATOR_ACTIVITY.length) saveEstimatorData(normalizeModuleRows('ESTIMATOR_ACTIVITY', d.ESTIMATOR_ACTIVITY));
@@ -5099,6 +5245,383 @@ return json;
           }
         }
       } catch (_) {}
+    }
+
+    /* ========================================================================
+       PERMIT (FOLDER PER CUSTOMER + BANYAK FILE PERMIT DI DALAMNYA)
+    ======================================================================== */
+    const KEY_PERMIT = 'pmo_gdrive_permit_v1';
+    function getPermitData() { return loadOrInit_(KEY_PERMIT, []); }
+    function savePermitData(items) { localStorage.setItem(KEY_PERMIT, JSON.stringify(items)); }
+
+    async function handlePermitUpload(e) {
+      e.preventDefault();
+      const custFolder = (document.getElementById('permit-cust')?.value || '').trim();
+      const rsid = (document.getElementById('permit-rsid')?.value || '').trim();
+      const title = (document.getElementById('permit-title')?.value || '').trim();
+      const fileInput = document.getElementById('permit-file-input');
+      const btn = document.getElementById('btn-upload-permit');
+      const files = Array.from(fileInput?.files || []);
+
+      if (!custFolder) { showToast('Isi nama folder Customer terlebih dahulu.', 'error'); return; }
+      if (!files.length) { showToast('Pilih minimal satu file PERMIT.', 'error'); return; }
+
+      btn.disabled = true;
+      btn.textContent = `Mengupload (${files.length})...`;
+
+      try {
+        const list = getPermitData();
+        let uploadedCount = 0;
+
+        for (const file of files) {
+          if (file.size > 15 * 1024 * 1024) {
+            showToast(`File "${file.name}" melewati batas 15 MB dan dilewati.`, 'warning');
+            continue;
+          }
+          const base64Data = await fileToBase64(file);
+          const safeCust = custFolder.replace(/[^a-zA-Z0-9_-]+/g, '_');
+          const cleanFileName = `PERMIT_${safeCust}_${rsid.replace(/[^a-zA-Z0-9_-]/g, '_')}_${file.name.replace(/\s+/g, '_')}`;
+          let driveFileMeta = null;
+
+          if (isGDriveConfigured()) {
+            const uploadRes = await gdrivePost({
+              action: 'uploadFile',
+              module: 'PERMIT_DOCS',
+              custFolder: custFolder,
+              fileName: cleanFileName,
+              mimeType: file.type || 'application/pdf',
+              base64Data
+            });
+            driveFileMeta = uploadRes.file;
+          }
+
+          const localBlobUrl = URL.createObjectURL(file);
+          list.unshift({
+            id: 'PRM-' + Date.now() + '-' + Math.floor(Math.random() * 10000),
+            customerFolder: custFolder,
+            rsid,
+            title,
+            fileName: driveFileMeta ? driveFileMeta.name : cleanFileName,
+            mimeType: file.type || 'application/pdf',
+            uploadedBy: getCurrentUser()?.name || 'Member',
+            uploadedAt: nowTimestamp(),
+            driveFileId: driveFileMeta ? driveFileMeta.id : '',
+            previewUrl: driveFileMeta ? driveFileMeta.previewUrl : localBlobUrl,
+            downloadUrl: driveFileMeta ? driveFileMeta.downloadUrl : localBlobUrl,
+            viewUrl: driveFileMeta ? driveFileMeta.viewUrl : localBlobUrl
+          });
+          uploadedCount += 1;
+        }
+
+        if (uploadedCount > 0) {
+          savePermitData(list);
+          recordAuditActivity('PERMIT', 'Upload File', `Mengupload ${uploadedCount} file PERMIT (${title}) ke folder Customer "${custFolder}"`);
+          await pushModuleToGDrive('PERMIT_DOCS', list, true);
+          fileInput.value = '';
+          renderPermitFoldersView();
+          showToast(`${uploadedCount} file PERMIT berhasil disimpan di folder Customer "${custFolder}".`, 'success');
+        }
+      } catch (err) {
+        showToast(`Gagal upload PERMIT: ${err.message}`, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Upload PERMIT';
+      }
+    }
+
+    function openPermitDocPreview(permitId) {
+      const item = getPermitData().find(x => x.id === permitId);
+      if (!item) return;
+      const previewUrl = item.previewUrl || item.viewUrl || '';
+      const downloadUrl = item.downloadUrl || item.viewUrl || '#';
+      if (!previewUrl) {
+        showToast('File belum terunggah atau sesi blob lokal telah berakhir. Upload ulang file untuk preview.', 'warning');
+        return;
+      }
+      document.getElementById('modal-doc-preview-title').textContent = `Preview PERMIT — ${item.customerFolder} / ${item.fileName}`;
+      document.getElementById('modal-doc-preview-sub').textContent = `${item.title} • RSID: ${item.rsid}`;
+      const dlBtn = document.getElementById('btn-doc-preview-download');
+      dlBtn.href = downloadUrl;
+      dlBtn.setAttribute('download', item.fileName || 'PERMIT.pdf');
+      document.getElementById('doc-preview-body').innerHTML = `<iframe src="${escapeHtml(previewUrl)}" class="w-full h-full border-0 bg-white" allow="autoplay"></iframe>`;
+      document.getElementById('modal-doc-preview').classList.remove('hidden');
+    }
+
+    function deletePermitItem(permitId) {
+      if (!canCurrentUserDelete_()) {
+        showToast('Akses hapus file PERMIT hanya tersedia untuk role Admin.', 'error');
+        return;
+      }
+      const target = getPermitData().find(x => x.id === permitId);
+      const rem = getPermitData().filter(x => x.id !== permitId);
+      savePermitData(rem);
+      renderPermitFoldersView();
+      recordAuditActivity('PERMIT', 'Hapus File', `Menghapus PERMIT "${target?.fileName || permitId}" dari folder ${target?.customerFolder || '-'}`);
+      pushModuleToGDrive('PERMIT_DOCS', rem, true);
+      showToast('File PERMIT dihapus.', 'info');
+    }
+
+    function renderPermitFoldersView() {
+      const list = getPermitData();
+      const badge = document.getElementById('permit-count-badge');
+      if (badge) badge.textContent = list.length;
+
+      const dl = document.getElementById('permit-cust-suggestions');
+      const uniqueCusts = Array.from(new Set(list.map(x => String(x.customerFolder || '').trim()).filter(Boolean)));
+      if (dl) {
+        dl.innerHTML = uniqueCusts.map(c => `<option value="${escapeHtml(c)}"></option>`).join('');
+      }
+
+      const q = (document.getElementById('permit-search')?.value || '').trim().toLowerCase();
+      const filtered = list.filter(m => !q || Object.values(m).some(v => String(v || '').toLowerCase().includes(q)));
+      const container = document.getElementById('permit-folders-container');
+      if (!container) return;
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="clean-card rounded-2xl p-10 text-center text-xs text-slate-400 bg-white">Belum ada folder Customer atau file PERMIT yang diupload.</div>`;
+        return;
+      }
+
+      const grouped = new Map();
+      filtered.forEach(item => {
+        const folderKey = String(item.customerFolder || 'Umum').trim() || 'Umum';
+        if (!grouped.has(folderKey)) grouped.set(folderKey, []);
+        grouped.get(folderKey).push(item);
+      });
+
+      container.innerHTML = Array.from(grouped.entries()).map(([folderName, files]) => `
+        <section class="clean-card rounded-2xl overflow-hidden bg-white">
+          <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300 text-xs font-extrabold">📁 ${escapeHtml(folderName)}</span>
+              <span class="text-xs font-semibold text-slate-600">${files.length} Dokumen Permit</span>
+            </div>
+            <button type="button" onclick="document.getElementById('permit-cust').value='${escapeHtml(folderName)}'; document.getElementById('permit-title').focus();"
+              class="px-3 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-[11px] font-semibold text-slate-700 cursor-pointer">
+              + Tambah Permit ke Folder Ini
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 bg-white text-[11px] uppercase tracking-wider text-slate-600 whitespace-nowrap">
+                  <th class="py-2.5 px-4 font-bold">RSID</th>
+                  <th class="py-2.5 px-4 font-bold">Jenis / Judul Permit</th>
+                  <th class="py-2.5 px-4 font-bold">Nama File</th>
+                  <th class="py-2.5 px-4 font-bold">Diupload Oleh</th>
+                  <th class="py-2.5 px-4 font-bold">Waktu Upload</th>
+                  <th class="py-2.5 px-4 font-bold text-right">Preview, Download &amp; Aksi</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-xs">
+                ${files.map(f => `
+                  <tr class="hover:bg-slate-50/70">
+                    <td class="py-3 px-4 font-mono font-semibold whitespace-nowrap">${escapeHtml(f.rsid)}</td>
+                    <td class="py-3 px-4 font-semibold text-slate-900">${escapeHtml(f.title)}</td>
+                    <td class="py-3 px-4 text-slate-700 break-all">${escapeHtml(f.fileName)}</td>
+                    <td class="py-3 px-4 text-slate-600 whitespace-nowrap">${escapeHtml(f.uploadedBy)}</td>
+                    <td class="py-3 px-4 text-slate-500 whitespace-nowrap">${escapeHtml(f.uploadedAt)}</td>
+                    <td class="py-3 px-4 text-right space-x-1.5 whitespace-nowrap">
+                      <button onclick="openPermitDocPreview('${f.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold cursor-pointer">Preview</button>
+                      <a href="${escapeHtml(f.downloadUrl || '#')}" download="${escapeHtml(f.fileName)}" target="_blank" rel="noopener noreferrer"
+                        class="inline-block px-2.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[11px] font-semibold">Download</a>
+                      ${canCurrentUserDelete_() ? `<button onclick="deletePermitItem('${f.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 text-red-700 border border-red-200 text-[11px] font-semibold cursor-pointer">Hapus</button>` : ''}
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      `).join('');
+    }
+
+    /* ========================================================================
+       KALENDER PM (AGENDA HARIAN & LINK MEETING ONLINE PER TANGGAL)
+    ======================================================================== */
+    const KEY_PM_CALENDAR = 'pmo_gdrive_pm_calendar_v1';
+    let pmCalCurrentMonthDate = new Date(2026, 11, 1);
+    let pmCalSelectedIso = new Date().toISOString().slice(0, 10);
+
+    function getPmCalendarEntries() { return loadOrInit_(KEY_PM_CALENDAR, []); }
+    function savePmCalendarEntries(items) { localStorage.setItem(KEY_PM_CALENDAR, JSON.stringify(items)); }
+
+    function pmCalShiftMonth(delta) {
+      pmCalCurrentMonthDate = new Date(pmCalCurrentMonthDate.getFullYear(), pmCalCurrentMonthDate.getMonth() + delta, 1);
+      renderPmCalendarView();
+    }
+
+    function pmCalGoToday() {
+      const now = new Date();
+      pmCalCurrentMonthDate = new Date(now.getFullYear(), now.getMonth(), 1);
+      pmCalSelectedIso = now.toISOString().slice(0, 10);
+      renderPmCalendarView();
+    }
+
+    function pmCalSelectDate(isoDate) {
+      if (!isoDate) return;
+      pmCalSelectedIso = isoDate;
+      const dt = new Date(isoDate + 'T00:00:00');
+      if (!isNaN(dt.getTime())) {
+        pmCalCurrentMonthDate = new Date(dt.getFullYear(), dt.getMonth(), 1);
+      }
+      pmCalResetForm();
+      renderPmCalendarView();
+    }
+
+    function pmCalResetForm() {
+      document.getElementById('pm-cal-edit-id').value = '';
+      document.getElementById('pm-cal-time').value = '';
+      document.getElementById('pm-cal-activity').value = '';
+      document.getElementById('pm-cal-link').value = '';
+      const btn = document.getElementById('pm-cal-submit-btn');
+      if (btn) btn.textContent = '+ Simpan ke Tanggal Ini';
+    }
+
+    function pmCalEditEntry(entryId) {
+      const entry = getPmCalendarEntries().find(x => x.id === entryId);
+      if (!entry) return;
+      pmCalSelectedIso = entry.date;
+      document.getElementById('pm-cal-edit-id').value = entry.id;
+      document.getElementById('pm-cal-date-picker').value = entry.date;
+      document.getElementById('pm-cal-time').value = entry.time || '';
+      document.getElementById('pm-cal-activity').value = entry.activity || '';
+      document.getElementById('pm-cal-link').value = entry.meetingLink || '';
+      const btn = document.getElementById('pm-cal-submit-btn');
+      if (btn) btn.textContent = 'Simpan Perubahan Agenda';
+      renderPmCalendarView();
+    }
+
+    function pmCalDeleteEntry(entryId) {
+      const target = getPmCalendarEntries().find(x => x.id === entryId);
+      const rem = getPmCalendarEntries().filter(x => x.id !== entryId);
+      savePmCalendarEntries(rem);
+      recordAuditActivity('KALENDER PM', 'Hapus Agenda', `Menghapus agenda tanggal ${target?.date || pmCalSelectedIso}: ${target?.activity || '-'}`);
+      pushModuleToGDrive('PM_CALENDAR', rem, true);
+      renderPmCalendarView();
+      showToast('Agenda tanggal dihapus.', 'info');
+    }
+
+    function pmCalSaveEntry(e) {
+      e.preventDefault();
+      const dateVal = document.getElementById('pm-cal-date-picker').value || pmCalSelectedIso;
+      const timeVal = (document.getElementById('pm-cal-time').value || '').trim();
+      const activityVal = (document.getElementById('pm-cal-activity').value || '').trim();
+      const linkVal = (document.getElementById('pm-cal-link').value || '').trim();
+      const editId = document.getElementById('pm-cal-edit-id').value;
+
+      if (!activityVal) { showToast('Isi activity harian terlebih dahulu.', 'error'); return; }
+
+      const items = getPmCalendarEntries();
+      const actor = getCurrentUser()?.name || 'PM';
+      if (editId) {
+        const idx = items.findIndex(x => x.id === editId);
+        if (idx !== -1) {
+          items[idx] = { ...items[idx], date: dateVal, time: timeVal, activity: activityVal, meetingLink: linkVal, updatedBy: actor, updatedAt: nowTimestamp() };
+        }
+      } else {
+        items.unshift({
+          id: 'CAL-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+          date: dateVal,
+          time: timeVal,
+          activity: activityVal,
+          meetingLink: linkVal,
+          updatedBy: actor,
+          updatedAt: nowTimestamp()
+        });
+      }
+
+      savePmCalendarEntries(items);
+      recordAuditActivity('KALENDER PM', editId ? 'Edit Agenda' : 'Tambah Agenda', `[${dateVal}] ${activityVal}${linkVal ? ' (' + linkVal + ')' : ''}`);
+      pushModuleToGDrive('PM_CALENDAR', items, true);
+      pmCalSelectedIso = dateVal;
+      pmCalResetForm();
+      renderPmCalendarView();
+      showToast('Agenda Kalender PM tersimpan.', 'success');
+    }
+
+    function renderPmCalendarView() {
+      const year = pmCalCurrentMonthDate.getFullYear();
+      const month = pmCalCurrentMonthDate.getMonth();
+      const monthLabel = pmCalCurrentMonthDate.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+      const lblEl = document.getElementById('pm-cal-month-label');
+      if (lblEl) lblEl.textContent = monthLabel.toUpperCase();
+
+      const picker = document.getElementById('pm-cal-date-picker');
+      if (picker) picker.value = pmCalSelectedIso;
+
+      const selLabel = document.getElementById('pm-cal-selected-date-label');
+      if (selLabel) selLabel.textContent = formatDisplayDateId(pmCalSelectedIso);
+
+      const allEntries = getPmCalendarEntries();
+      const countByDate = {};
+      allEntries.forEach(item => {
+        if (!item?.date) return;
+        countByDate[item.date] = (countByDate[item.date] || 0) + 1;
+      });
+
+      const firstDay = new Date(year, month, 1);
+      const startOffset = (firstDay.getDay() + 6) % 7;
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const todayIso = new Date().toISOString().slice(0, 10);
+
+      const grid = document.getElementById('pm-cal-grid');
+      if (grid) {
+        const cells = [];
+        for (let i = 0; i < startOffset; i++) {
+          cells.push(`<div class="h-16 rounded-xl bg-slate-50/50 border border-slate-100"></div>`);
+        }
+        for (let d = 1; d <= daysInMonth; d++) {
+          const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const isSel = iso === pmCalSelectedIso;
+          const isToday = iso === todayIso;
+          const cnt = countByDate[iso] || 0;
+          cells.push(`
+            <button type="button" onclick="pmCalSelectDate('${iso}')"
+              class="min-h-20 rounded-xl border p-1.5 flex flex-col items-start justify-between gap-1 text-left transition cursor-pointer ${isSel
+                ? 'bg-red-50 border-2 border-red-600 text-red-900'
+                : isToday
+                  ? 'bg-sky-50/70 border-sky-300 text-slate-900'
+                  : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-800'}">
+              <div class="w-full flex items-center justify-between gap-1">
+                <span class="text-xs font-extrabold">${d}</span>
+                ${cnt > 0 ? `<span class="px-1.5 py-0.5 rounded bg-red-600 text-white text-[9.5px] font-bold leading-none">${cnt}</span>` : ''}
+              </div>
+              ${cnt > 0
+                ? `<div class="w-full space-y-0.5">${allEntries.filter(x => x.date === iso).slice(0, 2).map(x => `<div class="text-[9.5px] leading-tight truncate font-semibold text-slate-800">${escapeHtml(x.activity)} <span class="text-slate-500 font-normal">(${escapeHtml(x.updatedBy || 'PM')})</span></div>`).join('')}</div>`
+                : `<span class="text-[10px] text-slate-400 leading-none">-</span>`}
+            </button>
+          `);
+        }
+        grid.innerHTML = cells.join('');
+      }
+
+      const dayEntries = allEntries.filter(x => x.date === pmCalSelectedIso);
+      const dayBox = document.getElementById('pm-cal-day-entries');
+      if (dayBox) {
+        if (!dayEntries.length) {
+          dayBox.innerHTML = `<div class="py-6 text-center text-xs text-slate-400">Belum ada activity atau link meeting pada tanggal ini.</div>`;
+        } else {
+          dayBox.innerHTML = dayEntries.map(item => `
+            <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1.5">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  ${item.time ? `<div class="text-[11px] font-mono font-bold text-red-700">${escapeHtml(item.time)}</div>` : ''}
+                  <div class="text-xs font-bold text-slate-900">${escapeHtml(item.activity)}</div>
+                  <div class="text-[11px] text-slate-500 mt-0.5">Dibuat oleh: <span class="font-semibold text-slate-700">${escapeHtml(item.updatedBy || 'PM')}</span>${item.updatedAt ? ` • <span class="font-mono text-[10px] text-slate-400">${escapeHtml(item.updatedAt)}</span>` : ''}</div>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" onclick="pmCalEditEntry('${item.id}')" class="px-2 py-1 rounded bg-white border border-slate-300 text-[10.5px] font-semibold cursor-pointer">Edit</button>
+                  <button type="button" onclick="pmCalDeleteEntry('${item.id}')" class="px-2 py-1 rounded bg-red-50 text-red-700 border border-red-200 text-[10.5px] font-semibold cursor-pointer">Hapus</button>
+                </div>
+              </div>
+              ${item.meetingLink
+                ? `<a href="${escapeHtml(item.meetingLink)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-semibold text-sky-700 hover:underline break-all">🔗 Buka Link Meeting Online</a>`
+                : ''}
+            </div>
+          `).join('');
+        }
+      }
     }
 
     window.addEventListener('DOMContentLoaded', async () => {
