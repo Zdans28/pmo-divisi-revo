@@ -2470,6 +2470,50 @@
     /* ========================================================================
        GOOGLE DRIVE & APPS SCRIPT ENGINE (TERPUSAT PER MENU & PER TAHUN)
     ======================================================================== */
+        function withTimeout_(promise, ms, label = 'Permintaan') {
+      return new Promise((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error(`${label} melewati batas waktu (${ms}ms).`)), ms);
+        Promise.resolve(promise).then(
+          val => { clearTimeout(timer); resolve(val); },
+          err => { clearTimeout(timer); reject(err); }
+        );
+      });
+    }
+
+    function normalizeRemoteUserItem_(u) {
+      if (!u || typeof u !== 'object') return null;
+      const email = pickSheetVal_(u, ['email', 'Email', 'EMAIL', 'Email Perusahaan'], '');
+      const name = pickSheetVal_(u, ['name', 'Name', 'Nama', 'Nama Lengkap'], email ? email.split('@')[0] : '');
+      const rawPin = pickSheetVal_(u, ['pin', 'PIN', 'Pin Akses', 'PIN Akses'], '');
+      const pin = String(rawPin ?? '').replace(/\.0$/, '').trim();
+      const rawRole = pickSheetVal_(u, ['role', 'Role', 'ROLE', 'Role Akses'], 'Member');
+      const role = String(rawRole || '').toLowerCase() === 'admin' ? 'Admin' : 'Member';
+      const rawJab = pickSheetVal_(u, ['jabatan', 'Jabatan', 'JABATAN'], 'PM');
+      const jabatan = normalizeJabatan_(rawJab, role === 'Admin' ? 'PM ADMIN' : 'PM');
+      const rawStatus = pickSheetVal_(u, ['status', 'Status', 'STATUS', 'Status Akun'], 'Active');
+      const sLow = String(rawStatus || '').trim().toLowerCase();
+      let status = 'Active';
+      if (sLow.includes('pend') || sLow.includes('tunggu') || sLow.includes('wait')) status = 'Pending';
+      else if (sLow.includes('tolak') || sLow.includes('reject')) status = 'Rejected';
+      else if (sLow.includes('non') || sLow.includes('disab') || sLow.includes('off')) status = 'Disabled';
+      else if (sLow.includes('act') || sLow.includes('aktif')) status = 'Active';
+
+      if (!email && !name) return null;
+      return {
+        ...u,
+        id: pickSheetVal_(u, ['id', 'ID'], 'USR-' + Math.abs(String(email || name).split('').reduce((a, b) => ((a << 5) - a + b.charCodeAt(0)) | 0, 0))),
+        name: name || email,
+        email,
+        pin,
+        role,
+        jabatan,
+        status,
+        isOnline: Boolean(u.isOnline),
+        lastLoginAt: pickSheetVal_(u, ['lastLoginAt', 'Login Terakhir'], '-'),
+        lastSeenAt: Number(u.lastSeenAt) || 0
+      };
+    }
+
     function isGDriveConfigured() {
       const cfg = getConfig();
       return Boolean(cfg.gasWebAppUrl && cfg.gasWebAppUrl.startsWith('https://script.google.com/'));
@@ -2498,7 +2542,7 @@
       });
       let json;
 try {
-  const res = await fetch(url.toString());
+  const res = await withTimeout_(fetch(url.toString(), { cache: 'no-store' }), 8000, 'Koneksi Server');
   json = await res.json();
 } catch (_) {
   json = await new Promise(function (resolve, reject) {
@@ -2507,7 +2551,7 @@ try {
     const timer = setTimeout(function () {
       cleanup();
       reject(new Error("Timeout mengambil data dari Google Apps Script."));
-    }, 15000);
+    }, 6000);
 
     function cleanup() {
       clearTimeout(timer);
@@ -2540,7 +2584,7 @@ return json;
     async function gdrivePost(payloadObj) {
       const cfg = getConfig();
       if (!isGDriveConfigured()) throw new Error('Web App URL Apps Script belum diatur oleh Admin.');
-      const res = await fetch(cfg.gasWebAppUrl, {
+      const res = await withTimeout_(fetch(cfg.gasWebAppUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({
@@ -2549,7 +2593,7 @@ return json;
           folderMap: getNormalizedFolderMap(),
           ...payloadObj
         })
-      });
+      }), 8000, 'Simpan ke Server');
       const json = await res.json();
       if (!json || !json.ok) {
         throw new Error((json && json.error) || 'Gagal menyimpan data ke Server.');
@@ -3000,13 +3044,13 @@ return json;
       const pinInput = document.getElementById('login-pin');
       const submitBtn = e.target.querySelector('button[type="submit"]');
       const email = emailInput.value.trim();
-      const pin = pinInput.value.trim();
+      const pin = String(pinInput.value || '').replace(/\.0$/, '').trim();
+      const prevBtnText = submitBtn ? submitBtn.textContent : '';
 
       if (isGDriveConfigured()) {
-        const prevBtnText = submitBtn ? submitBtn.textContent : '';
-        if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Memeriksa akun ke Server...'; }
+        if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Sinkronisasi akun (<10 dtk)...'; }
         try {
-          const res = await pullModuleFromGDrive('USERS');
+          const res = await withTimeout_(pullModuleFromGDrive('USERS'), 9000, 'Sinkronisasi akun');
           if (Array.isArray(res.data) && res.data.length) {
             const normalizedUsers = mergeUsersWithJabatan_(res.data, getUsers());
             saveUsers(normalizedUsers);
@@ -3035,14 +3079,16 @@ return json;
         );
         return;
       }
+
       setSessionEmail(user.email);
       markUserOnlineState(user.email, true);
       document.getElementById('form-login').reset();
-      if (user.status === 'Active' && isGDriveConfigured()) {
-        try { await syncAllModulesFromGDrive(false); } catch (_) {}
-      }
       showToast(`Selamat datang di PMO DIVISI, ${user.name}!`, 'success');
       renderApp();
+
+      if (user.status === 'Active' && isGDriveConfigured()) {
+        withTimeout_(syncAllModulesFromGDrive(false), 12000, 'Sinkronisasi data').catch(() => {});
+      }
     }
 
     function normalizeJabatan_(val, fallback = 'PM') {
@@ -3100,7 +3146,7 @@ return json;
 
         if (isGDriveConfigured()) {
           try {
-            await writeModuleToDB('USERS', users, true);
+            await withTimeout_(writeModuleToDB('USERS', users, true), 9000, 'Kirim pendaftaran');
             showToast('Pendaftaran terkirim ke Server sebagai Member (Pending). Menunggu ACC Admin.', 'info');
           } catch (_) {
             showToast('Pendaftaran tersimpan di perangkat ini; sinkronisasi Server akan dicoba ulang.', 'warning');
@@ -3149,7 +3195,7 @@ return json;
       if (user && user.status === 'Active') {
         showToast('Akun sudah di-ACC Admin! Mensinkronkan Dashboard...', 'success');
         if (isGDriveConfigured()) {
-          try { await syncAllModulesFromGDrive(false); } catch (_) {}
+          withTimeout_(syncAllModulesFromGDrive(false), 12000, 'Sinkronisasi Dashboard').catch(() => {});
         }
         renderApp();
       } else {
@@ -3308,7 +3354,11 @@ return json;
     function mergeUsersWithJabatan_(remoteUsers, localUsers) {
       const overrides = getJabatanOverrides_();
       const localArr = Array.isArray(localUsers) ? localUsers : getUsers();
-      return (Array.isArray(remoteUsers) ? remoteUsers : []).map(u => {
+      const normRemote = (Array.isArray(remoteUsers) ? remoteUsers : [])
+        .map(normalizeRemoteUserItem_)
+        .filter(Boolean);
+
+      const merged = normRemote.map(u => {
         const normRole = String(u.role || '').toLowerCase() === 'admin' ? 'Admin' : 'Member';
         const rawJab = String(u.jabatan || '').trim();
         const ovById = u.id ? overrides['id:' + String(u.id).toLowerCase()] : null;
@@ -3326,13 +3376,32 @@ return json;
               ? normalizeJabatan_(rawJab, 'PM')
               : (matchedLocal?.jabatan ? normalizeJabatan_(matchedLocal.jabatan, 'PM') : 'PM'));
 
+        const pinFinal = String(u.pin || matchedLocal?.pin || '').replace(/\.0$/, '').trim();
+
         return {
+          ...matchedLocal,
           ...u,
+          pin: pinFinal,
           role: normRole,
           jabatan: normJab,
           jabatanUpdatedAt: ov?.updatedAt || matchedLocal?.jabatanUpdatedAt || 0
         };
       });
+
+      localArr.forEach(lu => {
+        if (!lu || !lu.email) return;
+        const exists = merged.some(m => String(m.email || '').trim().toLowerCase() === String(lu.email).trim().toLowerCase());
+        if (!exists) {
+          merged.push({
+            ...lu,
+            pin: String(lu.pin ?? '').replace(/\.0$/, '').trim(),
+            role: String(lu.role || '').toLowerCase() === 'admin' ? 'Admin' : 'Member',
+            jabatan: normalizeJabatan_(lu.jabatan, 'PM')
+          });
+        }
+      });
+
+      return merged;
     }
 
     async function updateUserJabatan(id, newJabatan) {
