@@ -2890,7 +2890,13 @@ return json;
         folderId: fMap[moduleName] || '',
         ...extraParams
       });
-      const rawRows = Array.isArray(res.data) ? res.data : (Array.isArray(res.items) ? res.items : null);
+      const rawRows = Array.isArray(res.data)
+        ? res.data
+        : (Array.isArray(res.items) ? res.items : (Array.isArray(res.users) ? res.users : null));
+      if (moduleName === 'USERS' && Array.isArray(rawRows)) {
+        const normUsers = rawRows.map(normalizeRemoteUserItem_).filter(Boolean);
+        return { ...res, data: normUsers };
+      }
       return {
         ...res,
         data: rawRows ? normalizeModuleRows(moduleName, rawRows) : null
@@ -3047,13 +3053,32 @@ return json;
       const pin = String(pinInput.value || '').replace(/\.0$/, '').trim();
       const prevBtnText = submitBtn ? submitBtn.textContent : '';
 
-      if (isGDriveConfigured()) {
+      const findMatchingUser_ = () => {
+        const byEmail = getUsers().find(u => String(u.email || '').trim().toLowerCase() === email.toLowerCase());
+        if (!byEmail) return { byEmail: null, user: null };
+        const storedPin = String(byEmail.pin ?? '').replace(/\.0$/, '').trim();
+        return { byEmail, user: storedPin === pin ? byEmail : null };
+      };
+
+      let matchResult = findMatchingUser_();
+
+      if (isGDriveConfigured() && !matchResult.user) {
         if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Sinkronisasi Akun'; }
         try {
-          const res = await withTimeout_(pullModuleFromGDrive('USERS'), 9000, 'Sinkronisasi akun');
+          const res = await withTimeout_(pullModuleFromGDrive('USERS'), 8000, 'Sinkronisasi akun');
           if (Array.isArray(res.data) && res.data.length) {
-            const normalizedUsers = mergeUsersWithJabatan_(res.data, getUsers());
-            saveUsers(normalizedUsers);
+            saveUsers(mergeUsersWithJabatan_(res.data, getUsers()));
+          }
+          matchResult = findMatchingUser_();
+
+          // Jika masih belum ketemu di cache lokal/sheet, coba push akun lokal yang cocok & pull ulang sekali lagi (tetap < 20 dtk)
+          if (!matchResult.user && matchResult.byEmail) {
+            await withTimeout_(writeModuleToDB('USERS', getUsers(), true), 7000, 'Sinkronisasi DB');
+            const res2 = await withTimeout_(pullModuleFromGDrive('USERS'), 7000, 'Sinkronisasi akun');
+            if (Array.isArray(res2.data) && res2.data.length) {
+              saveUsers(mergeUsersWithJabatan_(res2.data, getUsers()));
+            }
+            matchResult = findMatchingUser_();
           }
         } catch (_) {
         } finally {
@@ -3061,14 +3086,7 @@ return json;
         }
       }
 
-      const matchedByEmail = getUsers().find(u => String(u.email || '').trim().toLowerCase() === email.toLowerCase());
-      let user = null;
-      if (matchedByEmail) {
-        const storedPin = String(matchedByEmail.pin ?? '').replace(/\.0$/, '').trim();
-        if (storedPin === pin) {
-          user = matchedByEmail;
-        }
-      }
+      const { byEmail: matchedByEmail, user } = matchResult;
 
       if (!user) {
         showToast(
@@ -3086,8 +3104,16 @@ return json;
       showToast(`Selamat datang di PMO DIVISI, ${user.name}!`, 'success');
       renderApp();
 
-      if (user.status === 'Active' && isGDriveConfigured()) {
-        withTimeout_(syncAllModulesFromGDrive(false), 12000, 'Sinkronisasi data').catch(() => {});
+      if (isGDriveConfigured()) {
+        const bgTask = user.status === 'Active'
+          ? syncAllModulesFromGDrive(false)
+          : pullModuleFromGDrive('USERS').then(r => {
+              if (Array.isArray(r.data) && r.data.length) {
+                saveUsers(mergeUsersWithJabatan_(r.data, getUsers()));
+                renderApp();
+              }
+            });
+        withTimeout_(bgTask, 12000, 'Sinkronisasi DB').catch(() => {});
       }
     }
 
