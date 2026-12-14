@@ -3048,7 +3048,7 @@ return json;
       const prevBtnText = submitBtn ? submitBtn.textContent : '';
 
       if (isGDriveConfigured()) {
-        if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Sinkronisasi akun (<10 dtk)...'; }
+        if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Sinkronisasi Akun'; }
         try {
           const res = await withTimeout_(pullModuleFromGDrive('USERS'), 9000, 'Sinkronisasi akun');
           if (Array.isArray(res.data) && res.data.length) {
@@ -3125,7 +3125,15 @@ return json;
           } catch (_) {}
         }
 
-        if (users.some(u => u.email.toLowerCase() === email.toLowerCase())) {
+        if (users.some(u => String(u.email || '').trim().toLowerCase() === email.toLowerCase())) {
+          showToast('Email tersebut sudah terdaftar. Silakan masuk atau gunakan email lain.', 'error');
+          return;
+        }
+        if (users.some(u => String(u.name || '').trim().toLowerCase() === name.toLowerCase())) {
+          showToast('Nama tersebut sudah terdaftar. Gunakan nama lengkap yang berbeda atau hubungi Admin.', 'error');
+          return;
+        }
+        if (false) {
           showToast('Email sudah terdaftar.', 'error');
           return;
         }
