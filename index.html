@@ -2944,7 +2944,7 @@ return json;
       users[idx].isOnline = onlineFlag;
       users[idx].lastSeenAt = onlineFlag ? Date.now() : 0;
       if (onlineFlag) users[idx].lastLoginAt = nowTimestamp();
-      setJabatanOverride_(users[users.length - 1], jabatan);
+
       saveUsers(users);
       pushModuleToGDrive('USERS', users, true);
     }
@@ -3066,8 +3066,10 @@ return json;
     }
 
     function logout() {
-      const email = getSessionEmail();
-      if (email) markUserOnlineState(email, false);
+      try {
+        const email = getSessionEmail();
+        if (email) markUserOnlineState(email, false);
+      } catch (_) {}
       adminInWorkspaceMode = false;
       myProjectsOnlyFilter = false;
       setSessionEmail(null);
