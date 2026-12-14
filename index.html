@@ -3002,9 +3002,7 @@ return json;
       const email = emailInput.value.trim();
       const pin = pinInput.value.trim();
 
-      let user = getUsers().find(u => u.email.toLowerCase() === email.toLowerCase() && u.pin === pin);
-
-      if (!user && isGDriveConfigured()) {
+      if (isGDriveConfigured()) {
         const prevBtnText = submitBtn ? submitBtn.textContent : '';
         if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Memeriksa akun ke Server...'; }
         try {
@@ -3012,7 +3010,6 @@ return json;
           if (Array.isArray(res.data) && res.data.length) {
             const normalizedUsers = mergeUsersWithJabatan_(res.data, getUsers());
             saveUsers(normalizedUsers);
-            user = normalizedUsers.find(u => u.email.toLowerCase() === email.toLowerCase() && u.pin === pin);
           }
         } catch (_) {
         } finally {
@@ -3020,10 +3017,30 @@ return json;
         }
       }
 
-      if (!user) { showToast('Email atau PIN tidak sesuai.', 'error'); return; }
+      const matchedByEmail = getUsers().find(u => String(u.email || '').trim().toLowerCase() === email.toLowerCase());
+      let user = null;
+      if (matchedByEmail) {
+        const storedPin = String(matchedByEmail.pin ?? '').replace(/\.0$/, '').trim();
+        if (storedPin === pin) {
+          user = matchedByEmail;
+        }
+      }
+
+      if (!user) {
+        showToast(
+          matchedByEmail
+            ? 'PIN tidak sesuai dengan akun yang tersimpan.'
+            : 'Email belum terdaftar atau belum tersinkron ke Server.',
+          'error'
+        );
+        return;
+      }
       setSessionEmail(user.email);
       markUserOnlineState(user.email, true);
       document.getElementById('form-login').reset();
+      if (user.status === 'Active' && isGDriveConfigured()) {
+        try { await syncAllModulesFromGDrive(false); } catch (_) {}
+      }
       showToast(`Selamat datang di PMO DIVISI, ${user.name}!`, 'success');
       renderApp();
     }
@@ -3039,30 +3056,61 @@ return json;
       return raw || fallback;
     }
 
-    function handleRegister(e) {
+    async function handleRegister(e) {
       e.preventDefault();
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      const prevText = submitBtn ? submitBtn.textContent : '';
       const name = document.getElementById('reg-name').value.trim();
       const email = document.getElementById('reg-email').value.trim();
       const pin = document.getElementById('reg-pin').value.trim();
       const jabatan = normalizeJabatan_(document.getElementById('reg-jabatan').value, 'PM');
       const role = 'Member'; // Otomatis menjadi Member/User; Admin dibuat/ditetapkan langsung oleh Admin
-      const users = getUsers();
-      if (users.some(u => u.email.toLowerCase() === email.toLowerCase())) { showToast('Email sudah terdaftar.', 'error'); return; }
-      const newUser = {
-        id: 'USR-' + String(Date.now()).slice(-5),
-        name, email, pin, role, jabatan,
-        status: 'Pending',
-        isOnline: true,
-        lastLoginAt: nowTimestamp(),
-        lastSeenAt: Date.now()
-      };
-      users.push(newUser);
-      saveUsers(users);
-      pushModuleToGDrive('USERS', users, true);
-      setSessionEmail(newUser.email);
-      document.getElementById('form-register').reset();
-      showToast('Pendaftaran terkirim sebagai Member! Menunggu persetujuan Admin.', 'info');
-      renderApp();
+
+      if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Mengirim pendaftaran...'; }
+      try {
+        let users = getUsers();
+        if (isGDriveConfigured()) {
+          try {
+            const res = await pullModuleFromGDrive('USERS');
+            if (Array.isArray(res.data) && res.data.length) {
+              users = mergeUsersWithJabatan_(res.data, users);
+              saveUsers(users);
+            }
+          } catch (_) {}
+        }
+
+        if (users.some(u => u.email.toLowerCase() === email.toLowerCase())) {
+          showToast('Email sudah terdaftar.', 'error');
+          return;
+        }
+
+        const newUser = {
+          id: 'USR-' + String(Date.now()).slice(-5),
+          name, email, pin, role, jabatan,
+          status: 'Pending',
+          isOnline: true,
+          lastLoginAt: nowTimestamp(),
+          lastSeenAt: Date.now()
+        };
+        users.push(newUser);
+        saveUsers(users);
+        setSessionEmail(newUser.email);
+        document.getElementById('form-register').reset();
+        renderApp();
+
+        if (isGDriveConfigured()) {
+          try {
+            await writeModuleToDB('USERS', users, true);
+            showToast('Pendaftaran terkirim ke Server sebagai Member (Pending). Menunggu ACC Admin.', 'info');
+          } catch (_) {
+            showToast('Pendaftaran tersimpan di perangkat ini; sinkronisasi Server akan dicoba ulang.', 'warning');
+          }
+        } else {
+          showToast('Pendaftaran terkirim sebagai Member (Pending)! Menunggu ACC Admin.', 'info');
+        }
+      } finally {
+        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = prevText || 'Ajukan Pendaftaran'; }
+      }
     }
 
     function logout() {
@@ -3084,10 +3132,30 @@ return json;
       document.getElementById('wait-user-role').textContent = `${jab} (Member)`;
     }
 
-    function checkApprovalStatus() {
-      const user = getUsers().find(u => u.email.toLowerCase() === (getSessionEmail() || '').toLowerCase());
-      if (user && user.status === 'Active') { showToast('Akun sudah aktif!', 'success'); renderApp(); }
-      else showToast('Status akun masih menunggu ACC Admin.', 'warning');
+    async function checkApprovalStatus() {
+      const sessionEmail = (getSessionEmail() || '').toLowerCase();
+      if (!sessionEmail) { renderApp(); return; }
+
+      if (isGDriveConfigured()) {
+        try {
+          const res = await pullModuleFromGDrive('USERS');
+          if (Array.isArray(res.data) && res.data.length) {
+            saveUsers(mergeUsersWithJabatan_(res.data, getUsers()));
+          }
+        } catch (_) {}
+      }
+
+      const user = getUsers().find(u => u.email.toLowerCase() === sessionEmail);
+      if (user && user.status === 'Active') {
+        showToast('Akun sudah di-ACC Admin! Mensinkronkan Dashboard...', 'success');
+        if (isGDriveConfigured()) {
+          try { await syncAllModulesFromGDrive(false); } catch (_) {}
+        }
+        renderApp();
+      } else {
+        renderApp();
+        showToast('Status akun masih menunggu ACC Admin.', 'warning');
+      }
     }
 
     /* PANEL ADMIN: MONITORING TIM ONLINE & UBAH ROLE MEMBER/ADMIN */
