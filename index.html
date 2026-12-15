@@ -376,12 +376,6 @@
             </svg>
             ESTIMATOR ACTIVITY
           </button>
-          <button id="nav-btn-cabling" onclick="switchWorkspaceMenu('cabling')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 text-sm font-medium transition cursor-pointer">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-            </svg>
-            CABLING
-          </button>
           <button id="nav-btn-bast" onclick="switchWorkspaceMenu('bast')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 text-sm font-medium transition cursor-pointer">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
@@ -905,32 +899,40 @@
       <div id="section-calendar" class="hidden max-w-7xl mx-auto space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
           <div>
-            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">KALENDER PM</h1>
-            <p class="text-xs text-slate-500 mt-1">Kelola dan edit agenda aktivitas harian PM serta link meeting online (Zoom / Google Meet / Teams) per tanggal.</p>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 uppercase">CALENDAR</h1>
+            <p class="text-xs text-slate-500 mt-1 uppercase">MANAGE DAILY SCHEDULE, MEETING LINKS, LOCATIONS, AND NOTES BY DATE.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <button onclick="pmCalShiftMonth(-1)" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-xs font-semibold cursor-pointer">← Bulan Lalu</button>
-            <span id="pm-cal-month-label" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">-</span>
-            <button onclick="pmCalShiftMonth(1)" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-xs font-semibold cursor-pointer">Bulan Depan →</button>
-            <button onclick="pmCalGoToday()" class="px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-xs font-semibold cursor-pointer">Hari Ini</button>
+            <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 mr-1">
+              <button type="button" id="cal-subtab-pm" onclick="pmCalSetCategory('PM')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold uppercase bg-red-600 text-white cursor-pointer transition">
+                PM
+              </button>
+              <button type="button" id="cal-subtab-cabling" onclick="pmCalSetCategory('CABLING')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold uppercase text-slate-600 hover:text-slate-900 cursor-pointer transition">
+                CABLING
+              </button>
+            </div>
+            <button type="button" onclick="pmCalShiftMonth(-1)" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-xs font-bold uppercase cursor-pointer">PREV MONTH</button>
+            <span id="pm-cal-month-label" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold uppercase">-</span>
+            <button type="button" onclick="pmCalShiftMonth(1)" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-xs font-bold uppercase cursor-pointer">NEXT MONTH</button>
+            <button type="button" onclick="pmCalGoToday()" class="px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-xs font-bold uppercase cursor-pointer">TODAY</button>
           </div>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <!-- Grid Kalender Bulanan -->
+          <!-- MONTHLY CALENDAR GRID -->
           <section class="lg:col-span-7 clean-card rounded-2xl p-4 sm:p-5 bg-white space-y-3">
-            <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-bold text-slate-500 pb-1">
-              <div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div><div class="text-red-600">Min</div>
+            <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-bold uppercase text-slate-500 pb-1">
+              <div>MON</div><div>TUE</div><div>WED</div><div>THU</div><div>FRI</div><div>SAT</div><div class="text-red-600">SUN</div>
             </div>
             <div id="pm-cal-grid" class="grid grid-cols-7 gap-1.5"></div>
           </section>
 
-          <!-- Editor Activity & Link Meeting Online per Tanggal -->
+          <!-- DAILY AGENDA, MEETING LINK & LOCATION EDITOR -->
           <section class="lg:col-span-5 clean-card rounded-2xl p-5 bg-white space-y-4">
             <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
               <div>
-                <h2 class="text-sm sm:text-base font-bold text-slate-900">Detail Tanggal: <span id="pm-cal-selected-date-label" class="text-red-600">-</span></h2>
-                <p class="text-xs text-slate-500">Tambah atau edit aktivitas harian &amp; link meeting online.</p>
+                <h2 class="text-sm sm:text-base font-bold text-slate-900 uppercase">DATE DETAIL (<span id="pm-cal-category-badge" class="text-slate-700">PM</span>): <span id="pm-cal-selected-date-label" class="text-red-600">-</span></h2>
+                <p class="text-xs text-slate-500 uppercase">ADD OR EDIT DAILY ACTIVITY, MEETING LINK, LOCATION &amp; NOTES.</p>
               </div>
               <input type="date" id="pm-cal-date-picker" onchange="pmCalSelectDate(this.value)"
                 class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-mono text-slate-800" />
@@ -938,33 +940,45 @@
 
             <form onsubmit="pmCalSaveEntry(event)" class="space-y-3">
               <input type="hidden" id="pm-cal-edit-id" />
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Waktu / Jam (Opsional)</label>
-                <input type="text" id="pm-cal-time" placeholder="09:30 - 10:30 WIB"
-                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs text-slate-900" />
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-700 mb-1">TIME (OPTIONAL)</label>
+                  <input type="text" id="pm-cal-time" placeholder="09:30 - 10:30 WIB"
+                    class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs text-slate-900" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-700 mb-1">LOCATION / SITE</label>
+                  <input type="text" id="pm-cal-location" placeholder="SITE / OFFICE / REMOTE"
+                    class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs text-slate-900" />
+                </div>
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Activity Harian / Agenda PM</label>
-                <textarea id="pm-cal-activity" rows="2" required placeholder="Contoh: Review BOQ, Koordinasi Site / UAT, Follow up PO..."
+                <label class="block text-xs font-bold uppercase text-slate-700 mb-1">ACTIVITY / AGENDA</label>
+                <textarea id="pm-cal-activity" rows="2" required placeholder="KICKOFF, SITE WORK, CABLING, UAT, FOLLOW UP..."
                   class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs text-slate-900"></textarea>
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Link Meeting Online (Zoom / Google Meet / Teams)</label>
-                <input type="url" id="pm-cal-link" placeholder="https://meet.google.com/... atau https://zoom.us/j/..."
+                <label class="block text-xs font-bold uppercase text-slate-700 mb-1">MEETING LINK / URL</label>
+                <input type="text" id="pm-cal-link" placeholder="https://..."
                   class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono text-slate-900" />
               </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-700 mb-1">NOTES / REMARKS</label>
+                <input type="text" id="pm-cal-notes" placeholder="ADDITIONAL NOTES..."
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs text-slate-900" />
+              </div>
               <div class="flex items-center gap-2 pt-1">
-                <button type="submit" id="pm-cal-submit-btn" class="flex-1 py-2 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold cursor-pointer">
-                  + Simpan ke Tanggal Ini
+                <button type="submit" id="pm-cal-submit-btn" class="flex-1 py-2 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold uppercase cursor-pointer">
+                  + SAVE TO DATE
                 </button>
-                <button type="button" onclick="pmCalResetForm()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">
-                  Reset
+                <button type="button" onclick="pmCalResetForm()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold uppercase cursor-pointer">
+                  RESET
                 </button>
               </div>
             </form>
 
             <div class="border-t border-slate-100 pt-3 space-y-2">
-              <div class="text-xs font-bold text-slate-800">Daftar Agenda pada Tanggal Terpilih</div>
+              <div class="text-xs font-bold uppercase text-slate-800">AGENDA LIST ON SELECTED DATE</div>
               <div id="pm-cal-day-entries" class="space-y-2 max-h-64 overflow-y-auto"></div>
             </div>
           </section>
@@ -2249,7 +2263,8 @@
     ======================================================================== */
     const DEFAULT_GDRIVE_CONFIG = {
       gasWebAppUrl: "https://script.google.com/macros/s/AKfycbwIUozYyt6Y2xBfBY19Bdf9tQwyJm60irkYHNEthsEHDkuWul_AXTWsvyH0EWYfCSdw/exec", // Tempel URL Web App Apps Script (https://script.google.com/macros/s/.../exec)
-      rootFolderId: "", // Tempel ID atau URL Folder Utama Google Drive
+      rootFolderId: "", // Tempel ID atau URL Folder Utama Google Drive (misal: PMO)
+      yearRootFolders: {}, // Pemetaan opsional folder ID per tahun, misal { "2026": "...", "2027": "..." }
       folderMap: {
         PM_ACTIVITY: "",
         MOM_DOCS: "",
@@ -2263,6 +2278,7 @@
       },
       dataYear: "2026",
       availableYears: ["2026"],
+      yearStructureMode: "inside_year_folder", // Data tahunan dibaca/disimpan di dalam subfolder tahun (2026, 2027, 2028, dst.)
       autoSync: true,
       syncState: "Mode Lokal / Belum Terhubung Server",
       lastSyncAt: "",
@@ -2420,6 +2436,7 @@
         return {
           ...DEFAULT_GDRIVE_CONFIG,
           ...parsed,
+          yearRootFolders: { ...(DEFAULT_GDRIVE_CONFIG.yearRootFolders || {}), ...(parsed.yearRootFolders || {}) },
           folderMap: { ...DEFAULT_GDRIVE_CONFIG.folderMap, ...(parsed.folderMap || {}) }
         };
       } catch (_) {
@@ -2519,6 +2536,22 @@
       return Boolean(cfg.gasWebAppUrl && cfg.gasWebAppUrl.startsWith('https://script.google.com/'));
     }
 
+        function getActiveYearFolderId_(_yearStr) {
+      return '';
+    }
+
+    function getYearRelativeFolderPath_(moduleName, _yearStr) {
+      return String(moduleName || '').trim();
+    }
+
+    function getEffectiveFolderIdForModule_(moduleName, _yearStr) {
+      const cfg = getConfig();
+      const explicitMap = cfg.folderMap || {};
+      const explicitVal = extractDriveFolderId(explicitMap[moduleName] || '');
+      if (explicitVal) return explicitVal;
+      return extractDriveFolderId(cfg.rootFolderId || '');
+    }
+
     function getNormalizedFolderMap() {
       const cfg = getConfig();
       const out = {};
@@ -2532,9 +2565,13 @@
       const cfg = getConfig();
       if (!isGDriveConfigured()) throw new Error('Web App URL Apps Script belum diatur oleh Admin.');
       const url = new URL(cfg.gasWebAppUrl);
+      const targetYr = String(paramsObj.year || cfg.dataYear || '2026').trim();
+      const targetMod = String(paramsObj.module || '').trim();
       Object.entries({
         ...paramsObj,
-        year: cfg.dataYear || '2026',
+        year: targetYr,
+        yearFolderId: getActiveYearFolderId_(targetYr),
+        yearPath: targetMod ? getYearRelativeFolderPath_(targetMod, targetYr) : targetYr,
         rootFolderId: extractDriveFolderId(cfg.rootFolderId),
         _t: Date.now()
       }).forEach(([k, v]) => {
@@ -2587,12 +2624,18 @@ return json;
       const res = await withTimeout_(fetch(cfg.gasWebAppUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          year: cfg.dataYear || '2026',
-          rootFolderId: extractDriveFolderId(cfg.rootFolderId),
-          folderMap: getNormalizedFolderMap(),
-          ...payloadObj
-        })
+        body: JSON.stringify((() => {
+          const targetYr = String(payloadObj.year || cfg.dataYear || '2026').trim();
+          const targetMod = String(payloadObj.module || '').trim();
+          return {
+            year: targetYr,
+            yearFolderId: getActiveYearFolderId_(targetYr),
+            yearPath: targetMod ? getYearRelativeFolderPath_(targetMod, targetYr) : targetYr,
+            rootFolderId: extractDriveFolderId(cfg.rootFolderId),
+            folderMap: getNormalizedFolderMap(),
+            ...payloadObj
+          };
+        })())
       }), 8000, 'Simpan ke Server');
       const json = await res.json();
       if (!json || !json.ok) {
@@ -2883,11 +2926,13 @@ return json;
 
     /* Fungsi terpusat READ & WRITE Database Google Drive untuk semua menu */
     async function readModuleFromDB(moduleName, extraParams = {}) {
-      const fMap = getNormalizedFolderMap();
+      const cfg = getConfig();
+      const targetYr = String(extraParams.year || cfg.dataYear || '2026').trim();
       const res = await gdriveGet({
         action: 'read',
         module: moduleName,
-        folderId: fMap[moduleName] || '',
+        folderId: getEffectiveFolderIdForModule_(moduleName, targetYr),
+        yearPath: getYearRelativeFolderPath_(moduleName, targetYr),
         ...extraParams
       });
       const rawRows = Array.isArray(res.data)
@@ -2907,11 +2952,12 @@ return json;
       const cfg = getConfig();
       if (!isGDriveConfigured() || !cfg.autoSync) return { ok: false, skipped: true };
       try {
-        const fMap = getNormalizedFolderMap();
+        const targetYr = String(cfg.dataYear || '2026').trim();
         const res = await gdrivePost({
           action: 'save',
           module: moduleName,
-          folderId: fMap[moduleName] || '',
+          folderId: getEffectiveFolderIdForModule_(moduleName, targetYr),
+          yearPath: getYearRelativeFolderPath_(moduleName, targetYr),
           items
         });
         cfg.syncState = `Tersinkron ke Server (Tahun ${cfg.dataYear})`;
@@ -4026,7 +4072,6 @@ return json;
 
       if (isGDriveConfigured()) {
         try {
-          await gdrivePost({ action: 'initFolders', year: newYear });
           await pushModuleToGDrive('PM_ACTIVITY', carriedOverProjects, true);
         } catch (err) {
           showToast(`Server tahun ${newYear}: ${err.message}`, 'warning');
@@ -5338,6 +5383,12 @@ return json;
         }
 
         const cfg = getConfig();
+        if (res.yearFolders && typeof res.yearFolders === 'object') {
+          cfg.yearRootFolders = { ...(cfg.yearRootFolders || {}), ...res.yearFolders };
+        }
+        if (Array.isArray(res.years) && res.years.length) {
+          cfg.availableYears = Array.from(new Set([...(cfg.availableYears || ['2026']), ...res.years.map(String)])).sort();
+        }
         cfg.lastSyncAt = nowTimestamp();
         cfg.lastSyncMessage = `Seluruh folder modul tahun ${cfg.dataYear} tersinkron dengan Google Drive.`;
         saveConfig(cfg);
@@ -5615,9 +5666,24 @@ return json;
     const KEY_PM_CALENDAR = 'pmo_gdrive_pm_calendar_v1';
     let pmCalCurrentMonthDate = new Date(2026, 11, 1);
     let pmCalSelectedIso = new Date().toISOString().slice(0, 10);
+    let pmCalActiveCategory = 'PM';
 
     function getPmCalendarEntries() { return loadOrInit_(KEY_PM_CALENDAR, []); }
     function savePmCalendarEntries(items) { localStorage.setItem(KEY_PM_CALENDAR, JSON.stringify(items)); }
+
+    function pmCalSetCategory(cat) {
+      pmCalActiveCategory = cat === 'CABLING' ? 'CABLING' : 'PM';
+      const pmBtn = document.getElementById('cal-subtab-pm');
+      const cabBtn = document.getElementById('cal-subtab-cabling');
+      const activeCls = 'px-3.5 py-1.5 rounded-lg text-xs font-bold uppercase bg-red-600 text-white cursor-pointer transition';
+      const idleCls = 'px-3.5 py-1.5 rounded-lg text-xs font-bold uppercase text-slate-600 hover:text-slate-900 cursor-pointer transition';
+      if (pmBtn) pmBtn.className = pmCalActiveCategory === 'PM' ? activeCls : idleCls;
+      if (cabBtn) cabBtn.className = pmCalActiveCategory === 'CABLING' ? activeCls : idleCls;
+      const badge = document.getElementById('pm-cal-category-badge');
+      if (badge) badge.textContent = pmCalActiveCategory;
+      pmCalResetForm();
+      renderPmCalendarView();
+    }
 
     function pmCalShiftMonth(delta) {
       pmCalCurrentMonthDate = new Date(pmCalCurrentMonthDate.getFullYear(), pmCalCurrentMonthDate.getMonth() + delta, 1);
@@ -5645,23 +5711,28 @@ return json;
     function pmCalResetForm() {
       document.getElementById('pm-cal-edit-id').value = '';
       document.getElementById('pm-cal-time').value = '';
+      document.getElementById('pm-cal-location').value = '';
       document.getElementById('pm-cal-activity').value = '';
       document.getElementById('pm-cal-link').value = '';
+      document.getElementById('pm-cal-notes').value = '';
       const btn = document.getElementById('pm-cal-submit-btn');
-      if (btn) btn.textContent = '+ Simpan ke Tanggal Ini';
+      if (btn) btn.textContent = '+ SAVE TO DATE';
     }
 
     function pmCalEditEntry(entryId) {
       const entry = getPmCalendarEntries().find(x => x.id === entryId);
       if (!entry) return;
+      pmCalActiveCategory = (String(entry.category || 'PM').toUpperCase() === 'CABLING') ? 'CABLING' : 'PM';
       pmCalSelectedIso = entry.date;
       document.getElementById('pm-cal-edit-id').value = entry.id;
       document.getElementById('pm-cal-date-picker').value = entry.date;
       document.getElementById('pm-cal-time').value = entry.time || '';
+      document.getElementById('pm-cal-location').value = entry.location || '';
       document.getElementById('pm-cal-activity').value = entry.activity || '';
       document.getElementById('pm-cal-link').value = entry.meetingLink || '';
+      document.getElementById('pm-cal-notes').value = entry.notes || '';
       const btn = document.getElementById('pm-cal-submit-btn');
-      if (btn) btn.textContent = 'Simpan Perubahan Agenda';
+      if (btn) btn.textContent = 'SAVE CHANGES';
       renderPmCalendarView();
     }
 
@@ -5669,54 +5740,79 @@ return json;
       const target = getPmCalendarEntries().find(x => x.id === entryId);
       const rem = getPmCalendarEntries().filter(x => x.id !== entryId);
       savePmCalendarEntries(rem);
-      recordAuditActivity('KALENDER PM', 'Hapus Agenda', `Menghapus agenda tanggal ${target?.date || pmCalSelectedIso}: ${target?.activity || '-'}`);
+      recordAuditActivity('CALENDAR', 'DELETE AGENDA', `DELETED ${pmCalActiveCategory} AGENDA ON ${target?.date || pmCalSelectedIso}: ${target?.activity || '-'}`);
       pushModuleToGDrive('PM_CALENDAR', rem, true);
       renderPmCalendarView();
-      showToast('Agenda tanggal dihapus.', 'info');
+      showToast('AGENDA REMOVED.', 'info');
     }
 
     function pmCalSaveEntry(e) {
       e.preventDefault();
       const dateVal = document.getElementById('pm-cal-date-picker').value || pmCalSelectedIso;
       const timeVal = (document.getElementById('pm-cal-time').value || '').trim();
-      const activityVal = (document.getElementById('pm-cal-activity').value || '').trim();
+      const locVal = (document.getElementById('pm-cal-location').value || '').trim();
+      const actVal = (document.getElementById('pm-cal-activity').value || '').trim();
       const linkVal = (document.getElementById('pm-cal-link').value || '').trim();
-      const editId = document.getElementById('pm-cal-edit-id').value;
-
-      if (!activityVal) { showToast('Isi activity harian terlebih dahulu.', 'error'); return; }
+      const notesVal = (document.getElementById('pm-cal-notes').value || '').trim();
+      if (!actVal) return;
 
       const items = getPmCalendarEntries();
-      const actor = getCurrentUser()?.name || 'PM';
+      const editId = document.getElementById('pm-cal-edit-id').value;
+      const actor = getCurrentUser()?.name || 'USER';
+
       if (editId) {
         const idx = items.findIndex(x => x.id === editId);
         if (idx !== -1) {
-          items[idx] = { ...items[idx], date: dateVal, time: timeVal, activity: activityVal, meetingLink: linkVal, updatedBy: actor, updatedAt: nowTimestamp() };
+          items[idx] = {
+            ...items[idx],
+            category: pmCalActiveCategory,
+            date: dateVal,
+            time: timeVal,
+            location: locVal,
+            activity: actVal,
+            meetingLink: linkVal,
+            notes: notesVal,
+            updatedBy: actor,
+            updatedAt: nowTimestamp()
+          };
         }
       } else {
         items.unshift({
           id: 'CAL-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+          category: pmCalActiveCategory,
           date: dateVal,
           time: timeVal,
-          activity: activityVal,
+          location: locVal,
+          activity: actVal,
           meetingLink: linkVal,
+          notes: notesVal,
           updatedBy: actor,
           updatedAt: nowTimestamp()
         });
       }
 
       savePmCalendarEntries(items);
-      recordAuditActivity('KALENDER PM', editId ? 'Edit Agenda' : 'Tambah Agenda', `[${dateVal}] ${activityVal}${linkVal ? ' (' + linkVal + ')' : ''}`);
+      recordAuditActivity('CALENDAR', editId ? 'EDIT AGENDA' : 'ADD AGENDA', `[${pmCalActiveCategory}] ${dateVal}: ${actVal}`);
       pushModuleToGDrive('PM_CALENDAR', items, true);
       pmCalSelectedIso = dateVal;
       pmCalResetForm();
       renderPmCalendarView();
-      showToast('Agenda Kalender PM tersimpan.', 'success');
+      showToast('CALENDAR AGENDA SAVED.', 'success');
     }
 
     function renderPmCalendarView() {
+      const pmBtn = document.getElementById('cal-subtab-pm');
+      const cabBtn = document.getElementById('cal-subtab-cabling');
+      const activeCls = 'px-3.5 py-1.5 rounded-lg text-xs font-bold uppercase bg-red-600 text-white cursor-pointer transition';
+      const idleCls = 'px-3.5 py-1.5 rounded-lg text-xs font-bold uppercase text-slate-600 hover:text-slate-900 cursor-pointer transition';
+      if (pmBtn) pmBtn.className = pmCalActiveCategory === 'PM' ? activeCls : idleCls;
+      if (cabBtn) cabBtn.className = pmCalActiveCategory === 'CABLING' ? activeCls : idleCls;
+      const badge = document.getElementById('pm-cal-category-badge');
+      if (badge) badge.textContent = pmCalActiveCategory;
+
       const year = pmCalCurrentMonthDate.getFullYear();
       const month = pmCalCurrentMonthDate.getMonth();
-      const monthLabel = pmCalCurrentMonthDate.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+      const monthLabel = pmCalCurrentMonthDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
       const lblEl = document.getElementById('pm-cal-month-label');
       if (lblEl) lblEl.textContent = monthLabel.toUpperCase();
 
@@ -5724,9 +5820,12 @@ return json;
       if (picker) picker.value = pmCalSelectedIso;
 
       const selLabel = document.getElementById('pm-cal-selected-date-label');
-      if (selLabel) selLabel.textContent = formatDisplayDateId(pmCalSelectedIso);
+      if (selLabel) selLabel.textContent = formatDisplayDateId(pmCalSelectedIso).toUpperCase();
 
-      const allEntries = getPmCalendarEntries();
+      const allEntries = getPmCalendarEntries().filter(item => {
+        const cat = String(item?.category || 'PM').toUpperCase() === 'CABLING' ? 'CABLING' : 'PM';
+        return cat === pmCalActiveCategory;
+      });
       const countByDate = {};
       allEntries.forEach(item => {
         if (!item?.date) return;
@@ -5758,45 +5857,245 @@ return json;
                   : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-800'}">
               <div class="w-full flex items-center justify-between gap-1">
                 <span class="text-xs font-extrabold">${d}</span>
-                ${cnt > 0 ? `<span class="px-1.5 py-0.5 rounded bg-red-600 text-white text-[9.5px] font-bold leading-none">${cnt}</span>` : ''}
+                ${cnt > 0 ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-red-600 text-white">${cnt}</span>` : ''}
               </div>
-              ${cnt > 0
-                ? `<div class="w-full space-y-0.5">${allEntries.filter(x => x.date === iso).slice(0, 2).map(x => `<div class="text-[9.5px] leading-tight truncate font-semibold text-slate-800">${escapeHtml(x.activity)} <span class="text-slate-500 font-normal">(${escapeHtml(x.updatedBy || 'PM')})</span></div>`).join('')}</div>`
-                : `<span class="text-[10px] text-slate-400 leading-none">-</span>`}
+              <div class="w-full text-[10px] leading-tight text-slate-500 truncate uppercase">
+                ${cnt > 0 ? `${cnt} ITEM` : '-'}
+              </div>
             </button>
           `);
         }
         grid.innerHTML = cells.join('');
       }
 
-      const dayEntries = allEntries.filter(x => x.date === pmCalSelectedIso);
-      const dayBox = document.getElementById('pm-cal-day-entries');
-      if (dayBox) {
-        if (!dayEntries.length) {
-          dayBox.innerHTML = `<div class="py-6 text-center text-xs text-slate-400">Belum ada activity atau link meeting pada tanggal ini.</div>`;
+      const dayListEl = document.getElementById('pm-cal-day-entries');
+      if (dayListEl) {
+        const dayItems = allEntries.filter(x => x.date === pmCalSelectedIso);
+        if (!dayItems.length) {
+          dayListEl.innerHTML = `<div class="py-6 text-center text-xs text-slate-400 uppercase border border-dashed border-slate-200 rounded-xl">NO AGENDA, LINK OR LOCATION ON THIS DATE.</div>`;
         } else {
-          dayBox.innerHTML = dayEntries.map(item => `
-            <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1.5">
-              <div class="flex items-start justify-between gap-2">
-                <div>
-                  ${item.time ? `<div class="text-[11px] font-mono font-bold text-red-700">${escapeHtml(item.time)}</div>` : ''}
-                  <div class="text-xs font-bold text-slate-900">${escapeHtml(item.activity)}</div>
-                  <div class="text-[11px] text-slate-500 mt-0.5">Dibuat oleh: <span class="font-semibold text-slate-700">${escapeHtml(item.updatedBy || 'PM')}</span>${item.updatedAt ? ` • <span class="font-mono text-[10px] text-slate-400">${escapeHtml(item.updatedAt)}</span>` : ''}</div>
+          dayListEl.innerHTML = dayItems.map(item => {
+            const safeUrl = /^https?:\/\//i.test(String(item.meetingLink || '').trim()) ? String(item.meetingLink || '').trim() : '';
+            return `
+              <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    ${item.time ? `<div class="text-[11px] font-bold font-mono text-red-700 uppercase">${escapeHtml(item.time)}</div>` : ''}
+                    <div class="text-xs font-bold text-slate-900 uppercase break-words">${escapeHtml(item.activity)}</div>
+                    ${item.location ? `<div class="text-[11px] text-slate-600 uppercase mt-0.5">LOCATION: ${escapeHtml(item.location)}</div>` : ''}
+                    ${item.notes ? `<div class="text-[11px] text-slate-500 uppercase mt-0.5">NOTES: ${escapeHtml(item.notes)}</div>` : ''}
+                  </div>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <button type="button" onclick="pmCalEditEntry('${item.id}')" class="px-2 py-1 rounded bg-white hover:bg-slate-100 border border-slate-300 text-[10px] font-bold uppercase text-slate-700 cursor-pointer">EDIT</button>
+                    <button type="button" onclick="pmCalDeleteEntry('${item.id}')" class="px-2 py-1 rounded bg-red-50 hover:bg-red-600 text-red-700 hover:text-white border border-red-200 text-[10px] font-bold uppercase cursor-pointer">DELETE</button>
+                  </div>
                 </div>
-                <div class="flex items-center gap-1 shrink-0">
-                  <button type="button" onclick="pmCalEditEntry('${item.id}')" class="px-2 py-1 rounded bg-white border border-slate-300 text-[10.5px] font-semibold cursor-pointer">Edit</button>
-                  <button type="button" onclick="pmCalDeleteEntry('${item.id}')" class="px-2 py-1 rounded bg-red-50 text-red-700 border border-red-200 text-[10.5px] font-semibold cursor-pointer">Hapus</button>
-                </div>
+                ${item.meetingLink ? `
+                  <div class="pt-1 border-t border-slate-200/80 flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-mono text-sky-700 truncate">${escapeHtml(item.meetingLink)}</span>
+                    ${safeUrl ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-[10px] font-bold uppercase shrink-0">OPEN LINK</a>` : ''}
+                  </div>
+                ` : ''}
               </div>
-              ${item.meetingLink
-                ? `<a href="${escapeHtml(item.meetingLink)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-semibold text-sky-700 hover:underline break-all">🔗 Buka Link Meeting Online</a>`
-                : ''}
-            </div>
-          `).join('');
+            `;
+          }).join('');
         }
       }
     }
 
+    /* ========================================================================
+       PERMIT (FOLDER PER CUSTOMER + BANYAK FILE PERMIT DI DALAMNYA)
+    ======================================================================== */
+    const KEY_PERMIT = 'pmo_gdrive_permit_v1';
+    function getPermitData() { return loadOrInit_(KEY_PERMIT, []); }
+    function savePermitData(items) { localStorage.setItem(KEY_PERMIT, JSON.stringify(items)); }
+
+    async function handlePermitUpload(e) {
+      e.preventDefault();
+      const custFolder = (document.getElementById('permit-cust')?.value || '').trim();
+      const rsid = (document.getElementById('permit-rsid')?.value || '').trim();
+      const title = (document.getElementById('permit-title')?.value || '').trim();
+      const fileInput = document.getElementById('permit-file-input');
+      const btn = document.getElementById('btn-upload-permit');
+      const files = Array.from(fileInput?.files || []);
+
+      if (!custFolder) { showToast('Isi nama folder Customer terlebih dahulu.', 'error'); return; }
+      if (!files.length) { showToast('Pilih minimal satu file PERMIT.', 'error'); return; }
+
+      btn.disabled = true;
+      btn.textContent = `Mengupload (${files.length})...`;
+
+      try {
+        const list = getPermitData();
+        let uploadedCount = 0;
+
+        for (const file of files) {
+          if (file.size > 15 * 1024 * 1024) {
+            showToast(`File "${file.name}" melewati batas 15 MB dan dilewati.`, 'warning');
+            continue;
+          }
+          const base64Data = await fileToBase64(file);
+          const safeCust = custFolder.replace(/[^a-zA-Z0-9_-]+/g, '_');
+          const cleanFileName = `PERMIT_${safeCust}_${rsid.replace(/[^a-zA-Z0-9_-]/g, '_')}_${file.name.replace(/\s+/g, '_')}`;
+          let driveFileMeta = null;
+
+          if (isGDriveConfigured()) {
+            const uploadRes = await gdrivePost({
+              action: 'uploadFile',
+              module: 'PERMIT_DOCS',
+              custFolder: custFolder,
+              fileName: cleanFileName,
+              mimeType: file.type || 'application/pdf',
+              base64Data
+            });
+            driveFileMeta = uploadRes.file;
+          }
+
+          const localBlobUrl = URL.createObjectURL(file);
+          list.unshift({
+            id: 'PRM-' + Date.now() + '-' + Math.floor(Math.random() * 10000),
+            customerFolder: custFolder,
+            rsid,
+            title,
+            fileName: driveFileMeta ? driveFileMeta.name : cleanFileName,
+            mimeType: file.type || 'application/pdf',
+            uploadedBy: getCurrentUser()?.name || 'Member',
+            uploadedAt: nowTimestamp(),
+            driveFileId: driveFileMeta ? driveFileMeta.id : '',
+            previewUrl: driveFileMeta ? driveFileMeta.previewUrl : localBlobUrl,
+            downloadUrl: driveFileMeta ? driveFileMeta.downloadUrl : localBlobUrl,
+            viewUrl: driveFileMeta ? driveFileMeta.viewUrl : localBlobUrl
+          });
+          uploadedCount += 1;
+        }
+
+        if (uploadedCount > 0) {
+          savePermitData(list);
+          recordAuditActivity('PERMIT', 'Upload File', `Mengupload ${uploadedCount} file PERMIT (${title}) ke folder Customer "${custFolder}"`);
+          await pushModuleToGDrive('PERMIT_DOCS', list, true);
+          fileInput.value = '';
+          renderPermitFoldersView();
+          showToast(`${uploadedCount} file PERMIT berhasil disimpan di folder Customer "${custFolder}".`, 'success');
+        }
+      } catch (err) {
+        showToast(`Gagal upload PERMIT: ${err.message}`, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Upload PERMIT';
+      }
+    }
+
+    function openPermitDocPreview(permitId) {
+      const item = getPermitData().find(x => x.id === permitId);
+      if (!item) return;
+      const previewUrl = item.previewUrl || item.viewUrl || '';
+      const downloadUrl = item.downloadUrl || item.viewUrl || '#';
+      if (!previewUrl) {
+        showToast('File belum terunggah atau sesi blob lokal telah berakhir. Upload ulang file untuk preview.', 'warning');
+        return;
+      }
+      document.getElementById('modal-doc-preview-title').textContent = `Preview PERMIT — ${item.customerFolder} / ${item.fileName}`;
+      document.getElementById('modal-doc-preview-sub').textContent = `${item.title} • RSID: ${item.rsid}`;
+      const dlBtn = document.getElementById('btn-doc-preview-download');
+      dlBtn.href = downloadUrl;
+      dlBtn.setAttribute('download', item.fileName || 'PERMIT.pdf');
+      document.getElementById('doc-preview-body').innerHTML = `<iframe src="${escapeHtml(previewUrl)}" class="w-full h-full border-0 bg-white" allow="autoplay"></iframe>`;
+      document.getElementById('modal-doc-preview').classList.remove('hidden');
+    }
+
+    function deletePermitItem(permitId) {
+      if (!canCurrentUserDelete_()) {
+        showToast('Akses hapus file PERMIT hanya tersedia untuk role Admin.', 'error');
+        return;
+      }
+      const target = getPermitData().find(x => x.id === permitId);
+      const rem = getPermitData().filter(x => x.id !== permitId);
+      savePermitData(rem);
+      renderPermitFoldersView();
+      recordAuditActivity('PERMIT', 'Hapus File', `Menghapus PERMIT "${target?.fileName || permitId}" dari folder ${target?.customerFolder || '-'}`);
+      pushModuleToGDrive('PERMIT_DOCS', rem, true);
+      showToast('File PERMIT dihapus.', 'info');
+    }
+
+    function renderPermitFoldersView() {
+      const list = getPermitData();
+      const badge = document.getElementById('permit-count-badge');
+      if (badge) badge.textContent = list.length;
+
+      const dl = document.getElementById('permit-cust-suggestions');
+      const uniqueCusts = Array.from(new Set(list.map(x => String(x.customerFolder || '').trim()).filter(Boolean)));
+      if (dl) {
+        dl.innerHTML = uniqueCusts.map(c => `<option value="${escapeHtml(c)}"></option>`).join('');
+      }
+
+      const q = (document.getElementById('permit-search')?.value || '').trim().toLowerCase();
+      const filtered = list.filter(m => !q || Object.values(m).some(v => String(v || '').toLowerCase().includes(q)));
+      const container = document.getElementById('permit-folders-container');
+      if (!container) return;
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="clean-card rounded-2xl p-10 text-center text-xs text-slate-400 bg-white">Belum ada folder Customer atau file PERMIT yang diupload.</div>`;
+        return;
+      }
+
+      const grouped = new Map();
+      filtered.forEach(item => {
+        const folderKey = String(item.customerFolder || 'Umum').trim() || 'Umum';
+        if (!grouped.has(folderKey)) grouped.set(folderKey, []);
+        grouped.get(folderKey).push(item);
+      });
+
+      container.innerHTML = Array.from(grouped.entries()).map(([folderName, files]) => `
+        <section class="clean-card rounded-2xl overflow-hidden bg-white">
+          <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300 text-xs font-extrabold">📁 ${escapeHtml(folderName)}</span>
+              <span class="text-xs font-semibold text-slate-600">${files.length} Dokumen Permit</span>
+            </div>
+            <button type="button" onclick="document.getElementById('permit-cust').value='${escapeHtml(folderName)}'; document.getElementById('permit-title').focus();"
+              class="px-3 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-[11px] font-semibold text-slate-700 cursor-pointer">
+              + Tambah Permit ke Folder Ini
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 bg-white text-[11px] uppercase tracking-wider text-slate-600 whitespace-nowrap">
+                  <th class="py-2.5 px-4 font-bold">RSID</th>
+                  <th class="py-2.5 px-4 font-bold">Jenis / Judul Permit</th>
+                  <th class="py-2.5 px-4 font-bold">Nama File</th>
+                  <th class="py-2.5 px-4 font-bold">Diupload Oleh</th>
+                  <th class="py-2.5 px-4 font-bold">Waktu Upload</th>
+                  <th class="py-2.5 px-4 font-bold text-right">Preview, Download &amp; Aksi</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-xs">
+                ${files.map(f => `
+                  <tr class="hover:bg-slate-50/70">
+                    <td class="py-3 px-4 font-mono font-semibold whitespace-nowrap">${escapeHtml(f.rsid)}</td>
+                    <td class="py-3 px-4 font-semibold text-slate-900">${escapeHtml(f.title)}</td>
+                    <td class="py-3 px-4 text-slate-700 break-all">${escapeHtml(f.fileName)}</td>
+                    <td class="py-3 px-4 text-slate-600 whitespace-nowrap">${escapeHtml(f.uploadedBy)}</td>
+                    <td class="py-3 px-4 text-slate-500 whitespace-nowrap">${escapeHtml(f.uploadedAt)}</td>
+                    <td class="py-3 px-4 text-right space-x-1.5 whitespace-nowrap">
+                      <button onclick="openPermitDocPreview('${f.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold cursor-pointer">Preview</button>
+                      <a href="${escapeHtml(f.downloadUrl || '#')}" download="${escapeHtml(f.fileName)}" target="_blank" rel="noopener noreferrer"
+                        class="inline-block px-2.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[11px] font-semibold">Download</a>
+                      ${canCurrentUserDelete_() ? `<button onclick="deletePermitItem('${f.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 text-red-700 border border-red-200 text-[11px] font-semibold cursor-pointer">Hapus</button>` : ''}
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      `).join('');
+    }
+
+    /* ========================================================================
+       KALENDER PM (AGENDA HARIAN & LINK MEETING ONLINE PER TANGGAL)
+    ======================================================================== */
+    
     window.addEventListener('DOMContentLoaded', async () => {
       [getUsers, getData, getMomData, getPoProjData, getAdmLogData, getEstimatorData, getCablingData, getBastData, getDeliveryData].forEach(fn => fn());
       renderApp();
