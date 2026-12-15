@@ -900,7 +900,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
           <div>
             <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 uppercase">CALENDAR</h1>
-            <p class="text-xs text-slate-500 mt-1 uppercase">MANAGE DAILY SCHEDULE, MEETING LINKS, LOCATIONS, AND NOTES BY DATE.</p>
+            <p class="text-xs text-slate-500 mt-1 uppercase">MANAGE SCHEDULE, MEETING LINKS, LOCATIONS, AND MAINTENANCE PLANS BY DATE.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 mr-1">
@@ -910,11 +910,15 @@
               <button type="button" id="cal-subtab-cabling" onclick="pmCalSetCategory('CABLING')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold uppercase text-slate-600 hover:text-slate-900 cursor-pointer transition">
                 CABLING
               </button>
+              <button type="button" id="cal-subtab-maintenance" onclick="pmCalSetCategory('MAINTENANCE')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold uppercase text-slate-600 hover:text-slate-900 cursor-pointer transition">
+                MAINTENANCE
+              </button>
             </div>
             <button type="button" onclick="pmCalShiftMonth(-1)" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-xs font-bold uppercase cursor-pointer">PREV MONTH</button>
             <span id="pm-cal-month-label" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold uppercase">-</span>
             <button type="button" onclick="pmCalShiftMonth(1)" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-xs font-bold uppercase cursor-pointer">NEXT MONTH</button>
             <button type="button" onclick="pmCalGoToday()" class="px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-xs font-bold uppercase cursor-pointer">TODAY</button>
+            <button type="button" onclick="downloadCalendarMonthPDF()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold uppercase cursor-pointer">DOWNLOAD PDF</button>
           </div>
         </div>
 
@@ -927,12 +931,12 @@
             <div id="pm-cal-grid" class="grid grid-cols-7 gap-1.5"></div>
           </section>
 
-          <!-- DAILY AGENDA, MEETING LINK & LOCATION EDITOR -->
+          <!-- DAILY AGENDA, MEETING LINK, LOCATION & MAINTENANCE EDITOR -->
           <section class="lg:col-span-5 clean-card rounded-2xl p-5 bg-white space-y-4">
             <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
               <div>
                 <h2 class="text-sm sm:text-base font-bold text-slate-900 uppercase">DATE DETAIL (<span id="pm-cal-category-badge" class="text-slate-700">PM</span>): <span id="pm-cal-selected-date-label" class="text-red-600">-</span></h2>
-                <p class="text-xs text-slate-500 uppercase">ADD OR EDIT DAILY ACTIVITY, MEETING LINK, LOCATION &amp; NOTES.</p>
+                <p id="pm-cal-form-subtitle" class="text-xs text-slate-500 uppercase">ADD OR EDIT DAILY ACTIVITY, MEETING LINK, LOCATION &amp; NOTES.</p>
               </div>
               <input type="date" id="pm-cal-date-picker" onchange="pmCalSelectDate(this.value)"
                 class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-mono text-slate-800" />
@@ -940,33 +944,76 @@
 
             <form onsubmit="pmCalSaveEntry(event)" class="space-y-3">
               <input type="hidden" id="pm-cal-edit-id" />
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+
+              <!-- STANDARD FIELDS FOR PM & CABLING -->
+              <div id="pm-cal-standard-fields" class="space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-bold uppercase text-slate-700 mb-1">TIME (OPTIONAL)</label>
+                    <input type="text" id="pm-cal-time" placeholder="09:30 - 10:30 WIB"
+                      class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs text-slate-900" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold uppercase text-slate-700 mb-1">LOCATION / SITE</label>
+                    <input type="text" id="pm-cal-location" placeholder="SITE / OFFICE / REMOTE"
+                      class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs text-slate-900" />
+                  </div>
+                </div>
                 <div>
-                  <label class="block text-xs font-bold uppercase text-slate-700 mb-1">TIME (OPTIONAL)</label>
-                  <input type="text" id="pm-cal-time" placeholder="09:30 - 10:30 WIB"
+                  <label class="block text-xs font-bold uppercase text-slate-700 mb-1">ACTIVITY / AGENDA</label>
+                  <textarea id="pm-cal-activity" rows="2" placeholder="KICKOFF, SITE WORK, CABLING, UAT, FOLLOW UP..."
+                    class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs text-slate-900"></textarea>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-700 mb-1">MEETING LINK / URL</label>
+                  <input type="text" id="pm-cal-link" placeholder="https://..."
+                    class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono text-slate-900" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-700 mb-1">NOTES / REMARKS</label>
+                  <input type="text" id="pm-cal-notes" placeholder="ADDITIONAL NOTES..."
+                    class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs text-slate-900" />
+                </div>
+              </div>
+
+              <!-- MAINTENANCE FIELDS: WHEN, WHO, WHERE, WHAT + OPTIONAL LINK & NOTES -->
+              <div id="pm-cal-maintenance-fields" class="hidden space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-bold uppercase text-slate-700 mb-1">WHEN (TIME / WINDOW)</label>
+                    <input type="text" id="pm-cal-maint-when" placeholder="08:00 - 17:00 WIB"
+                      class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs text-slate-900" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold uppercase text-slate-700 mb-1">WHO (ENGINEER / PIC)</label>
+                    <input type="text" id="pm-cal-maint-who" placeholder="ENGINEER / PIC NAME"
+                      class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs text-slate-900" />
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-700 mb-1">WHERE (SITE / LOCATION)</label>
+                  <input type="text" id="pm-cal-maint-where" placeholder="CUSTOMER SITE / DATA CENTER / BRANCH"
                     class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs text-slate-900" />
                 </div>
                 <div>
-                  <label class="block text-xs font-bold uppercase text-slate-700 mb-1">LOCATION / SITE</label>
-                  <input type="text" id="pm-cal-location" placeholder="SITE / OFFICE / REMOTE"
-                    class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs text-slate-900" />
+                  <label class="block text-xs font-bold uppercase text-slate-700 mb-1">WHAT (MAINTENANCE SCOPE / ITEMS)</label>
+                  <textarea id="pm-cal-maint-what" rows="2" placeholder="PREVENTIVE CHECK, FIREWALL/SWITCH HEALTH CHECK, CLEANING..."
+                    class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs text-slate-900"></textarea>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-bold uppercase text-slate-700 mb-1">LINK / REF URL (OPTIONAL)</label>
+                    <input type="text" id="pm-cal-maint-link" placeholder="https://..."
+                      class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono text-slate-900" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold uppercase text-slate-700 mb-1">NOTES / REMARKS</label>
+                    <input type="text" id="pm-cal-maint-notes" placeholder="ADDITIONAL NOTES..."
+                      class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs text-slate-900" />
+                  </div>
                 </div>
               </div>
-              <div>
-                <label class="block text-xs font-bold uppercase text-slate-700 mb-1">ACTIVITY / AGENDA</label>
-                <textarea id="pm-cal-activity" rows="2" required placeholder="KICKOFF, SITE WORK, CABLING, UAT, FOLLOW UP..."
-                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs text-slate-900"></textarea>
-              </div>
-              <div>
-                <label class="block text-xs font-bold uppercase text-slate-700 mb-1">MEETING LINK / URL</label>
-                <input type="text" id="pm-cal-link" placeholder="https://..."
-                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono text-slate-900" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold uppercase text-slate-700 mb-1">NOTES / REMARKS</label>
-                <input type="text" id="pm-cal-notes" placeholder="ADDITIONAL NOTES..."
-                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs text-slate-900" />
-              </div>
+
               <div class="flex items-center gap-2 pt-1">
                 <button type="submit" id="pm-cal-submit-btn" class="flex-1 py-2 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold uppercase cursor-pointer">
                   + SAVE TO DATE
@@ -5671,17 +5718,51 @@ return json;
     function getPmCalendarEntries() { return loadOrInit_(KEY_PM_CALENDAR, []); }
     function savePmCalendarEntries(items) { localStorage.setItem(KEY_PM_CALENDAR, JSON.stringify(items)); }
 
-    function pmCalSetCategory(cat) {
-      pmCalActiveCategory = cat === 'CABLING' ? 'CABLING' : 'PM';
-      const pmBtn = document.getElementById('cal-subtab-pm');
-      const cabBtn = document.getElementById('cal-subtab-cabling');
+    function normalizeCalCategory_(val) {
+      const u = String(val || 'PM').trim().toUpperCase();
+      if (u === 'CABLING') return 'CABLING';
+      if (u === 'MAINTENANCE') return 'MAINTENANCE';
+      return 'PM';
+    }
+
+    function formatEnglishDateLabel_(isoDate) {
+      const s = String(isoDate || '').trim();
+      const m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return s.toUpperCase() || '-';
+      const dt = new Date(`${m[1]}-${m[2]}-${m[3]}T00:00:00`);
+      if (isNaN(dt.getTime())) return s.toUpperCase();
+      return dt.toLocaleDateString('en-US', { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase();
+    }
+
+    function syncCalCategoryUi_() {
       const activeCls = 'px-3.5 py-1.5 rounded-lg text-xs font-bold uppercase bg-red-600 text-white cursor-pointer transition';
       const idleCls = 'px-3.5 py-1.5 rounded-lg text-xs font-bold uppercase text-slate-600 hover:text-slate-900 cursor-pointer transition';
+      const pmBtn = document.getElementById('cal-subtab-pm');
+      const cabBtn = document.getElementById('cal-subtab-cabling');
+      const mntBtn = document.getElementById('cal-subtab-maintenance');
       if (pmBtn) pmBtn.className = pmCalActiveCategory === 'PM' ? activeCls : idleCls;
       if (cabBtn) cabBtn.className = pmCalActiveCategory === 'CABLING' ? activeCls : idleCls;
+      if (mntBtn) mntBtn.className = pmCalActiveCategory === 'MAINTENANCE' ? activeCls : idleCls;
+
       const badge = document.getElementById('pm-cal-category-badge');
       if (badge) badge.textContent = pmCalActiveCategory;
+
+      const isMaint = pmCalActiveCategory === 'MAINTENANCE';
+      document.getElementById('pm-cal-standard-fields')?.classList.toggle('hidden', isMaint);
+      document.getElementById('pm-cal-maintenance-fields')?.classList.toggle('hidden', !isMaint);
+
+      const subEl = document.getElementById('pm-cal-form-subtitle');
+      if (subEl) {
+        subEl.textContent = isMaint
+          ? 'ADD OR EDIT MAINTENANCE SCHEDULE (WHEN, WHO, WHERE, WHAT) BY DATE.'
+          : 'ADD OR EDIT DAILY ACTIVITY, MEETING LINK, LOCATION & NOTES.';
+      }
+    }
+
+    function pmCalSetCategory(cat) {
+      pmCalActiveCategory = normalizeCalCategory_(cat);
       pmCalResetForm();
+      syncCalCategoryUi_();
       renderPmCalendarView();
     }
 
@@ -5715,6 +5796,12 @@ return json;
       document.getElementById('pm-cal-activity').value = '';
       document.getElementById('pm-cal-link').value = '';
       document.getElementById('pm-cal-notes').value = '';
+      document.getElementById('pm-cal-maint-when').value = '';
+      document.getElementById('pm-cal-maint-who').value = '';
+      document.getElementById('pm-cal-maint-where').value = '';
+      document.getElementById('pm-cal-maint-what').value = '';
+      document.getElementById('pm-cal-maint-link').value = '';
+      document.getElementById('pm-cal-maint-notes').value = '';
       const btn = document.getElementById('pm-cal-submit-btn');
       if (btn) btn.textContent = '+ SAVE TO DATE';
     }
@@ -5722,15 +5809,28 @@ return json;
     function pmCalEditEntry(entryId) {
       const entry = getPmCalendarEntries().find(x => x.id === entryId);
       if (!entry) return;
-      pmCalActiveCategory = (String(entry.category || 'PM').toUpperCase() === 'CABLING') ? 'CABLING' : 'PM';
+      pmCalActiveCategory = normalizeCalCategory_(entry.category);
       pmCalSelectedIso = entry.date;
+      syncCalCategoryUi_();
+
       document.getElementById('pm-cal-edit-id').value = entry.id;
       document.getElementById('pm-cal-date-picker').value = entry.date;
-      document.getElementById('pm-cal-time').value = entry.time || '';
-      document.getElementById('pm-cal-location').value = entry.location || '';
-      document.getElementById('pm-cal-activity').value = entry.activity || '';
-      document.getElementById('pm-cal-link').value = entry.meetingLink || '';
-      document.getElementById('pm-cal-notes').value = entry.notes || '';
+
+      if (pmCalActiveCategory === 'MAINTENANCE') {
+        document.getElementById('pm-cal-maint-when').value = entry.whenTime || entry.time || '';
+        document.getElementById('pm-cal-maint-who').value = entry.whoPic || '';
+        document.getElementById('pm-cal-maint-where').value = entry.whereSite || entry.location || '';
+        document.getElementById('pm-cal-maint-what').value = entry.whatScope || entry.activity || '';
+        document.getElementById('pm-cal-maint-link').value = entry.meetingLink || '';
+        document.getElementById('pm-cal-maint-notes').value = entry.notes || '';
+      } else {
+        document.getElementById('pm-cal-time').value = entry.time || '';
+        document.getElementById('pm-cal-location').value = entry.location || '';
+        document.getElementById('pm-cal-activity').value = entry.activity || '';
+        document.getElementById('pm-cal-link').value = entry.meetingLink || '';
+        document.getElementById('pm-cal-notes').value = entry.notes || '';
+      }
+
       const btn = document.getElementById('pm-cal-submit-btn');
       if (btn) btn.textContent = 'SAVE CHANGES';
       renderPmCalendarView();
@@ -5740,7 +5840,7 @@ return json;
       const target = getPmCalendarEntries().find(x => x.id === entryId);
       const rem = getPmCalendarEntries().filter(x => x.id !== entryId);
       savePmCalendarEntries(rem);
-      recordAuditActivity('CALENDAR', 'DELETE AGENDA', `DELETED ${pmCalActiveCategory} AGENDA ON ${target?.date || pmCalSelectedIso}: ${target?.activity || '-'}`);
+      recordAuditActivity('CALENDAR', 'DELETE AGENDA', `DELETED ${pmCalActiveCategory} AGENDA ON ${target?.date || pmCalSelectedIso}`);
       pushModuleToGDrive('PM_CALENDAR', rem, true);
       renderPmCalendarView();
       showToast('AGENDA REMOVED.', 'info');
@@ -5749,50 +5849,71 @@ return json;
     function pmCalSaveEntry(e) {
       e.preventDefault();
       const dateVal = document.getElementById('pm-cal-date-picker').value || pmCalSelectedIso;
-      const timeVal = (document.getElementById('pm-cal-time').value || '').trim();
-      const locVal = (document.getElementById('pm-cal-location').value || '').trim();
-      const actVal = (document.getElementById('pm-cal-activity').value || '').trim();
-      const linkVal = (document.getElementById('pm-cal-link').value || '').trim();
-      const notesVal = (document.getElementById('pm-cal-notes').value || '').trim();
-      if (!actVal) return;
-
-      const items = getPmCalendarEntries();
       const editId = document.getElementById('pm-cal-edit-id').value;
-      const actor = getCurrentUser()?.name || 'USER';
+      const actor = (getCurrentUser()?.name || 'USER').toUpperCase();
+      let payload = {
+        category: pmCalActiveCategory,
+        date: dateVal,
+        updatedBy: actor,
+        updatedAt: nowTimestamp()
+      };
 
-      if (editId) {
-        const idx = items.findIndex(x => x.id === editId);
-        if (idx !== -1) {
-          items[idx] = {
-            ...items[idx],
-            category: pmCalActiveCategory,
-            date: dateVal,
-            time: timeVal,
-            location: locVal,
-            activity: actVal,
-            meetingLink: linkVal,
-            notes: notesVal,
-            updatedBy: actor,
-            updatedAt: nowTimestamp()
-          };
+      if (pmCalActiveCategory === 'MAINTENANCE') {
+        const whenVal = (document.getElementById('pm-cal-maint-when').value || '').trim();
+        const whoVal = (document.getElementById('pm-cal-maint-who').value || '').trim();
+        const whereVal = (document.getElementById('pm-cal-maint-where').value || '').trim();
+        const whatVal = (document.getElementById('pm-cal-maint-what').value || '').trim();
+        const linkVal = (document.getElementById('pm-cal-maint-link').value || '').trim();
+        const notesVal = (document.getElementById('pm-cal-maint-notes').value || '').trim();
+        if (!whatVal) {
+          showToast('PLEASE FILL WHAT (MAINTENANCE SCOPE).', 'error');
+          return;
         }
+        payload = {
+          ...payload,
+          whenTime: whenVal,
+          time: whenVal,
+          whoPic: whoVal,
+          whereSite: whereVal,
+          location: whereVal,
+          whatScope: whatVal,
+          activity: whatVal,
+          meetingLink: linkVal,
+          notes: notesVal
+        };
       } else {
-        items.unshift({
-          id: 'CAL-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
-          category: pmCalActiveCategory,
-          date: dateVal,
+        const timeVal = (document.getElementById('pm-cal-time').value || '').trim();
+        const locVal = (document.getElementById('pm-cal-location').value || '').trim();
+        const actVal = (document.getElementById('pm-cal-activity').value || '').trim();
+        const linkVal = (document.getElementById('pm-cal-link').value || '').trim();
+        const notesVal = (document.getElementById('pm-cal-notes').value || '').trim();
+        if (!actVal) {
+          showToast('PLEASE FILL ACTIVITY / AGENDA.', 'error');
+          return;
+        }
+        payload = {
+          ...payload,
           time: timeVal,
           location: locVal,
           activity: actVal,
           meetingLink: linkVal,
-          notes: notesVal,
-          updatedBy: actor,
-          updatedAt: nowTimestamp()
+          notes: notesVal
+        };
+      }
+
+      const items = getPmCalendarEntries();
+      if (editId) {
+        const idx = items.findIndex(x => x.id === editId);
+        if (idx !== -1) items[idx] = { ...items[idx], ...payload };
+      } else {
+        items.unshift({
+          id: 'CAL-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+          ...payload
         });
       }
 
       savePmCalendarEntries(items);
-      recordAuditActivity('CALENDAR', editId ? 'EDIT AGENDA' : 'ADD AGENDA', `[${pmCalActiveCategory}] ${dateVal}: ${actVal}`);
+      recordAuditActivity('CALENDAR', editId ? 'EDIT AGENDA' : 'ADD AGENDA', `[${pmCalActiveCategory}] ${dateVal}: ${payload.activity}`);
       pushModuleToGDrive('PM_CALENDAR', items, true);
       pmCalSelectedIso = dateVal;
       pmCalResetForm();
@@ -5801,15 +5922,7 @@ return json;
     }
 
     function renderPmCalendarView() {
-      const pmBtn = document.getElementById('cal-subtab-pm');
-      const cabBtn = document.getElementById('cal-subtab-cabling');
-      const activeCls = 'px-3.5 py-1.5 rounded-lg text-xs font-bold uppercase bg-red-600 text-white cursor-pointer transition';
-      const idleCls = 'px-3.5 py-1.5 rounded-lg text-xs font-bold uppercase text-slate-600 hover:text-slate-900 cursor-pointer transition';
-      if (pmBtn) pmBtn.className = pmCalActiveCategory === 'PM' ? activeCls : idleCls;
-      if (cabBtn) cabBtn.className = pmCalActiveCategory === 'CABLING' ? activeCls : idleCls;
-      const badge = document.getElementById('pm-cal-category-badge');
-      if (badge) badge.textContent = pmCalActiveCategory;
-
+      syncCalCategoryUi_();
       const year = pmCalCurrentMonthDate.getFullYear();
       const month = pmCalCurrentMonthDate.getMonth();
       const monthLabel = pmCalCurrentMonthDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
@@ -5820,12 +5933,9 @@ return json;
       if (picker) picker.value = pmCalSelectedIso;
 
       const selLabel = document.getElementById('pm-cal-selected-date-label');
-      if (selLabel) selLabel.textContent = formatDisplayDateId(pmCalSelectedIso).toUpperCase();
+      if (selLabel) selLabel.textContent = formatEnglishDateLabel_(pmCalSelectedIso);
 
-      const allEntries = getPmCalendarEntries().filter(item => {
-        const cat = String(item?.category || 'PM').toUpperCase() === 'CABLING' ? 'CABLING' : 'PM';
-        return cat === pmCalActiveCategory;
-      });
+      const allEntries = getPmCalendarEntries().filter(item => normalizeCalCategory_(item?.category) === pmCalActiveCategory);
       const countByDate = {};
       allEntries.forEach(item => {
         if (!item?.date) return;
@@ -5876,14 +5986,25 @@ return json;
         } else {
           dayListEl.innerHTML = dayItems.map(item => {
             const safeUrl = /^https?:\/\//i.test(String(item.meetingLink || '').trim()) ? String(item.meetingLink || '').trim() : '';
+            const isMaintItem = normalizeCalCategory_(item.category) === 'MAINTENANCE';
             return `
               <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1.5">
                 <div class="flex items-start justify-between gap-2">
                   <div class="min-w-0">
-                    ${item.time ? `<div class="text-[11px] font-bold font-mono text-red-700 uppercase">${escapeHtml(item.time)}</div>` : ''}
-                    <div class="text-xs font-bold text-slate-900 uppercase break-words">${escapeHtml(item.activity)}</div>
-                    ${item.location ? `<div class="text-[11px] text-slate-600 uppercase mt-0.5">LOCATION: ${escapeHtml(item.location)}</div>` : ''}
-                    ${item.notes ? `<div class="text-[11px] text-slate-500 uppercase mt-0.5">NOTES: ${escapeHtml(item.notes)}</div>` : ''}
+                    ${isMaintItem
+                      ? `
+                        <div class="text-[11px] font-bold font-mono text-red-700 uppercase">WHEN: ${escapeHtml(item.whenTime || item.time || '-')}</div>
+                        <div class="text-xs font-bold text-slate-900 uppercase break-words">WHAT: ${escapeHtml(item.whatScope || item.activity || '-')}</div>
+                        <div class="text-[11px] text-slate-700 uppercase mt-0.5">WHO: ${escapeHtml(item.whoPic || '-')}</div>
+                        <div class="text-[11px] text-slate-600 uppercase mt-0.5">WHERE: ${escapeHtml(item.whereSite || item.location || '-')}</div>
+                        ${item.notes ? `<div class="text-[11px] text-slate-500 uppercase mt-0.5">NOTES: ${escapeHtml(item.notes)}</div>` : ''}
+                      `
+                      : `
+                        ${item.time ? `<div class="text-[11px] font-bold font-mono text-red-700 uppercase">${escapeHtml(item.time)}</div>` : ''}
+                        <div class="text-xs font-bold text-slate-900 uppercase break-words">${escapeHtml(item.activity)}</div>
+                        ${item.location ? `<div class="text-[11px] text-slate-600 uppercase mt-0.5">LOCATION: ${escapeHtml(item.location)}</div>` : ''}
+                        ${item.notes ? `<div class="text-[11px] text-slate-500 uppercase mt-0.5">NOTES: ${escapeHtml(item.notes)}</div>` : ''}
+                      `}
                   </div>
                   <div class="flex items-center gap-1 shrink-0">
                     <button type="button" onclick="pmCalEditEntry('${item.id}')" class="px-2 py-1 rounded bg-white hover:bg-slate-100 border border-slate-300 text-[10px] font-bold uppercase text-slate-700 cursor-pointer">EDIT</button>
@@ -5903,9 +6024,149 @@ return json;
       }
     }
 
-    /* ========================================================================
-       PERMIT (FOLDER PER CUSTOMER + BANYAK FILE PERMIT DI DALAMNYA)
-    ======================================================================== */
+    async function downloadCalendarMonthPDF() {
+      if (typeof html2pdf === 'undefined') return;
+      const year = pmCalCurrentMonthDate.getFullYear();
+      const month = pmCalCurrentMonthDate.getMonth();
+      const ymPrefix = `${year}-${String(month + 1).padStart(2, '0')}`;
+      const monthTitle = pmCalCurrentMonthDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }).toUpperCase();
+
+      const monthRows = getPmCalendarEntries()
+        .filter(item => normalizeCalCategory_(item?.category) === pmCalActiveCategory && String(item?.date || '').startsWith(ymPrefix))
+        .sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+
+      const activeLogoSrc = localStorage.getItem(KEY_CUSTOM_LOGO) || DEFAULT_REVO_LOGO_URI;
+      const headerLogoHtml = `<img src="${activeLogoSrc}" style="height:46px;width:auto;object-fit:contain;display:block;" />`;
+      const printedDateStr = new Date().toLocaleDateString('en-US', { day: '2-digit', month: 'long', year: 'numeric' }).toUpperCase();
+
+      const isMaint = pmCalActiveCategory === 'MAINTENANCE';
+      const tableHeadHtml = isMaint
+        ? `
+          <tr style="background:#F1F5F9;font-weight:700;text-align:center;text-transform:uppercase;">
+            <th style="border:1px solid #CBD5E1;padding:6px;width:36px;">NO</th>
+            <th style="border:1px solid #CBD5E1;padding:6px;width:110px;">DATE</th>
+            <th style="border:1px solid #CBD5E1;padding:6px;width:95px;">WHEN</th>
+            <th style="border:1px solid #CBD5E1;padding:6px;width:115px;">WHO</th>
+            <th style="border:1px solid #CBD5E1;padding:6px;width:130px;">WHERE</th>
+            <th style="border:1px solid #CBD5E1;padding:6px;text-align:left;">WHAT (MAINTENANCE)</th>
+            <th style="border:1px solid #CBD5E1;padding:6px;width:120px;text-align:left;">LINK / NOTES</th>
+          </tr>
+        `
+        : `
+          <tr style="background:#F1F5F9;font-weight:700;text-align:center;text-transform:uppercase;">
+            <th style="border:1px solid #CBD5E1;padding:6px;width:36px;">NO</th>
+            <th style="border:1px solid #CBD5E1;padding:6px;width:110px;">DATE</th>
+            <th style="border:1px solid #CBD5E1;padding:6px;width:95px;">TIME</th>
+            <th style="border:1px solid #CBD5E1;padding:6px;width:135px;">LOCATION</th>
+            <th style="border:1px solid #CBD5E1;padding:6px;text-align:left;">ACTIVITY / AGENDA</th>
+            <th style="border:1px solid #CBD5E1;padding:6px;text-align:left;">LINK / NOTES</th>
+          </tr>
+        `;
+
+      const tableBodyHtml = monthRows.length
+        ? monthRows.map((r, idx) => {
+            const extraInfo = [r.meetingLink || '', r.notes || ''].filter(Boolean).join(' • ') || '-';
+            if (isMaint) {
+              return `
+                <tr style="vertical-align:top;text-transform:uppercase;">
+                  <td style="border:1px solid #CBD5E1;padding:6px;text-align:center;font-weight:700;">${idx + 1}</td>
+                  <td style="border:1px solid #CBD5E1;padding:6px;font-family:monospace;white-space:nowrap;">${escapeHtml(formatEnglishDateLabel_(r.date))}</td>
+                  <td style="border:1px solid #CBD5E1;padding:6px;font-family:monospace;">${escapeHtml(r.whenTime || r.time || '-')}</td>
+                  <td style="border:1px solid #CBD5E1;padding:6px;font-weight:700;">${escapeHtml(r.whoPic || '-')}</td>
+                  <td style="border:1px solid #CBD5E1;padding:6px;">${escapeHtml(r.whereSite || r.location || '-')}</td>
+                  <td style="border:1px solid #CBD5E1;padding:6px;font-weight:700;">${escapeHtml(r.whatScope || r.activity || '-')}</td>
+                  <td style="border:1px solid #CBD5E1;padding:6px;word-break:break-word;">${escapeHtml(extraInfo)}</td>
+                </tr>
+              `;
+            }
+            return `
+              <tr style="vertical-align:top;text-transform:uppercase;">
+                <td style="border:1px solid #CBD5E1;padding:6px;text-align:center;font-weight:700;">${idx + 1}</td>
+                <td style="border:1px solid #CBD5E1;padding:6px;font-family:monospace;white-space:nowrap;">${escapeHtml(formatEnglishDateLabel_(r.date))}</td>
+                <td style="border:1px solid #CBD5E1;padding:6px;font-family:monospace;">${escapeHtml(r.time || '-')}</td>
+                <td style="border:1px solid #CBD5E1;padding:6px;">${escapeHtml(r.location || '-')}</td>
+                <td style="border:1px solid #CBD5E1;padding:6px;font-weight:700;">${escapeHtml(r.activity || '-')}</td>
+                <td style="border:1px solid #CBD5E1;padding:6px;word-break:break-word;">${escapeHtml(extraInfo)}</td>
+              </tr>
+            `;
+          }).join('')
+        : `
+          <tr>
+            <td colspan="${isMaint ? 7 : 6}" style="border:1px solid #CBD5E1;padding:10px;text-align:center;text-transform:uppercase;color:#64748B;">
+              NO SCHEDULE RECORDED FOR ${escapeHtml(pmCalActiveCategory)} IN ${escapeHtml(monthTitle)}.
+            </td>
+          </tr>
+        `;
+
+      const el = document.createElement('div');
+      el.innerHTML = `
+        <div style="width:794px;min-height:1120px;padding:28px 42px 26px 42px;font-family:Arial,sans-serif;color:#0F172A;background:#FFFFFF;display:flex;flex-direction:column;justify-content:space-between;box-sizing:border-box;">
+          <div>
+            <div style="padding-bottom:10px;border-bottom:2.2px solid #DC2626;position:relative;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;">
+                <div style="display:flex;align-items:center;gap:14px;min-width:0;">
+                  <div style="flex-shrink:0;">${headerLogoHtml}</div>
+                  <div style="min-width:0;">
+                    <div style="font-family:'Times New Roman',Georgia,serif;font-size:21px;font-weight:900;letter-spacing:0.6px;color:#0F172A;line-height:1.1;white-space:nowrap;">PT. REVO SOLUSINDO</div>
+                    <div style="font-family:Arial,sans-serif;font-size:11.5px;font-weight:700;letter-spacing:4.2px;color:#DC2626;margin-top:3px;white-space:nowrap;">IT Solution Expert</div>
+                  </div>
+                </div>
+                <div style="text-align:right;flex-shrink:0;line-height:1.25;">
+                  <div style="font-family:Arial,sans-serif;font-size:10px;font-weight:800;letter-spacing:0.8px;color:#475569;text-transform:uppercase;">Project Management Office</div>
+                  <div style="font-family:Arial,sans-serif;font-size:12.5px;font-weight:800;color:#1E293B;margin-top:2px;white-space:nowrap;">One Team, One Track, On Budget</div>
+                </div>
+              </div>
+              <div style="border-bottom:1.5px solid #1E293B;margin-top:9px;"></div>
+            </div>
+
+            <div style="margin-top:14px;padding:10px 14px;background:#F8FAFC;border:1px solid #CBD5E1;border-left:4px solid #DC2626;border-radius:4px;text-transform:uppercase;">
+              <div style="font-size:13px;font-weight:800;color:#0F172A;">MONTHLY ${escapeHtml(pmCalActiveCategory)} SCHEDULE REPORT — ${escapeHtml(monthTitle)}</div>
+              <div style="font-size:9.5px;color:#475569;margin-top:3px;">PROJECT MANAGEMENT OFFICE • PRINTED ON: ${escapeHtml(printedDateStr)} • TOTAL ITEMS: ${monthRows.length}</div>
+            </div>
+
+            <table style="width:100%;border-collapse:collapse;font-size:9.5px;margin-top:12px;">
+              <thead>${tableHeadHtml}</thead>
+              <tbody>${tableBodyHtml}</tbody>
+            </table>
+
+            <table style="width:100%;border-collapse:collapse;font-size:10.5px;margin-top:22px;text-transform:uppercase;">
+              <tr>
+                <td style="width:50%;text-align:center;padding:6px;">
+                  <div style="font-weight:600;color:#334155;">PREPARED BY,</div>
+                  <div style="height:44px;"></div>
+                  <div style="font-weight:700;text-decoration:underline;color:#0F172A;">${escapeHtml((getCurrentUser()?.name || 'PMO TEAM').toUpperCase())}</div>
+                  <div style="font-size:9.5px;color:#64748B;">PMO DIVISION</div>
+                </td>
+                <td style="width:50%;text-align:center;padding:6px;">
+                  <div style="font-weight:600;color:#334155;">ACKNOWLEDGED BY,</div>
+                  <div style="height:44px;"></div>
+                  <div style="font-weight:700;text-decoration:underline;color:#0F172A;">${escapeHtml(resolveManagerPmoName_().toUpperCase())}</div>
+                  <div style="font-size:9.5px;color:#64748B;">MANAGER PMO</div>
+                </td>
+              </tr>
+            </table>
+          </div>
+
+          <div style="border-top:1.5px solid #0F172A;padding-top:7px;text-align:center;font-size:9px;color:#334155;line-height:1.4;">
+            <div>Gedung Griya Sinta Lantai 5-D2. Jl. Tomang Raya No.39, Tomang, Jakarta Barat 11440 - Indonesia</div>
+            <div>Phone: (62-21) 2933 6465/66, Fax: (62-21) 5600 403</div>
+            <div style="font-weight:700;text-decoration:underline;color:#0F172A;">www.revo.co.id</div>
+          </div>
+        </div>
+      `;
+
+      const safeFileName = `CALENDAR_${pmCalActiveCategory}_${ymPrefix}.pdf`;
+      await html2pdf().set({
+        margin: 0,
+        filename: safeFileName,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: 'px', format: [794, 1122], orientation: 'portrait' }
+      }).from(el).save();
+      recordAuditActivity('CALENDAR', 'DOWNLOAD PDF', `EXPORTED ${safeFileName}`);
+      showToast(`${safeFileName} DOWNLOADED.`, 'success');
+    }
+
     /* ========================================================================
        KALENDER PM (AGENDA HARIAN & LINK MEETING ONLINE PER TANGGAL)
     ======================================================================== */
