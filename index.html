@@ -4452,30 +4452,31 @@ return json;
       document.getElementById('btn-open-bast-gdrive')?.classList.toggle('hidden', !adminFlag);
 
       const logisticOnly = isUserLogisticOnly_(user);
-      const restrictedNonAdminMenus = ['dashboard', 'auditlog', 'calendar', 'projects', 'poproj', 'admlog', 'estimator', 'bast', 'permintaan-dana'];
-      // LOG ACTIVITY & semua menu selain DELIVERY hanya untuk role Admin; jabatan Logistic (non-Admin) hanya melihat DELIVERY
-      document.getElementById('nav-btn-auditlog')?.classList.toggle('hidden', !adminFlag);
+      const allWorkspaceMenus = ['dashboard', 'auditlog', 'calendar', 'projects', 'poproj', 'admlog', 'estimator', 'cabling', 'bast', 'delivery', 'permintaan-dana'];
       document.getElementById('card-my-projects')?.classList.toggle('hidden', logisticOnly || !adminFlag);
-      if (!adminFlag) {
-        restrictedNonAdminMenus.forEach(mKey => {
-          document.getElementById(`nav-btn-${mKey}`)?.classList.add('hidden');
+
+      if (logisticOnly) {
+        allWorkspaceMenus.forEach(mKey => {
+          const btn = document.getElementById(`nav-btn-${mKey}`);
+          if (!btn) return;
+          if (mKey === 'delivery') btn.classList.remove('hidden');
+          else btn.classList.add('hidden');
         });
-        if (logisticOnly) {
-          document.getElementById('nav-btn-delivery')?.classList.remove('hidden');
-          activeWorkspaceMenu = 'delivery';
-        } else {
-          // Non-admin (PM, Estimator, Admin PM, dll.) tetap bisa akses modul kerja kecuali LOG ACTIVITY
-          ['dashboard', 'calendar', 'projects', 'poproj', 'admlog', 'estimator', 'bast', 'delivery', 'permintaan-dana'].forEach(mKey => {
-            document.getElementById(`nav-btn-${mKey}`)?.classList.remove('hidden');
-          });
-          document.getElementById('nav-btn-auditlog')?.classList.add('hidden');
-          if (activeWorkspaceMenu === 'auditlog') activeWorkspaceMenu = 'dashboard';
-        }
+        activeWorkspaceMenu = 'delivery';
+      } else if (!adminFlag) {
+        allWorkspaceMenus.forEach(mKey => {
+          const btn = document.getElementById(`nav-btn-${mKey}`);
+          if (!btn) return;
+          if (mKey === 'auditlog') btn.classList.add('hidden');
+          else btn.classList.remove('hidden');
+        });
+        if (activeWorkspaceMenu === 'auditlog') activeWorkspaceMenu = 'dashboard';
       } else {
-        ['dashboard', 'auditlog', 'calendar', 'projects', 'poproj', 'admlog', 'estimator', 'bast', 'delivery', 'permintaan-dana'].forEach(mKey => {
+        allWorkspaceMenus.forEach(mKey => {
           document.getElementById(`nav-btn-${mKey}`)?.classList.remove('hidden');
         });
       }
+
       renderYearSelectOptions();
       updateConnectionBadge();
       switchWorkspaceMenu(logisticOnly ? 'delivery' : (activeWorkspaceMenu || 'dashboard'));
@@ -8303,6 +8304,14 @@ return json;
         : 'w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 text-sm font-medium transition cursor-pointer';
     }
     if (typeof _origSwitchMenu === 'function') _origSwitchMenu(menu);
+    if (typeof isUserLogisticOnly_ === 'function' && isUserLogisticOnly_(_pdUser)) {
+      ['dashboard', 'auditlog', 'calendar', 'projects', 'poproj', 'admlog', 'estimator', 'cabling', 'bast', 'permintaan-dana'].forEach(mKey => {
+        document.getElementById(`nav-btn-${mKey}`)?.classList.add('hidden');
+      });
+      document.getElementById('nav-btn-delivery')?.classList.remove('hidden');
+    } else if (typeof isUserAdmin === 'function' && !isUserAdmin(_pdUser)) {
+      document.getElementById('nav-btn-auditlog')?.classList.add('hidden');
+    }
     if (menu === 'permintaandana') {
       pdBackToCustomerList();
       pdRenderAll();
