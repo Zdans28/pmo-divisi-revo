@@ -5673,6 +5673,27 @@ return json;
       }
     }
 
+    async function syncAllModulesGlobal(showFeedback = true) {
+      const btn = document.getElementById('btn-global-sync-all');
+      const icon = document.getElementById('icon-global-sync-all');
+      if (btn) btn.disabled = true;
+      if (icon) icon.classList.add('animate-spin');
+      try {
+        await syncAllModulesFromGDrive(false);
+        if (typeof pmCalSyncGoogleHolidays === 'function') {
+          await pmCalSyncGoogleHolidays(false);
+        }
+        if (showFeedback) {
+          showToast('Seluruh menu (Dashboard, Kalender, PM Activity, MOM, PERMIT, PO-PROJ, ADM Log, Estimator, Cabling, BAST, Delivery & Permintaan Dana) tersinkron!', 'success');
+        }
+      } catch (err) {
+        if (showFeedback) showToast(`Gagal sinkronisasi menyeluruh: ${err.message}`, 'error');
+      } finally {
+        if (btn) btn.disabled = false;
+        if (icon) icon.classList.remove('animate-spin');
+      }
+    }
+
     async function saveAndSyncNow() {
       applyGDriveConfigForm();
       try {
@@ -5943,14 +5964,176 @@ return json;
     let pmCalSelectedPics = [];
 
     const KEY_CAL_PIC_LIST = 'pmo_gdrive_cal_pic_options_v1';
+    const KEY_CAL_PIC_REMOVED = 'pmo_gdrive_cal_pic_removed_v1';
+    const KEY_CAL_HOLIDAY_COUNTRY = 'pmo_gdrive_cal_holiday_country_v1';
+    const KEY_CAL_HOLIDAY_CACHE = 'pmo_gdrive_cal_holiday_cache_v1';
+
     const DEFAULT_CAL_PICS = ['ZIDANE PRATAMA', 'BUDI SANTOSO', 'ERWIN', 'AGUS SETIAWAN', 'HENDRA GUNAWAN', 'MAY RATU RAHAYU'];
 
+    /* Kalender Libur Nasional Google Calendar (ICS / Public Holidays) + Fallback Libur Nasional Indonesia */
+    const GOOGLE_HOLIDAY_ICS_MAP = {
+      ID: 'https://calendar.google.com/calendar/ical/en.indonesian%23holiday%40group.v.calendar.google.com/public/basic.ics',
+      SG: 'https://calendar.google.com/calendar/ical/en.singapore%23holiday%40group.v.calendar.google.com/public/basic.ics',
+      MY: 'https://calendar.google.com/calendar/ical/en.malaysia%23holiday%40group.v.calendar.google.com/public/basic.ics',
+      US: 'https://calendar.google.com/calendar/ical/en.usa%23holiday%40group.v.calendar.google.com/public/basic.ics'
+    };
+
+    const BUILTIN_ID_HOLIDAYS = {
+      '2025-01-01': 'TAHUN BARU 2025 MASEHI',
+      '2025-01-27': 'ISRA MIKRAJ NABI MUHAMMAD SAW',
+      '2025-01-29': 'TAHUN BARU IMLEK 2576 KONGZILI',
+      '2025-03-29': 'HARI SUCI NYEPI (TAHUN BARU SAKA 1947)',
+      '2025-03-31': 'IDUL FITRI 1446 HIJRIAH',
+      '2025-04-01': 'IDUL FITRI 1446 HIJRIAH',
+      '2025-04-18': 'WAFAT YESUS KRISTUS',
+      '2025-04-20': 'KEBANGKITAN YESUS KRISTUS (PASKAH)',
+      '2025-05-01': 'HARI BURUH INTERNASIONAL',
+      '2025-05-12': 'HARI RAYA WAISAK 2569 BE',
+      '2025-05-29': 'KENAIKAN YESUS KRISTUS',
+      '2025-06-01': 'HARI LAHIR PANCASILA',
+      '2025-06-06': 'IDUL ADHA 1446 HIJRIAH',
+      '2025-06-27': '1 MUHARAM TAHUN BARU ISLAM 1447 HIJRIAH',
+      '2025-08-17': 'PROKLAMASI KEMERDEKAAN RI',
+      '2025-09-05': 'MAULID NABI MUHAMMAD SAW',
+      '2025-12-25': 'KELAHIRAN YESUS KRISTUS (NATAL)',
+      '2026-01-01': 'TAHUN BARU 2026 MASEHI',
+      '2026-01-16': 'ISRA MIKRAJ NABI MUHAMMAD SAW',
+      '2026-02-17': 'TAHUN BARU IMLEK 2577 KONGZILI',
+      '2026-03-19': 'HARI SUCI NYEPI (TAHUN BARU SAKA 1948)',
+      '2026-03-20': 'IDUL FITRI 1447 HIJRIAH',
+      '2026-03-21': 'IDUL FITRI 1447 HIJRIAH',
+      '2026-04-03': 'WAFAT YESUS KRISTUS',
+      '2026-04-05': 'KEBANGKITAN YESUS KRISTUS (PASKAH)',
+      '2026-05-01': 'HARI BURUH INTERNASIONAL',
+      '2026-05-14': 'KENAIKAN YESUS KRISTUS',
+      '2026-05-27': 'IDUL ADHA 1447 HIJRIAH',
+      '2026-05-31': 'HARI RAYA WAISAK 2570 BE',
+      '2026-06-01': 'HARI LAHIR PANCASILA',
+      '2026-06-16': '1 MUHARAM TAHUN BARU ISLAM 1448 HIJRIAH',
+      '2026-08-17': 'PROKLAMASI KEMERDEKAAN RI',
+      '2026-08-25': 'MAULID NABI MUHAMMAD SAW',
+      '2026-12-25': 'KELAHIRAN YESUS KRISTUS (NATAL)',
+      '2027-01-01': 'TAHUN BARU 2027 MASEHI',
+      '2027-01-05': 'ISRA MIKRAJ NABI MUHAMMAD SAW',
+      '2027-02-06': 'TAHUN BARU IMLEK 2578 KONGZILI',
+      '2027-03-08': 'HARI SUCI NYEPI (TAHUN BARU SAKA 1949)',
+      '2027-03-10': 'IDUL FITRI 1448 HIJRIAH',
+      '2027-03-11': 'IDUL FITRI 1448 HIJRIAH',
+      '2027-03-26': 'WAFAT YESUS KRISTUS',
+      '2027-03-28': 'KEBANGKITAN YESUS KRISTUS (PASKAH)',
+      '2027-05-01': 'HARI BURUH INTERNASIONAL',
+      '2027-05-06': 'KENAIKAN YESUS KRISTUS',
+      '2027-05-17': 'IDUL ADHA 1448 HIJRIAH',
+      '2027-05-20': 'HARI RAYA WAISAK 2571 BE',
+      '2027-06-01': 'HARI LAHIR PANCASILA',
+      '2027-06-06': '1 MUHARAM TAHUN BARU ISLAM 1449 HIJRIAH',
+      '2027-08-15': 'MAULID NABI MUHAMMAD SAW',
+      '2027-08-17': 'PROKLAMASI KEMERDEKAAN RI',
+      '2027-12-25': 'KELAHIRAN YESUS KRISTUS (NATAL)'
+    };
+
+    function getSelectedHolidayCountry_() {
+      return localStorage.getItem(KEY_CAL_HOLIDAY_COUNTRY) || 'ID';
+    }
+
+    function getHolidayCacheMap_() {
+      try {
+        return JSON.parse(localStorage.getItem(KEY_CAL_HOLIDAY_CACHE) || '{}') || {};
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function parseIcsHolidays_(icsText) {
+      const out = {};
+      const blocks = String(icsText || '').split('BEGIN:VEVENT');
+      for (let i = 1; i < blocks.length; i++) {
+        const blk = blocks[i];
+        const mDate = blk.match(/DTSTART(?:;VALUE=DATE)?:(\d{4})(\d{2})(\d{2})/);
+        const mSum = blk.match(/SUMMARY(?::|;[^:]*:)([^
+]+)/);
+        if (mDate && mSum) {
+          const iso = `${mDate[1]}-${mDate[2]}-${mDate[3]}`;
+          const title = mSum[1].replace(/\,/g, ',').replace(/\;/g, ';').trim().toUpperCase();
+          out[iso] = out[iso] ? `${out[iso]} / ${title}` : title;
+        }
+      }
+      return out;
+    }
+
+    async function pmCalSyncGoogleHolidays(showFeedback = false) {
+      const country = getSelectedHolidayCountry_();
+      if (country === 'OFF') {
+        renderPmCalendarView();
+        return;
+      }
+      const cache = getHolidayCacheMap_();
+      if (country === 'ID' && !cache.ID) {
+        cache.ID = { ...BUILTIN_ID_HOLIDAYS };
+        localStorage.setItem(KEY_CAL_HOLIDAY_CACHE, JSON.stringify(cache));
+      }
+      const icsUrl = GOOGLE_HOLIDAY_ICS_MAP[country];
+      if (!icsUrl) return;
+      try {
+        const res = await fetch(icsUrl, { cache: 'no-store' });
+        if (res.ok) {
+          const txt = await res.text();
+          const parsed = parseIcsHolidays_(txt);
+          if (Object.keys(parsed).length > 0) {
+            cache[country] = country === 'ID' ? { ...BUILTIN_ID_HOLIDAYS, ...parsed } : parsed;
+            localStorage.setItem(KEY_CAL_HOLIDAY_CACHE, JSON.stringify(cache));
+          }
+        }
+        if (showFeedback) showToast(`Kalender libur nasional (${country}) disinkronkan dari Google Calendar.`, 'success');
+      } catch (_) {
+        // Fallback otomatis ke data libur nasional tersimpan jika CORS Google Calendar ICS dibatasi browser
+        if (country === 'ID') {
+          cache.ID = { ...BUILTIN_ID_HOLIDAYS, ...(cache.ID || {}) };
+          localStorage.setItem(KEY_CAL_HOLIDAY_CACHE, JSON.stringify(cache));
+        }
+        if (showFeedback) showToast(`Menampilkan kalender libur nasional (${country}).`, 'info');
+      }
+      renderPmCalendarView();
+    }
+
+    function pmCalChangeHolidayCalendar(countryCode) {
+      localStorage.setItem(KEY_CAL_HOLIDAY_COUNTRY, countryCode || 'ID');
+      pmCalSyncGoogleHolidays(true);
+    }
+
+    function getHolidayLabelForDate_(isoDate) {
+      const country = getSelectedHolidayCountry_();
+      if (country === 'OFF') return '';
+      const cache = getHolidayCacheMap_();
+      if (cache[country] && cache[country][isoDate]) return cache[country][isoDate];
+      if (country === 'ID' && BUILTIN_ID_HOLIDAYS[isoDate]) return BUILTIN_ID_HOLIDAYS[isoDate];
+      return '';
+    }
+
+    function getRemovedCalPics_() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(KEY_CAL_PIC_REMOVED) || '[]');
+        return Array.isArray(raw) ? raw.map(x => String(x || '').trim().toUpperCase()) : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveRemovedCalPics_(arr) {
+      const clean = Array.from(new Set((arr || []).map(x => String(x || '').trim().toUpperCase()).filter(Boolean)));
+      localStorage.setItem(KEY_CAL_PIC_REMOVED, JSON.stringify(clean));
+    }
+
     function getCalPicOptions_() {
+      const removed = new Set(getRemovedCalPics_());
       const saved = loadOrInit_(KEY_CAL_PIC_LIST, DEFAULT_CAL_PICS);
       const userNames = (typeof getUsers === 'function' ? getUsers() : [])
         .map(u => String(u?.name || '').trim().toUpperCase())
         .filter(Boolean);
-      const merged = Array.from(new Set([...saved.map(x => String(x || '').trim().toUpperCase()).filter(Boolean), ...userNames]));
+      const merged = Array.from(new Set([
+        ...saved.map(x => String(x || '').trim().toUpperCase()).filter(Boolean),
+        ...userNames
+      ])).filter(name => !removed.has(name));
       return merged.sort((a, b) => a.localeCompare(b));
     }
 
@@ -5959,11 +6142,17 @@ return json;
       localStorage.setItem(KEY_CAL_PIC_LIST, JSON.stringify(clean));
     }
 
+    function getCalRoleWord_() {
+      return pmCalActiveCategory === 'CABLING' ? 'CABLING' : 'ENGINEER';
+    }
+
     function renderCalPicSelectorUi_() {
+      const roleWord = getCalRoleWord_();
+      const opts = getCalPicOptions_();
+
       const sel = document.getElementById('pm-cal-pic-dropdown');
       if (sel) {
-        const opts = getCalPicOptions_();
-        sel.innerHTML = `<option value="">-- SELECT PIC / ENGINEER --</option>` +
+        sel.innerHTML = `<option value="">-- SELECT PIC / ${roleWord} --</option>` +
           opts.map(name => {
             const picked = pmCalSelectedPics.includes(name);
             return `<option value="${escapeHtml(name)}">${picked ? '✓ ' : ''}${escapeHtml(name)}</option>`;
@@ -5974,16 +6163,49 @@ return json;
       const chipsBox = document.getElementById('pm-cal-selected-pics-chips');
       if (chipsBox) {
         if (!pmCalSelectedPics.length) {
-          chipsBox.innerHTML = `<span class="text-[11px] text-slate-400 uppercase">NO PIC / ENGINEER SELECTED YET.</span>`;
+          chipsBox.innerHTML = `<span class="text-[11px] text-slate-400 uppercase">NO PIC / ${roleWord} SELECTED YET.</span>`;
         } else {
           chipsBox.innerHTML = pmCalSelectedPics.map(name => `
             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-red-50 border border-red-200 text-red-800 text-[11px] font-bold uppercase">
               <span>${escapeHtml(name)}</span>
-              <button type="button" onclick="pmCalRemovePic('${escapeHtml(name).replace(/'/g, "\'")}')" class="text-red-600 hover:text-red-900 font-extrabold cursor-pointer">×</button>
+              <button type="button" onclick="pmCalRemovePic('${escapeHtml(name).replace(/'/g, "\'")}')" title="Hapus dari pilihan tanggal ini" class="text-red-600 hover:text-red-900 font-extrabold cursor-pointer">×</button>
             </span>
           `).join('');
         }
       }
+
+      const masterBox = document.getElementById('pm-cal-master-pics-list');
+      if (masterBox) {
+        if (!opts.length) {
+          masterBox.innerHTML = `<span class="text-[11px] text-slate-400 uppercase">DAFTAR KOSONG. TAMBAHKAN NAMA BARU DI BAWAH.</span>`;
+        } else {
+          masterBox.innerHTML = opts.map(name => {
+            const isPicked = pmCalSelectedPics.includes(name);
+            const escapedJs = escapeHtml(name).replace(/'/g, "\'");
+            return `
+              <span class="inline-flex items-center gap-1 px-2 py-1 rounded-md border text-[11px] font-semibold uppercase ${isPicked ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-800 border-slate-200 hover:border-slate-400'}">
+                <button type="button" onclick="pmCalHandleDropdownPick('${escapedJs}')" class="cursor-pointer">${escapeHtml(name)}</button>
+                <button type="button" onclick="pmCalDeletePicFromMaster('${escapedJs}')" title="Hapus ${escapeHtml(name)} dari daftar" class="ml-1 px-1 rounded text-red-500 hover:bg-red-600 hover:text-white font-extrabold cursor-pointer">×</button>
+              </span>
+            `;
+          }).join('');
+        }
+      }
+    }
+
+    function pmCalDeletePicFromMaster(name) {
+      const clean = String(name || '').trim().toUpperCase();
+      if (!clean) return;
+      const updatedOpts = getCalPicOptions_().filter(x => x !== clean);
+      saveCalPicOptions_(updatedOpts);
+      const removed = getRemovedCalPics_();
+      if (!removed.includes(clean)) {
+        removed.push(clean);
+        saveRemovedCalPics_(removed);
+      }
+      pmCalSelectedPics = pmCalSelectedPics.filter(x => x !== clean);
+      renderCalPicSelectorUi_();
+      showToast(`"${clean}" dihapus dari daftar.`, 'info');
     }
 
     function pmCalHandleDropdownPick(val) {
@@ -6007,12 +6229,15 @@ return json;
     }
 
     function pmCalAddNewPicOption() {
+      const roleWord = getCalRoleWord_();
       const inp = document.getElementById('pm-cal-new-pic-input');
       const clean = String(inp?.value || '').trim().toUpperCase();
       if (!clean) {
-        showToast('PLEASE ENTER A PIC / ENGINEER NAME.', 'warning');
+        showToast(`PLEASE ENTER A PIC / ${roleWord} NAME.`, 'warning');
         return;
       }
+      // Hapus dari daftar blacklist jika sebelumnya pernah dihapus
+      saveRemovedCalPics_(getRemovedCalPics_().filter(x => x !== clean));
       const nextOpts = Array.from(new Set([...getCalPicOptions_(), clean]));
       saveCalPicOptions_(nextOpts);
       if (!pmCalSelectedPics.includes(clean)) {
@@ -6020,7 +6245,7 @@ return json;
       }
       if (inp) inp.value = '';
       renderCalPicSelectorUi_();
-      showToast(`PIC / ENGINEER "${clean}" ADDED.`, 'success');
+      showToast(`PIC / ${roleWord} "${clean}" ADDED TO LIST.`, 'success');
     }
 
     function getPmCalendarEntries() { return loadOrInit_(KEY_PM_CALENDAR, []); }
@@ -6059,17 +6284,28 @@ return json;
       document.getElementById('pm-cal-standard-fields')?.classList.toggle('hidden', usesPicBlock);
       document.getElementById('pm-cal-maintenance-fields')?.classList.toggle('hidden', !usesPicBlock);
 
+      const roleWord = getCalRoleWord_();
+      const lblPic = document.getElementById('pm-cal-lbl-pic');
+      const masterLbl = document.getElementById('pm-cal-master-list-label');
+      const newPicInp = document.getElementById('pm-cal-new-pic-input');
+      if (lblPic) lblPic.textContent = `PIC / ${roleWord} (SELECT 1 OR MORE)`;
+      if (masterLbl) masterLbl.textContent = `DAFTAR NAMA PIC / ${roleWord} (KLIK NAMA UNTUK PILIH, KLIK × UNTUK HAPUS DARI DAFTAR):`;
+      if (newPicInp) newPicInp.placeholder = `ADD NEW PIC / ${roleWord} NAME...`;
+
       const subEl = document.getElementById('pm-cal-form-subtitle');
       const scopeInput = document.getElementById('pm-cal-maint-what');
       if (pmCalActiveCategory === 'MAINTENANCE') {
         if (subEl) subEl.textContent = 'ADD OR EDIT MAINTENANCE SCHEDULE, PIC / ENGINEER & SCOPE BY DATE.';
         if (scopeInput) scopeInput.placeholder = 'PREVENTIVE CHECK, FIREWALL/SWITCH HEALTH CHECK, CLEANING...';
       } else if (pmCalActiveCategory === 'CABLING') {
-        if (subEl) subEl.textContent = 'ADD OR EDIT CABLING SCHEDULE, PIC / ENGINEER & SITE BY DATE.';
+        if (subEl) subEl.textContent = 'ADD OR EDIT CABLING SCHEDULE, PIC / CABLING & SITE BY DATE.';
         if (scopeInput) scopeInput.placeholder = 'CABLE PULLING, PATCH PANEL, TERMINATION, TESTING...';
       } else {
         if (subEl) subEl.textContent = 'ADD OR EDIT DAILY ACTIVITY, MEETING LINK, LOCATION & NOTES.';
       }
+
+      const holidaySel = document.getElementById('pm-cal-holiday-country');
+      if (holidaySel) holidaySel.value = getSelectedHolidayCountry_();
 
       if (usesPicBlock) renderCalPicSelectorUi_();
     }
@@ -6278,22 +6514,30 @@ return json;
         }
         for (let d = 1; d <= daysInMonth; d++) {
           const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const dtObj = new Date(year, month, d);
+          const isSunday = dtObj.getDay() === 0;
+          const holidayName = getHolidayLabelForDate_(iso);
+          const isRedDate = isSunday || Boolean(holidayName);
           const isSel = iso === pmCalSelectedIso;
           const isToday = iso === todayIso;
           const cnt = countByDate[iso] || 0;
+          const cellBg = isSel
+            ? 'bg-red-50 border-2 border-red-600 text-red-900'
+            : holidayName
+              ? 'bg-rose-50/75 hover:bg-rose-50 border-rose-300 text-red-800'
+              : isToday
+                ? 'bg-sky-50/70 border-sky-300 text-slate-900'
+                : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-800';
           cells.push(`
-            <button type="button" onclick="pmCalSelectDate('${iso}')"
-              class="min-h-20 rounded-xl border p-1.5 flex flex-col items-start justify-between gap-1 text-left transition cursor-pointer ${isSel
-                ? 'bg-red-50 border-2 border-red-600 text-red-900'
-                : isToday
-                  ? 'bg-sky-50/70 border-sky-300 text-slate-900'
-                  : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-800'}">
+            <button type="button" onclick="pmCalSelectDate('${iso}')" title="${escapeHtml(holidayName || '')}"
+              class="min-h-20 rounded-xl border p-1.5 flex flex-col items-start justify-between gap-1 text-left transition cursor-pointer ${cellBg}">
               <div class="w-full flex items-center justify-between gap-1">
-                <span class="text-xs font-extrabold">${d}</span>
+                <span class="text-xs font-extrabold ${isRedDate ? 'text-red-600' : ''}">${d}</span>
                 ${cnt > 0 ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-red-600 text-white">${cnt}</span>` : ''}
               </div>
+              ${holidayName ? `<div class="w-full text-[9px] font-bold leading-tight text-red-600 line-clamp-2 uppercase">${escapeHtml(holidayName)}</div>` : ''}
               <div class="w-full text-[10px] leading-tight text-slate-500 truncate uppercase">
-                ${cnt > 0 ? `${cnt} ITEM` : '-'}
+                ${cnt > 0 ? `${cnt} ITEM` : (holidayName ? 'LIBUR NASIONAL' : '-')}
               </div>
             </button>
           `);
@@ -6303,14 +6547,19 @@ return json;
 
       const dayListEl = document.getElementById('pm-cal-day-entries');
       if (dayListEl) {
+        const selHoliday = getHolidayLabelForDate_(pmCalSelectedIso);
+        const holidayBanner = selHoliday
+          ? `<div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-red-700 text-[11px] font-extrabold uppercase flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-red-600 shrink-0"></span><span>TANGGAL MERAH / LIBUR NASIONAL: ${escapeHtml(selHoliday)}</span></div>`
+          : '';
         const dayItems = allEntries.filter(x => x.date === pmCalSelectedIso);
         if (!dayItems.length) {
-          dayListEl.innerHTML = `<div class="py-6 text-center text-xs text-slate-400 uppercase border border-dashed border-slate-200 rounded-xl">NO AGENDA, LINK OR LOCATION ON THIS DATE.</div>`;
+          dayListEl.innerHTML = holidayBanner + `<div class="py-6 text-center text-xs text-slate-400 uppercase border border-dashed border-slate-200 rounded-xl">NO AGENDA, LINK OR LOCATION ON THIS DATE.</div>`;
         } else {
-          dayListEl.innerHTML = dayItems.map(item => {
+          dayListEl.innerHTML = holidayBanner + dayItems.map(item => {
             const safeUrl = /^https?:\/\//i.test(String(item.meetingLink || '').trim()) ? String(item.meetingLink || '').trim() : '';
             const catItem = normalizeCalCategory_(item.category);
             const isPicCat = catItem === 'MAINTENANCE' || catItem === 'CABLING';
+            const picLabel = catItem === 'CABLING' ? 'PIC / CABLING' : 'PIC / ENGINEER';
             return `
               <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1.5">
                 <div class="flex items-start justify-between gap-2">
@@ -6319,7 +6568,7 @@ return json;
                       ? `
                         ${(item.whenTime || item.time) ? `<div class="text-[11px] font-bold font-mono text-red-700 uppercase">${escapeHtml(item.whenTime || item.time)}</div>` : ''}
                         <div class="text-xs font-bold text-slate-900 uppercase break-words">${escapeHtml(item.whatScope || item.activity || '-')}</div>
-                        <div class="text-[11px] font-semibold text-slate-700 uppercase mt-0.5">PIC / ENGINEER: ${escapeHtml(item.whoPic || '-')}</div>
+                        <div class="text-[11px] font-semibold text-slate-700 uppercase mt-0.5">${picLabel}: ${escapeHtml(item.whoPic || '-')}</div>
                         ${(item.whereSite || item.location) ? `<div class="text-[11px] text-slate-600 uppercase mt-0.5">SITE: ${escapeHtml(item.whereSite || item.location)}</div>` : ''}
                         ${item.notes ? `<div class="text-[11px] text-slate-500 uppercase mt-0.5">NOTES: ${escapeHtml(item.notes)}</div>` : ''}
                       `
@@ -6518,6 +6767,7 @@ return json;
     
     window.addEventListener('DOMContentLoaded', async () => {
       [getUsers, getData, getMomData, getPoProjData, getAdmLogData, getEstimatorData, getCablingData, getBastData, getDeliveryData].forEach(fn => fn());
+      if (typeof pmCalSyncGoogleHolidays === 'function') pmCalSyncGoogleHolidays(false);
       renderApp();
       if (getSessionEmail() && isGDriveConfigured()) {
         await syncAllModulesFromGDrive(false);
