@@ -2305,6 +2305,7 @@
             <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">Folder CABLING</label><input type="text" id="cfg-folder-cab" placeholder="URL / ID Folder Cabling" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-mono" /></div>
             <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">Folder BAST (PDF &amp; Database)</label><input type="text" id="cfg-folder-bast" placeholder="URL / ID Folder BAST" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-mono" /></div>
             <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">Folder DELIVERY</label><input type="text" id="cfg-folder-del" placeholder="URL / ID Folder Delivery" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-mono" /></div>
+            <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">Folder LOG ACTIVITY</label><input type="text" id="cfg-folder-auditlog" placeholder="URL / ID Folder Log Activity" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-mono" /></div>
           </div>
         </div>
 
@@ -3069,6 +3070,7 @@ return json;
         case 'BAST': return normalizeBastRows(rows);
         case 'DELIVERY': return normalizeDeliveryRows(rows);
         case 'MOM_DOCS': return normalizeMomRows(rows);
+        case 'PM_CALENDAR': return normalizePmCalendarRows(rows);
         case 'AUDIT_LOG': return normalizeAuditLogRows(rows);
         default: return rows;
       }
@@ -3203,7 +3205,7 @@ return json;
             if (Array.isArray(res.data)) { saveData(normalizePmActivityRows(res.data)); renderWorkspaceTableOnly(); renderDashboardView(); }
           } else if (mod === "PM_CALENDAR") {
             const res = await pullModuleFromGDrive("PM_CALENDAR");
-            if (Array.isArray(res.data)) { savePmCalendarEntries(res.data); renderPmCalendarView(); }
+            if (Array.isArray(res.data)) { savePmCalendarEntries(normalizePmCalendarRows(res.data)); renderPmCalendarView(); }
           } else if (mod === "MOM_DOCS") {
             const res = await pullModuleFromGDrive("MOM_DOCS");
             if (Array.isArray(res.data)) { saveMomData(res.data); renderMomTableOnly(); }
@@ -3289,7 +3291,10 @@ return json;
         const resPm = await pullModuleFromGDrive('PM_ACTIVITY');
         if (Array.isArray(resPm.data)) saveData(normalizePmActivityRows(resPm.data));
         else await pushModuleToGDrive('PM_ACTIVITY', getData(), true);
-        await pushModuleToGDrive('PM_CALENDAR', getPmCalendarEntries(), true);
+
+        const resCal = await pullModuleFromGDrive('PM_CALENDAR');
+        if (Array.isArray(resCal.data)) savePmCalendarEntries(normalizePmCalendarRows(resCal.data));
+        else await pushModuleToGDrive('PM_CALENDAR', getPmCalendarEntries(), true);
 
         const resMom = await pullModuleFromGDrive('MOM_DOCS');
         if (Array.isArray(resMom.data)) saveMomData(resMom.data);
@@ -3445,6 +3450,8 @@ return json;
         return;
       }
 
+      recordUserActivityPing_();
+      try { localStorage.setItem(KEY_LAST_ACTIVITY_TS, String(Date.now())); } catch (_) {}
       setSessionEmail(user.email);
       markUserOnlineState(user.email, true);
       document.getElementById('form-login').reset();
@@ -3867,6 +3874,7 @@ return json;
     function saveAuditLogData(items) { localStorage.setItem(KEY_AUDITLOG, JSON.stringify(items)); }
 
     let auditLogPushTimer_ = null;
+    let pendingAuditEntriesQueue_ = [];
 
     function mergeAuditLogRecords_(remoteLogs, localLogs) {
       const map = new Map();
@@ -3876,7 +3884,49 @@ return json;
         const key = item.id || `${item.timestamp}|${item.actor}|${item.module}|${item.action}|${item.detail}`;
         if (!map.has(key)) map.set(key, item);
       });
-      return Array.from(map.values()).slice(0, 300);
+      return Array.from(map.values()).slice(0, 500);
+    }
+
+    async function flushPendingAuditEntriesToGDrive_() {
+      if (!isGDriveConfigured()) return;
+      const batch = pendingAuditEntriesQueue_.splice(0, pendingAuditEntriesQueue_.length);
+      try {
+        if (batch.length > 0) {
+          // Kirim append atomik ke folder AUDIT_LOG di GDrive agar tidak menimpa log dari user lain
+          const res = await gdrivePost({
+            action: 'appendAuditLog',
+            module: 'AUDIT_LOG',
+            entries: batch
+          });
+          if (Array.isArray(res.data)) {
+            saveAuditLogData(mergeAuditLogRecords_(normalizeAuditLogRows(res.data), getAuditLogData()));
+            if (typeof renderAuditLogTableOnly === 'function') renderAuditLogTableOnly();
+          }
+          await emitFirebaseUpdateTrigger_('AUDIT_LOG');
+        } else {
+          // Fallback pull-merge-push jika dipanggil tanpa antrean batch
+          let remoteRows = [];
+          try {
+            const pulled = await pullModuleFromGDrive('AUDIT_LOG');
+            if (Array.isArray(pulled.data)) remoteRows = normalizeAuditLogRows(pulled.data);
+          } catch (_) {}
+          const merged = mergeAuditLogRecords_(remoteRows, getAuditLogData());
+          saveAuditLogData(merged);
+          await pushModuleToGDrive('AUDIT_LOG', merged, true);
+        }
+      } catch (_) {
+        // Fallback ke pull-merge-push jika GAS versi lama belum punya action appendAuditLog
+        try {
+          let remoteRows = [];
+          try {
+            const pulled = await pullModuleFromGDrive('AUDIT_LOG');
+            if (Array.isArray(pulled.data)) remoteRows = normalizeAuditLogRows(pulled.data);
+          } catch (_) {}
+          const merged = mergeAuditLogRecords_(remoteRows, getAuditLogData());
+          saveAuditLogData(merged);
+          await pushModuleToGDrive('AUDIT_LOG', merged, true);
+        } catch (__) {}
+      }
     }
 
     function scheduleAuditLogDbPush_() {
@@ -3884,8 +3934,8 @@ return json;
       if (auditLogPushTimer_) clearTimeout(auditLogPushTimer_);
       auditLogPushTimer_ = setTimeout(() => {
         auditLogPushTimer_ = null;
-        pushModuleToGDrive('AUDIT_LOG', getAuditLogData(), true).catch(() => {});
-      }, 1200);
+        flushPendingAuditEntriesToGDrive_();
+      }, 900);
     }
 
     async function syncAuditLogWithGDrive(showFeedback = false) {
@@ -3911,17 +3961,19 @@ return json;
     function recordAuditActivity(moduleName, actionLabel, detailText) {
       const user = getCurrentUser();
       const actorName = user ? `${user.name} (${isUserAdmin(user) ? 'Admin' : 'Member'})` : 'Sistem';
-      const logs = getAuditLogData();
-      logs.unshift({
-        id: 'AUD-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+      const newEntry = {
+        id: 'AUD-' + Date.now() + '-' + Math.floor(Math.random() * 10000),
         timestamp: nowTimestamp(),
         actor: actorName,
         module: String(moduleName || 'PMO'),
         action: String(actionLabel || 'Update'),
         detail: String(detailText || '-')
-      });
-      if (logs.length > 300) logs.length = 300;
+      };
+      const logs = getAuditLogData();
+      logs.unshift(newEntry);
+      if (logs.length > 500) logs.length = 500;
       saveAuditLogData(logs);
+      pendingAuditEntriesQueue_.push(newEntry);
       if (typeof renderAuditLogTableOnly === 'function') renderAuditLogTableOnly();
       scheduleAuditLogDbPush_();
     }
@@ -4464,7 +4516,10 @@ return json;
         }
       });
       if (menu === 'dashboard') renderDashboardView();
-      if (menu === 'auditlog') renderAuditLogTableOnly();
+      if (menu === 'auditlog') {
+        renderAuditLogTableOnly();
+        syncAuditLogWithGDrive(false);
+      }
       if (menu === 'calendar') renderPmCalendarView();
     }
 
@@ -5846,6 +5901,8 @@ return json;
       document.getElementById('cfg-folder-cab').value = fMap.CABLING || '';
       document.getElementById('cfg-folder-bast').value = fMap.BAST || '';
       document.getElementById('cfg-folder-del').value = fMap.DELIVERY || '';
+      const auditCfgEl = document.getElementById('cfg-folder-auditlog');
+      if (auditCfgEl) auditCfgEl.value = fMap.AUDIT_LOG || '';
       document.getElementById('cfg-auto-sync').checked = cfg.autoSync !== false;
       const fbCfg = cfg.firebaseConfig || {};
       document.getElementById('cfg-fb-enabled').checked = Boolean(cfg.firebaseTriggerEnabled);
@@ -5873,7 +5930,8 @@ return json;
           ESTIMATOR_ACTIVITY: (document.getElementById('cfg-folder-est').value || '').trim(),
           CABLING: (document.getElementById('cfg-folder-cab').value || '').trim(),
           BAST: (document.getElementById('cfg-folder-bast').value || '').trim(),
-          DELIVERY: (document.getElementById('cfg-folder-del').value || '').trim()
+          DELIVERY: (document.getElementById('cfg-folder-del').value || '').trim(),
+          AUDIT_LOG: (document.getElementById('cfg-folder-auditlog')?.value || '').trim()
         },
         autoSync: document.getElementById('cfg-auto-sync').checked,
         firebaseTriggerEnabled: Boolean(document.getElementById('cfg-fb-enabled')?.checked),
@@ -6000,7 +6058,8 @@ return json;
             ['BAST', rows => saveBastData(normalizeModuleRows('BAST', rows))],
             ['DELIVERY', rows => saveDeliveryData(normalizeModuleRows('DELIVERY', rows))],
             ['MOM_DOCS', rows => saveMomData(normalizeModuleRows('MOM_DOCS', rows))],
-            ['PM_CALENDAR', rows => { if (typeof savePmCalendarEntries === 'function') savePmCalendarEntries(rows); }]
+            ['PM_CALENDAR', rows => { if (typeof savePmCalendarEntries === 'function') savePmCalendarEntries(rows); }],
+            ['AUDIT_LOG', rows => saveAuditLogData(mergeAuditLogRecords_(normalizeAuditLogRows(rows), getAuditLogData()))]
           ];
           const results = await Promise.allSettled(fallbackMods.map(async ([mod, setter]) => {
             const r = await pullModuleFromGDrive(mod);
@@ -6021,7 +6080,10 @@ return json;
           } catch (_) {}
         }
         if (syncedOk) {
-          pmoLastAutoSyncTs_ = Date.now();
+          if (isUserAdmin(getCurrentUser()) && activeWorkspaceMenu !== 'auditlog') {
+          await syncAuditLogWithGDrive(false);
+        }
+        pmoLastAutoSyncTs_ = Date.now();
         }
         if (showFeedback) {
           if (syncedOk) {
@@ -6063,10 +6125,51 @@ return json;
       }
     }
 
-    /* Heartbeat status online user aktif setiap 60 detik */
+    /* ========================================================================
+       IDLE LEASE TIME AUTO-LOGOUT (30 MENIT TANPA AKTIVITAS)
+       - Jika user tidak menggerakkan mouse, mengetik, klik, scroll, atau sentuh layar
+         selama 30 menit penuh, sesi otomatis logout dan kembali ke layar awal (Login).
+    ======================================================================== */
+    const IDLE_LOGOUT_LIMIT_MS = 30 * 60 * 1000; // 30 menit
+    const KEY_LAST_ACTIVITY_TS = 'pmo_gdrive_last_activity_ts_v1';
+    let pmoLastUserActivityTs_ = Number(localStorage.getItem(KEY_LAST_ACTIVITY_TS)) || Date.now();
+    let pmoLastStorageWriteTs_ = 0;
+
+    function recordUserActivityPing_() {
+      const now = Date.now();
+      pmoLastUserActivityTs_ = now;
+      if (now - pmoLastStorageWriteTs_ > 5000) {
+        pmoLastStorageWriteTs_ = now;
+        try { localStorage.setItem(KEY_LAST_ACTIVITY_TS, String(now)); } catch (_) {}
+      }
+    }
+
+    ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart', 'click'].forEach(evtName => {
+      window.addEventListener(evtName, recordUserActivityPing_, { passive: true });
+    });
+
+    function checkIdleLeaseTimeout_() {
+      const email = getSessionEmail();
+      if (!email) return;
+      const storedTs = Number(localStorage.getItem(KEY_LAST_ACTIVITY_TS)) || 0;
+      const lastAct = Math.max(pmoLastUserActivityTs_, storedTs);
+      if (lastAct > 0 && (Date.now() - lastAct) >= IDLE_LOGOUT_LIMIT_MS) {
+        try { localStorage.removeItem(KEY_LAST_ACTIVITY_TS); } catch (_) {}
+        logout();
+        showToast('Sesi berakhir otomatis karena tidak ada aktivitas selama 30 menit.', 'warning');
+      }
+    }
+
+    setInterval(checkIdleLeaseTimeout_, 15 * 1000);
+
+    /* Heartbeat status online user aktif setiap 60 detik (hanya jika masih aktif dalam lease time) */
     setInterval(() => {
       const email = getSessionEmail();
-      if (email) markUserOnlineState(email, true);
+      if (!email) return;
+      const lastAct = Math.max(pmoLastUserActivityTs_, Number(localStorage.getItem(KEY_LAST_ACTIVITY_TS)) || 0);
+      if (lastAct > 0 && (Date.now() - lastAct) < IDLE_LOGOUT_LIMIT_MS) {
+        markUserOnlineState(email, true);
+      }
     }, 60 * 1000);
 
     /* ========================================================================
@@ -6726,8 +6829,65 @@ return json;
       showToast(`PIC / ${roleWord} "${clean}" ADDED TO LIST.`, 'success');
     }
 
-    function getPmCalendarEntries() { return loadOrInit_(KEY_PM_CALENDAR, []); }
-    function savePmCalendarEntries(items) { localStorage.setItem(KEY_PM_CALENDAR, JSON.stringify(items)); }
+    function normalizePmCalendarRows(rows) {
+      if (!Array.isArray(rows)) return [];
+      return rows.map((r, idx) => {
+        if (!r || typeof r !== 'object') return null;
+        const rawCat = pickSheetVal_(r, ['category', 'Category', 'CATEGORY', 'Kategori', 'tipe', 'type'], '');
+        const actStr = pickSheetVal_(r, ['activity', 'Activity', 'ACTIVITY', 'whatScope', 'what_scope', 'scope'], '');
+        let cat = normalizeCalCategory_(rawCat);
+        if (!rawCat && actStr.startsWith('[')) {
+          const mPrefix = actStr.match(/^\[(PM|CABLING|MAINTENANCE)\]\s*/i);
+          if (mPrefix) cat = normalizeCalCategory_(mPrefix[1]);
+        }
+        const dateVal = pickSheetVal_(r, ['date', 'Date', 'DATE', 'tanggal'], '');
+        if (!dateVal) return null;
+        const timeVal = pickSheetVal_(r, ['time', 'Time', 'TIME', 'whenTime', 'when_time'], '');
+        const locVal = pickSheetVal_(r, ['location', 'Location', 'LOCATION', 'whereSite', 'where_site'], '');
+        const cleanAct = actStr.replace(/^\[(PM|CABLING|MAINTENANCE)\]\s*/i, '').trim();
+        const linkVal = pickSheetVal_(r, ['meetingLink', 'meeting_link', 'MeetingLink', 'link'], '');
+        const notesVal = pickSheetVal_(r, ['notes', 'Notes', 'NOTES'], '');
+        const whoRaw = pickSheetVal_(r, ['whoPic', 'who_pic', 'pic', 'PIC'], '');
+        let picsArr = [];
+        if (Array.isArray(r.pics)) {
+          picsArr = r.pics.map(x => String(x || '').trim().toUpperCase()).filter(Boolean);
+        } else if (typeof r.pics === 'string' && r.pics.trim()) {
+          try {
+            const parsed = JSON.parse(r.pics);
+            if (Array.isArray(parsed)) picsArr = parsed.map(x => String(x || '').trim().toUpperCase()).filter(Boolean);
+          } catch (_) {
+            picsArr = r.pics.split(',').map(x => x.trim().toUpperCase()).filter(Boolean);
+          }
+        } else if (whoRaw) {
+          picsArr = whoRaw.split(',').map(x => x.trim().toUpperCase()).filter(Boolean);
+        }
+        return {
+          id: pickSheetVal_(r, ['id', 'ID'], `CAL-${Date.now()}-${idx}`),
+          category: cat,
+          date: dateVal,
+          time: timeVal,
+          whenTime: pickSheetVal_(r, ['whenTime', 'when_time'], timeVal),
+          location: locVal,
+          whereSite: pickSheetVal_(r, ['whereSite', 'where_site'], locVal),
+          activity: cleanAct,
+          whatScope: pickSheetVal_(r, ['whatScope', 'what_scope'], cleanAct),
+          meetingLink: linkVal,
+          notes: notesVal,
+          pics: picsArr,
+          whoPic: picsArr.join(', ') || whoRaw,
+          updatedBy: pickSheetVal_(r, ['updatedBy', 'updated_by'], '-'),
+          updatedAt: pickSheetVal_(r, ['updatedAt', 'updated_at'], '')
+        };
+      }).filter(Boolean);
+    }
+
+    function getPmCalendarEntries() {
+      const raw = loadOrInit_(KEY_PM_CALENDAR, []);
+      return normalizePmCalendarRows(raw);
+    }
+    function savePmCalendarEntries(items) {
+      localStorage.setItem(KEY_PM_CALENDAR, JSON.stringify(normalizePmCalendarRows(items)));
+    }
 
     function normalizeCalCategory_(val) {
       const u = String(val || 'PM').trim().toUpperCase();
