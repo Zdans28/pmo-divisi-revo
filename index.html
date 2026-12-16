@@ -44,6 +44,17 @@
   <input type="file" id="logo-upload-input" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="hidden" onchange="handleLogoUpload(event)" />
   <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none"></div>
 
+  <!-- OVERLAY LOADING TENGAH DENGAN BACKDROP BLUR UNTUK SYNC MANUAL -->
+  <div id="manual-sync-overlay" class="hidden fixed inset-0 z-50 bg-slate-900/25 backdrop-blur-[2px] flex items-center justify-center p-4 transition-opacity" role="status" aria-live="polite">
+    <div class="bg-white border border-slate-200 rounded-2xl shadow-2xl px-6 py-5 flex flex-col items-center gap-3 max-w-xs w-full text-center">
+      <div class="w-10 h-10 rounded-full border-4 border-red-100 border-t-red-600 animate-spin"></div>
+      <div>
+        <p id="manual-sync-overlay-title" class="text-sm font-bold text-slate-900">Menyinkronkan Data...</p>
+        <p id="manual-sync-overlay-sub" class="text-[11px] text-slate-500 mt-0.5">Mohon tunggu sebentar, sedang memuat data terbaru dari server.</p>
+      </div>
+    </div>
+  </div>
+
   <!-- =========================================================
        VIEW 1: LOGIN & REGISTRASI MANDIRI
   ========================================================== -->
@@ -5946,11 +5957,32 @@ return json;
       }
     }
 
+    let pmoManualSyncInProgress_ = false;
+    let pmoLastAutoSyncTs_ = 0;
+
+    function showManualSyncOverlay(title = 'Menyinkronkan Data...', sub = 'Mohon tunggu sebentar, sedang memuat data terbaru dari server.') {
+      const ov = document.getElementById('manual-sync-overlay');
+      if (!ov) return;
+      const tEl = document.getElementById('manual-sync-overlay-title');
+      const sEl = document.getElementById('manual-sync-overlay-sub');
+      if (tEl) tEl.textContent = title;
+      if (sEl) sEl.textContent = sub;
+      ov.classList.remove('hidden');
+    }
+
+    function hideManualSyncOverlay() {
+      document.getElementById('manual-sync-overlay')?.classList.add('hidden');
+    }
+
     async function syncAllModulesGlobal(showFeedback = true) {
       const btn = document.getElementById('btn-global-sync-all');
       const icon = document.getElementById('icon-global-sync-all');
+      pmoManualSyncInProgress_ = true;
       if (btn) btn.disabled = true;
       if (icon) icon.classList.add('animate-spin');
+      if (showFeedback) {
+        showManualSyncOverlay('Menyinkronkan Data...', 'Sedang menarik seluruh data terbaru dari server...');
+      }
       let syncedOk = false;
       let lastErrMsg = '';
       try {
@@ -5988,6 +6020,9 @@ return json;
             await pmCalSyncGoogleHolidays(false);
           } catch (_) {}
         }
+        if (syncedOk) {
+          pmoLastAutoSyncTs_ = Date.now();
+        }
         if (showFeedback) {
           if (syncedOk) {
             showToast('Tersinkron ke server.', 'success');
@@ -5996,6 +6031,8 @@ return json;
           }
         }
       } finally {
+        pmoManualSyncInProgress_ = false;
+        hideManualSyncOverlay();
         if (btn) btn.disabled = false;
         if (icon) icon.classList.remove('animate-spin');
       }
@@ -6031,6 +6068,140 @@ return json;
       const email = getSessionEmail();
       if (email) markUserOnlineState(email, true);
     }, 60 * 1000);
+
+    /* ========================================================================
+       AUTO-SYNC OTOMATIS SETIAP 3 MENIT (MODUL AKTIF SAJA) & SAAT KEMBALI KE TAB
+       - Ringan & aman terhadap kuota GAS (hanya menarik modul yang sedang dibuka)
+       - Otomatis jeda saat tab tersembunyi, saat sync manual berjalan, atau saat form/modal terbuka
+    ======================================================================== */
+    let pmoAutoSyncInFlight_ = false;
+
+    async function runAutoBackgroundSync_(forceImmediate = false) {
+      if (pmoAutoSyncInFlight_ || pmoManualSyncInProgress_) return;
+      if (document.hidden) return;
+      const email = getSessionEmail();
+      if (!email) return;
+      const cfg = getConfig();
+      if (!isGDriveConfigured() || cfg.autoSync === false) return;
+
+      // Hindari spam request jika baru saja sync kurang dari 45 detik lalu
+      if (!forceImmediate && (Date.now() - pmoLastAutoSyncTs_) < 45 * 1000) return;
+
+      // Jangan timpa tampilan saat user sedang membuka modal/form input
+      const anyModalOpen = Array.from(document.querySelectorAll('[id^="modal-"]'))
+        .some(el => !el.classList.contains('hidden'));
+      if (anyModalOpen) return;
+
+      pmoAutoSyncInFlight_ = true;
+      try {
+        const isAdminPanelVisible = !document.getElementById('view-admin')?.classList.contains('hidden');
+        const isWorkspaceVisible = !document.getElementById('view-workspace')?.classList.contains('hidden');
+
+        if (isAdminPanelVisible) {
+          await syncUsersFromGDrive(false);
+        } else if (isWorkspaceVisible) {
+          const menu = activeWorkspaceMenu || 'projects';
+          if (menu === 'dashboard') {
+            const r = await pullModuleFromGDrive('PM_ACTIVITY');
+            if (Array.isArray(r.data)) {
+              saveData(normalizeModuleRows('PM_ACTIVITY', r.data));
+              renderDashboardView();
+            }
+          } else if (menu === 'auditlog') {
+            await syncAuditLogWithGDrive(false);
+          } else if (menu === 'calendar') {
+            const r = await pullModuleFromGDrive('PM_CALENDAR');
+            if (Array.isArray(r.data) && typeof savePmCalendarEntries === 'function') {
+              savePmCalendarEntries(r.data);
+              if (typeof renderPmCalendarView === 'function') renderPmCalendarView();
+            }
+          } else if (menu === 'projects') {
+            if (activePmSubTab === 'mom') {
+              const r = await pullModuleFromGDrive('MOM_DOCS');
+              if (Array.isArray(r.data)) {
+                saveMomData(normalizeModuleRows('MOM_DOCS', r.data));
+                renderMomTableOnly();
+              }
+            } else if (activePmSubTab === 'permit') {
+              const r = await pullModuleFromGDrive('PERMIT_DOCS');
+              if (Array.isArray(r.data) && typeof savePermitData === 'function') {
+                savePermitData(r.data);
+                if (typeof renderPermitFoldersView === 'function') renderPermitFoldersView();
+              }
+            } else {
+              const r = await pullModuleFromGDrive('PM_ACTIVITY');
+              if (Array.isArray(r.data)) {
+                saveData(normalizeModuleRows('PM_ACTIVITY', r.data));
+                renderWorkspaceTableOnly();
+              }
+            }
+          } else if (menu === 'poproj') {
+            const r = await pullModuleFromGDrive('PO_PROJ');
+            if (Array.isArray(r.data)) {
+              savePoProjData(normalizeModuleRows('PO_PROJ', r.data));
+              renderPoProjTableOnly();
+            }
+          } else if (menu === 'admlog') {
+            const r = await pullModuleFromGDrive('ADM_LOG_ACTIVITY');
+            if (Array.isArray(r.data)) {
+              saveAdmLogData(normalizeModuleRows('ADM_LOG_ACTIVITY', r.data));
+              renderAdmLogTableOnly();
+            }
+          } else if (menu === 'estimator') {
+            const r = await pullModuleFromGDrive('ESTIMATOR_ACTIVITY');
+            if (Array.isArray(r.data)) {
+              saveEstimatorData(normalizeModuleRows('ESTIMATOR_ACTIVITY', r.data));
+              renderEstimatorTableOnly();
+            }
+          } else if (menu === 'cabling') {
+            const r = await pullModuleFromGDrive('CABLING');
+            if (Array.isArray(r.data)) {
+              saveCablingData(normalizeModuleRows('CABLING', r.data));
+              renderCablingTableOnly();
+            }
+          } else if (menu === 'bast') {
+            const r = await pullModuleFromGDrive('BAST');
+            if (Array.isArray(r.data)) {
+              saveBastData(normalizeModuleRows('BAST', r.data));
+              renderBastTableOnly();
+            }
+          } else if (menu === 'delivery') {
+            const r = await pullModuleFromGDrive('DELIVERY');
+            if (Array.isArray(r.data)) {
+              saveDeliveryData(normalizeModuleRows('DELIVERY', r.data));
+              renderDeliveryTableOnly();
+            }
+          } else if (menu === 'permintaandana') {
+            const activeTag = (document.activeElement?.tagName || '').toUpperCase();
+            if (activeTag !== 'INPUT' && activeTag !== 'TEXTAREA' && typeof syncPermintaanDanaWithGDrive === 'function') {
+              await syncPermintaanDanaWithGDrive(false);
+            }
+          }
+        }
+
+        pmoLastAutoSyncTs_ = Date.now();
+        const latestCfg = getConfig();
+        latestCfg.lastSyncAt = nowTimestamp();
+        saveConfig(latestCfg);
+        updateConnectionBadge();
+      } catch (_) {
+        // Diam-diam abaikan error pada background sync agar tidak mengganggu aktivitas user
+      } finally {
+        pmoAutoSyncInFlight_ = false;
+      }
+    }
+
+    // Jalankan Auto-Sync berkala setiap 3 menit (180.000 ms)
+    setInterval(() => {
+      runAutoBackgroundSync_(false);
+    }, 3 * 60 * 1000);
+
+    // Otomatis refresh modul aktif saat user kembali ke tab browser ini
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        runAutoBackgroundSync_(false);
+      }
+    });
 
     window.addEventListener('beforeunload', () => {
       const email = getSessionEmail();
