@@ -2692,9 +2692,10 @@
       }).forEach(([k, v]) => {
         if (v !== undefined && v !== null && v !== '') url.searchParams.set(k, String(v));
       });
+      const reqTimeoutMs = paramsObj.action === 'loadAll' ? 35000 : 18000;
       let json;
 try {
-  const res = await withTimeout_(fetch(url.toString(), { cache: 'no-store' }), 8000, 'Koneksi Server');
+  const res = await withTimeout_(fetch(url.toString(), { cache: 'no-store', redirect: 'follow' }), reqTimeoutMs, 'Koneksi Server');
   json = await res.json();
 } catch (_) {
   json = await new Promise(function (resolve, reject) {
@@ -2702,8 +2703,8 @@ try {
     const script = document.createElement("script");
     const timer = setTimeout(function () {
       cleanup();
-      resolve({ ok: true, data: null });
-    }, 8000);
+      reject(new Error("Server GAS lambat merespons (timeout " + Math.round(reqTimeoutMs / 1000) + " dtk)."));
+    }, reqTimeoutMs);
 
     function cleanup() {
       clearTimeout(timer);
@@ -2718,7 +2719,7 @@ try {
 
     script.onerror = function () {
       cleanup();
-      resolve({ ok: true, data: null });
+      reject(new Error("Akses GAS ditolak / butuh izin 'Anyone' pada Deployment GAS."));
     };
 
     const sep = url.toString().indexOf("?") === -1 ? "?" : "&";
@@ -3448,7 +3449,7 @@ return json;
                 renderApp();
               }
             });
-        withTimeout_(bgTask, 12000, 'Sinkronisasi DB').catch(() => {});
+        withTimeout_(bgTask, 35000, 'Sinkronisasi DB').catch(() => {});
       }
     }
 
@@ -5950,17 +5951,49 @@ return json;
       const icon = document.getElementById('icon-global-sync-all');
       if (btn) btn.disabled = true;
       if (icon) icon.classList.add('animate-spin');
+      let syncedOk = false;
+      let lastErrMsg = '';
       try {
         try {
           await syncAllModulesFromGDrive(false);
-        } catch (_) {}
+          syncedOk = true;
+        } catch (errLoadAll) {
+          lastErrMsg = errLoadAll?.message || String(errLoadAll);
+          // Fallback: tarik modul-modul inti secara paralel agar tetap cepat
+          const fallbackMods = [
+            ['PM_ACTIVITY', rows => saveData(normalizeModuleRows('PM_ACTIVITY', rows))],
+            ['PO_PROJ', rows => savePoProjData(normalizeModuleRows('PO_PROJ', rows))],
+            ['ADM_LOG_ACTIVITY', rows => saveAdmLogData(normalizeModuleRows('ADM_LOG_ACTIVITY', rows))],
+            ['ESTIMATOR_ACTIVITY', rows => saveEstimatorData(normalizeModuleRows('ESTIMATOR_ACTIVITY', rows))],
+            ['BAST', rows => saveBastData(normalizeModuleRows('BAST', rows))],
+            ['DELIVERY', rows => saveDeliveryData(normalizeModuleRows('DELIVERY', rows))],
+            ['MOM_DOCS', rows => saveMomData(normalizeModuleRows('MOM_DOCS', rows))],
+            ['PM_CALENDAR', rows => { if (typeof savePmCalendarEntries === 'function') savePmCalendarEntries(rows); }]
+          ];
+          const results = await Promise.allSettled(fallbackMods.map(async ([mod, setter]) => {
+            const r = await pullModuleFromGDrive(mod);
+            if (Array.isArray(r.data)) setter(r.data);
+          }));
+          if (results.some(r => r.status === 'fulfilled')) {
+            syncedOk = true;
+            const prevMenu = activeWorkspaceMenu;
+            renderApp();
+            if (prevMenu && typeof switchWorkspaceMenu === 'function' && !document.getElementById('view-workspace')?.classList.contains('hidden')) {
+              switchWorkspaceMenu(prevMenu);
+            }
+          }
+        }
         if (typeof pmCalSyncGoogleHolidays === 'function') {
           try {
             await pmCalSyncGoogleHolidays(false);
           } catch (_) {}
         }
         if (showFeedback) {
-          showToast('Tersinkron ke server.', 'success');
+          if (syncedOk) {
+            showToast('Tersinkron ke server.', 'success');
+          } else {
+            showToast('Gagal tarik data GAS: ' + (lastErrMsg || 'Cek izin Deployment GAS (Anyone).'), 'error');
+          }
         }
       } finally {
         if (btn) btn.disabled = false;
