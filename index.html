@@ -2357,7 +2357,7 @@
     ======================================================================== */
     const DEFAULT_GDRIVE_CONFIG = {
       gasWebAppUrl: "https://script.google.com/macros/s/AKfycbwIUozYyt6Y2xBfBY19Bdf9tQwyJm60irkYHNEthsEHDkuWul_AXTWsvyH0EWYfCSdw/exec", // Tempel URL Web App Apps Script (https://script.google.com/macros/s/.../exec)
-      rootFolderId: "", // Tempel ID atau URL Folder Utama Google Drive (misal: PMO)
+      rootFolderId: "1ko3ypwg5hsFBZVMcfbNxHCciOWw-_pLK", // ID Folder Induk Google Drive PMO
       yearRootFolders: {}, // Pemetaan opsional folder ID per tahun, misal { "2026": "...", "2027": "..." }
       folderMap: {
         PM_ACTIVITY: "",
@@ -2541,6 +2541,8 @@
         return {
           ...DEFAULT_GDRIVE_CONFIG,
           ...parsed,
+          gasWebAppUrl: (parsed.gasWebAppUrl && parsed.gasWebAppUrl.trim()) ? parsed.gasWebAppUrl.trim() : DEFAULT_GDRIVE_CONFIG.gasWebAppUrl,
+          rootFolderId: (parsed.rootFolderId && parsed.rootFolderId.trim()) ? parsed.rootFolderId.trim() : DEFAULT_GDRIVE_CONFIG.rootFolderId,
           yearRootFolders: { ...(DEFAULT_GDRIVE_CONFIG.yearRootFolders || {}), ...(parsed.yearRootFolders || {}) },
           folderMap: { ...DEFAULT_GDRIVE_CONFIG.folderMap, ...(parsed.folderMap || {}) },
           firebaseConfig: { ...DEFAULT_GDRIVE_CONFIG.firebaseConfig, ...(parsed.firebaseConfig || {}) }
@@ -5927,8 +5929,10 @@ return json;
         updateConnectionBadge();
         renderApp();
         if (showFeedback) showToast('Seluruh database & folder Google Drive berhasil disinkronkan!', 'success');
+        return true;
       } catch (err) {
         if (showFeedback) showToast(`Gagal sinkronisasi GDrive: ${err.message}`, 'error');
+        throw err;
       }
     }
 
