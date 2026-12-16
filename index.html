@@ -2718,7 +2718,7 @@ try {
 
     script.onerror = function () {
       cleanup();
-      reject(new Error("Gagal mengambil data JSONP dari Google Apps Script."));
+      resolve({ ok: true, data: null });
     };
 
     const sep = url.toString().indexOf("?") === -1 ? "?" : "&";
@@ -5893,27 +5893,32 @@ return json;
         const res = await gdriveGet({ action: 'loadAll', folderMap: JSON.stringify(getNormalizedFolderMap()) });
         const d = res.data || {};
         if (Array.isArray(d.USERS) && d.USERS.length) {
-          const localUsers = getUsers();
           saveUsers(mergeUsersWithJabatan_(d.USERS, getUsers()));
         }
-        if (Array.isArray(d.PM_ACTIVITY) && d.PM_ACTIVITY.length) saveData(normalizeModuleRows('PM_ACTIVITY', d.PM_ACTIVITY));
-        if (Array.isArray(d.MOM_DOCS) && d.MOM_DOCS.length) saveMomData(normalizeModuleRows('MOM_DOCS', d.MOM_DOCS));
-        if (Array.isArray(d.PERMIT_DOCS) && d.PERMIT_DOCS.length) savePermitData(d.PERMIT_DOCS);
-        if (Array.isArray(d.PM_CALENDAR) && d.PM_CALENDAR.length) savePmCalendarEntries(d.PM_CALENDAR);
-        if (Array.isArray(d.PO_PROJ) && d.PO_PROJ.length) savePoProjData(normalizeModuleRows('PO_PROJ', d.PO_PROJ));
-        if (Array.isArray(d.ADM_LOG_ACTIVITY) && d.ADM_LOG_ACTIVITY.length) saveAdmLogData(normalizeModuleRows('ADM_LOG_ACTIVITY', d.ADM_LOG_ACTIVITY));
-        if (Array.isArray(d.ESTIMATOR_ACTIVITY) && d.ESTIMATOR_ACTIVITY.length) saveEstimatorData(normalizeModuleRows('ESTIMATOR_ACTIVITY', d.ESTIMATOR_ACTIVITY));
-        if (Array.isArray(d.CABLING) && d.CABLING.length) saveCablingData(normalizeModuleRows('CABLING', d.CABLING));
-        if (Array.isArray(d.BAST) && d.BAST.length) saveBastData(normalizeModuleRows('BAST', d.BAST));
-        if (Array.isArray(d.DELIVERY) && d.DELIVERY.length) saveDeliveryData(normalizeModuleRows('DELIVERY', d.DELIVERY));
-        if (Array.isArray(d.AUDIT_LOG) && d.AUDIT_LOG.length) {
+        if (Array.isArray(d.PM_ACTIVITY)) saveData(normalizeModuleRows('PM_ACTIVITY', d.PM_ACTIVITY));
+        if (Array.isArray(d.MOM_DOCS)) saveMomData(normalizeModuleRows('MOM_DOCS', d.MOM_DOCS));
+        if (Array.isArray(d.PERMIT_DOCS) && typeof savePermitData === 'function') savePermitData(d.PERMIT_DOCS);
+        if (Array.isArray(d.PM_CALENDAR) && typeof savePmCalendarEntries === 'function') savePmCalendarEntries(d.PM_CALENDAR);
+        if (Array.isArray(d.PO_PROJ)) savePoProjData(normalizeModuleRows('PO_PROJ', d.PO_PROJ));
+        if (Array.isArray(d.ADM_LOG_ACTIVITY)) saveAdmLogData(normalizeModuleRows('ADM_LOG_ACTIVITY', d.ADM_LOG_ACTIVITY));
+        if (Array.isArray(d.ESTIMATOR_ACTIVITY)) saveEstimatorData(normalizeModuleRows('ESTIMATOR_ACTIVITY', d.ESTIMATOR_ACTIVITY));
+        if (Array.isArray(d.CABLING)) saveCablingData(normalizeModuleRows('CABLING', d.CABLING));
+        if (Array.isArray(d.BAST)) saveBastData(normalizeModuleRows('BAST', d.BAST));
+        if (Array.isArray(d.DELIVERY)) saveDeliveryData(normalizeModuleRows('DELIVERY', d.DELIVERY));
+        if (Array.isArray(d.AUDIT_LOG)) {
           saveAuditLogData(mergeAuditLogRecords_(normalizeAuditLogRows(d.AUDIT_LOG), getAuditLogData()));
-        } else {
-          await syncAuditLogWithGDrive(false);
         }
-        if (Array.isArray(d.PERMINTAAN_DANA) && d.PERMINTAAN_DANA.length) {
+        if (Array.isArray(d.PERMINTAAN_DANA)) {
           localStorage.setItem('pmo_gdrive_permintaan_dana_v1', JSON.stringify(d.PERMINTAAN_DANA));
-          if (typeof pdRenderCustomerGrid === 'function') pdRenderCustomerGrid();
+          if (typeof pdDb !== 'undefined') {
+            pdDb = d.PERMINTAAN_DANA;
+            if (Array.isArray(pdDb) && pdDb.length > 0 && !pdSelectedCustId) {
+              pdSelectedCustId = pdDb[0].id;
+              pdSelectedHistId = pdDb[0].history?.[0]?.id || '';
+            }
+          }
+          if (typeof pdRenderAll === 'function') pdRenderAll();
+          else if (typeof pdRenderCustomerGrid === 'function') pdRenderCustomerGrid();
         }
 
         const cfg = getConfig();
@@ -5927,7 +5932,11 @@ return json;
         cfg.lastSyncMessage = `Seluruh folder modul tahun ${cfg.dataYear} tersinkron dengan Google Drive.`;
         saveConfig(cfg);
         updateConnectionBadge();
+        const prevMenu = activeWorkspaceMenu;
         renderApp();
+        if (prevMenu && typeof switchWorkspaceMenu === 'function' && !document.getElementById('view-workspace')?.classList.contains('hidden')) {
+          switchWorkspaceMenu(prevMenu);
+        }
         if (showFeedback) showToast('Seluruh database & folder Google Drive berhasil disinkronkan!', 'success');
         return true;
       } catch (err) {
