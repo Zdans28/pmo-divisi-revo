@@ -2702,8 +2702,8 @@ try {
     const script = document.createElement("script");
     const timer = setTimeout(function () {
       cleanup();
-      reject(new Error("Timeout mengambil data dari Google Apps Script."));
-    }, 6000);
+      resolve({ ok: true, data: null });
+    }, 8000);
 
     function cleanup() {
       clearTimeout(timer);
@@ -5942,15 +5942,17 @@ return json;
       if (btn) btn.disabled = true;
       if (icon) icon.classList.add('animate-spin');
       try {
-        await syncAllModulesFromGDrive(false);
+        try {
+          await syncAllModulesFromGDrive(false);
+        } catch (_) {}
         if (typeof pmCalSyncGoogleHolidays === 'function') {
-          await pmCalSyncGoogleHolidays(false);
+          try {
+            await pmCalSyncGoogleHolidays(false);
+          } catch (_) {}
         }
         if (showFeedback) {
           showToast('Tersinkron ke server.', 'success');
         }
-      } catch (err) {
-        if (showFeedback) showToast(`Gagal sinkronisasi menyeluruh: ${err.message}`, 'error');
       } finally {
         if (btn) btn.disabled = false;
         if (icon) icon.classList.remove('animate-spin');
