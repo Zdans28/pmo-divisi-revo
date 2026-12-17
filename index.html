@@ -2817,7 +2817,7 @@ return json;
             ...payloadObj
           };
         })())
-      }), 8000, 'Simpan ke Server');
+      }), 15000, 'Simpan ke Server');
       const json = await res.json();
       if (!json || !json.ok) {
         throw new Error((json && json.error) || 'Gagal menyimpan data ke Server.');
@@ -3467,19 +3467,34 @@ return json;
 
       let matchResult = findMatchingUser_();
 
-      if (isGDriveConfigured() && !matchResult.user) {
-        if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Sinkronisasi Akun'; }
+      if (isGDriveConfigured()) {
+        if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Sinkronisasi Akun...'; }
         try {
-          const res = await withTimeout_(pullModuleFromGDrive('USERS'), 8000, 'Sinkronisasi akun');
+          const res = await withTimeout_(pullModuleFromGDrive('USERS'), 12000, 'Sinkronisasi akun');
           if (Array.isArray(res.data) && res.data.length) {
-            saveUsers(mergeUsersWithJabatan_(res.data, getUsers()));
+            const mergedUsers = mergeUsersWithJabatan_(res.data, getUsers()).map(mu => {
+              const rem = res.data.find(ru =>
+                (mu.email && ru.email && String(mu.email).trim().toLowerCase() === String(ru.email).trim().toLowerCase()) ||
+                (mu.id && ru.id && String(mu.id) === String(ru.id))
+              );
+              if (!rem) return mu;
+              return {
+                ...mu,
+                name: rem.name || mu.name,
+                email: rem.email || mu.email,
+                pin: String(rem.pin || mu.pin || '').replace(/\.0$/, '').trim(),
+                role: rem.role || mu.role,
+                status: rem.status || mu.status
+              };
+            });
+            saveUsers(mergedUsers);
           }
           matchResult = findMatchingUser_();
 
-          // Jika masih belum ketemu di cache lokal/sheet, coba push akun lokal yang cocok & pull ulang sekali lagi (tetap < 20 dtk)
+          // Jika user baru dibuat/di-ACC di perangkat ini tapi belum ada di remote, push ke DB lalu tarik ulang
           if (!matchResult.user && matchResult.byEmail) {
-            await withTimeout_(writeModuleToDB('USERS', getUsers(), true), 7000, 'Sinkronisasi DB');
-            const res2 = await withTimeout_(pullModuleFromGDrive('USERS'), 7000, 'Sinkronisasi akun');
+            await withTimeout_(writeModuleToDB('USERS', getUsers(), true), 12000, 'Sinkronisasi DB');
+            const res2 = await withTimeout_(pullModuleFromGDrive('USERS'), 12000, 'Sinkronisasi akun');
             if (Array.isArray(res2.data) && res2.data.length) {
               saveUsers(mergeUsersWithJabatan_(res2.data, getUsers()));
             }
@@ -3746,6 +3761,7 @@ return json;
       }
       try {
         await writeModuleToDB('USERS', users, false);
+        await emitFirebaseUpdateTrigger_('USERS');
         showToast(`${successLabel} & tersinkron ke DB GDrive.`, 'success');
       } catch (err) {
         showToast(`${successLabel}, tetapi gagal push ke DB GDrive: ${err.message}`, 'warning');
@@ -3879,35 +3895,61 @@ return json;
       showToast(`Akun ${target.name} dihapus.`, 'info');
     }
 
-    function handleAdminCreateUser(e) {
+    async function handleAdminCreateUser(e) {
       e.preventDefault();
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      const prevText = submitBtn ? submitBtn.textContent : '';
       const name = document.getElementById('adm-new-name').value.trim();
       const email = document.getElementById('adm-new-email').value.trim();
-      const pin = document.getElementById('adm-new-pin').value.trim();
+      const pin = String(document.getElementById('adm-new-pin').value || '').trim();
       const jabatan = normalizeJabatan_(document.getElementById('adm-new-jabatan').value, 'PM');
       const role = document.getElementById('adm-new-role').value === 'Admin' ? 'Admin' : 'Member';
-      const users = getUsers();
-      if (users.some(u => u.email.toLowerCase() === email.toLowerCase())) {
-        showToast('Email tersebut sudah terdaftar.', 'error');
-        return;
+
+      if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Menyimpan...'; }
+      try {
+        let users = getUsers();
+        if (isGDriveConfigured()) {
+          try {
+            const latest = await pullModuleFromGDrive('USERS');
+            if (Array.isArray(latest.data) && latest.data.length) {
+              users = mergeUsersWithJabatan_(latest.data, users);
+            }
+          } catch (_) {}
+        }
+
+        if (users.some(u => String(u.email || '').trim().toLowerCase() === email.toLowerCase())) {
+          showToast('Email tersebut sudah terdaftar.', 'error');
+          return;
+        }
+
+        users.push({
+          id: 'USR-' + String(Date.now()).slice(-5),
+          name, email, pin, role, jabatan,
+          status: 'Active',
+          isOnline: false,
+          lastLoginAt: '-',
+          lastSeenAt: 0
+        });
+        saveUsers(users);
+        document.getElementById('adm-new-name').value = '';
+        document.getElementById('adm-new-email').value = '';
+        document.getElementById('adm-new-pin').value = '';
+        closeAdminCreateUserModal();
+        renderAdminView();
+        recordAuditActivity('PANEL ADMIN', 'Buat Akun', `Membuat akun ${name} (${email}, ${jabatan} • ${role})`);
+
+        if (isGDriveConfigured()) {
+          await writeModuleToDB('USERS', users, false);
+          await emitFirebaseUpdateTrigger_('USERS');
+          showToast(`Akun ${name} (${jabatan} • ${role}) dibuat & tersinkron ke server.`, 'success');
+        } else {
+          showToast(`Akun ${name} (${jabatan} • ${role}) berhasil dibuat (mode lokal).`, 'success');
+        }
+      } catch (err) {
+        showToast(`Akun tersimpan lokal, tapi gagal sync ke server: ${err.message}`, 'warning');
+      } finally {
+        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = prevText || 'Simpan Akun'; }
       }
-      users.push({
-        id: 'USR-' + String(Date.now()).slice(-5),
-        name, email, pin, role, jabatan,
-        status: 'Active',
-        isOnline: false,
-        lastLoginAt: '-',
-        lastSeenAt: 0
-      });
-      saveUsers(users);
-      document.getElementById('adm-new-name').value = '';
-      document.getElementById('adm-new-email').value = '';
-      document.getElementById('adm-new-pin').value = '';
-      closeAdminCreateUserModal();
-      renderAdminView();
-      recordAuditActivity('PANEL ADMIN', 'Buat Akun', `Membuat akun ${name} (${email}, ${jabatan} • ${role})`);
-      pushModuleToGDrive('USERS', users, true);
-      showToast(`Akun ${name} (${jabatan} • ${role}) berhasil dibuat.`, 'success');
     }
 
     /* ========================================================================
