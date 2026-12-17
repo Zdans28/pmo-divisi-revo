@@ -2802,27 +2802,75 @@ return json;
     async function gdrivePost(payloadObj) {
       const cfg = getConfig();
       if (!isGDriveConfigured()) throw new Error('Web App URL Apps Script belum diatur oleh Admin.');
-      const res = await withTimeout_(fetch(cfg.gasWebAppUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify((() => {
-          const targetYr = String(payloadObj.year || cfg.dataYear || '2026').trim();
-          const targetMod = String(payloadObj.module || '').trim();
-          return {
-            year: targetYr,
-            yearFolderId: getActiveYearFolderId_(targetYr),
-            yearPath: targetMod ? getYearRelativeFolderPath_(targetMod, targetYr) : targetYr,
-            rootFolderId: extractDriveFolderId(cfg.rootFolderId),
-            folderMap: getNormalizedFolderMap(),
-            ...payloadObj
+      const targetYr = String(payloadObj.year || cfg.dataYear || '2026').trim();
+      const targetMod = String(payloadObj.module || '').trim();
+      const enrichedPayload = {
+        year: targetYr,
+        yearFolderId: getActiveYearFolderId_(targetYr),
+        yearPath: targetMod ? getYearRelativeFolderPath_(targetMod, targetYr) : targetYr,
+        rootFolderId: extractDriveFolderId(cfg.rootFolderId),
+        folderMap: getNormalizedFolderMap(),
+        ...payloadObj
+      };
+
+      try {
+        const res = await withTimeout_(fetch(cfg.gasWebAppUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(enrichedPayload)
+        }), 15000, 'Simpan ke Server');
+        const json = await res.json();
+        if (!json || !json.ok) {
+          throw new Error((json && json.error) || 'Gagal menyimpan data ke Server.');
+        }
+        return json;
+      } catch (postErr) {
+        // Fallback ke GET JSONP jika payload muat di query string (misal save/create/update USERS)
+        const serialized = JSON.stringify(enrichedPayload);
+        if (serialized.length > 6500) {
+          throw postErr;
+        }
+        const getUrl = new URL(cfg.gasWebAppUrl);
+        getUrl.searchParams.set('action', String(enrichedPayload.action || 'save'));
+        getUrl.searchParams.set('module', targetMod);
+        getUrl.searchParams.set('year', targetYr);
+        getUrl.searchParams.set('payload', serialized);
+        getUrl.searchParams.set('_t', String(Date.now()));
+
+        const jsonpRes = await new Promise(function (resolve, reject) {
+          const cbName = "__pmoGdrivePostCb_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
+          const script = document.createElement("script");
+          const timer = setTimeout(function () {
+            cleanup();
+            reject(postErr);
+          }, 15000);
+
+          function cleanup() {
+            clearTimeout(timer);
+            try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
+            if (script && script.parentNode) script.parentNode.removeChild(script);
+          }
+
+          window[cbName] = function (data) {
+            cleanup();
+            resolve(data);
           };
-        })())
-      }), 15000, 'Simpan ke Server');
-      const json = await res.json();
-      if (!json || !json.ok) {
-        throw new Error((json && json.error) || 'Gagal menyimpan data ke Server.');
+
+          script.onerror = function () {
+            cleanup();
+            reject(postErr);
+          };
+
+          const sep = getUrl.toString().indexOf("?") === -1 ? "?" : "&";
+          script.src = getUrl.toString() + sep + "callback=" + encodeURIComponent(cbName);
+          document.body.appendChild(script);
+        });
+
+        if (!jsonpRes || !jsonpRes.ok) {
+          throw new Error((jsonpRes && jsonpRes.error) || postErr.message || 'Gagal menyimpan data ke Server.');
+        }
+        return jsonpRes;
       }
-      return json;
     }
 
     function pickSheetVal_(row, keys, fallback = '') {
@@ -3459,7 +3507,8 @@ return json;
       const prevBtnText = submitBtn ? submitBtn.textContent : '';
 
       const findMatchingUser_ = () => {
-        const byEmail = getUsers().find(u => String(u.email || '').trim().toLowerCase() === email.toLowerCase());
+        const allU = getUsers();
+        const byEmail = allU.find(u => String(u.email || '').trim().toLowerCase() === email.toLowerCase());
         if (!byEmail) return { byEmail: null, user: null };
         const storedPin = String(byEmail.pin ?? '').replace(/\.0$/, '').trim();
         return { byEmail, user: storedPin === pin ? byEmail : null };
