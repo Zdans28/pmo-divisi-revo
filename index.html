@@ -3550,6 +3550,18 @@ return json;
             matchResult = findMatchingUser_();
           }
         } catch (_) {
+          // Jika jaringan/JSONP lambat atau gagal, coba muat via fetch langsung tanpa JSONP
+          try {
+            const directUrl = `${getConfig().gasWebAppUrl}?action=read&module=USERS&year=${encodeURIComponent(getConfig().dataYear || '2026')}&_t=${Date.now()}`;
+            const rDir = await fetch(directUrl, { cache: 'no-store', redirect: 'follow' });
+            const jDir = await rDir.json();
+            const rawArr = Array.isArray(jDir?.data) ? jDir.data : (Array.isArray(jDir?.users) ? jDir.users : []);
+            if (rawArr.length) {
+              const normArr = rawArr.map(normalizeRemoteUserItem_).filter(Boolean);
+              if (normArr.length) saveUsers(mergeUsersWithJabatan_(normArr, getUsers()));
+              matchResult = findMatchingUser_();
+            }
+          } catch (__) {}
         } finally {
           if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = prevBtnText || 'Masuk ke PMO DIVISI'; }
         }
