@@ -2698,7 +2698,7 @@
         role,
         jabatan,
         status,
-        isOnline: Boolean(u.isOnline),
+        isOnline: String(u.isOnline).toLowerCase() === 'true',
         lastLoginAt: pickSheetVal_(u, ['lastLoginAt', 'Login Terakhir'], '-'),
         lastSeenAt: Number(u.lastSeenAt) || 0
       };
@@ -3437,16 +3437,23 @@ return json;
       return user && String(user.role || '').toLowerCase() === 'admin';
     }
 
+    // Kirim perubahan SATU akun; balasan server menjadi daftar akun terbaru
+    async function userAction_(payload, notify = true) {
+      const res = await gdrivePost({ module: 'USERS', ...payload });
+      if (!Array.isArray(res.users)) throw new Error('Apps Script belum diperbarui (deploy versi baru).');
+      saveUsers(res.users.map(normalizeRemoteUserItem_).filter(Boolean));
+      if (notify) await emitFirebaseUpdateTrigger_('USERS');
+    }
+
     function markUserOnlineState(email, onlineFlag) {
       const users = getUsers();
-      const idx = users.findIndex(u => u.email.toLowerCase() === String(email || '').toLowerCase());
-      if (idx === -1) return;
-      users[idx].isOnline = onlineFlag;
-      users[idx].lastSeenAt = onlineFlag ? Date.now() : 0;
-      if (onlineFlag) users[idx].lastLoginAt = nowTimestamp();
-
+      const u = users.find(x => String(x.email || '').toLowerCase() === String(email || '').toLowerCase());
+      if (!u) return;
+      const patch = { isOnline: onlineFlag, lastSeenAt: onlineFlag ? Date.now() : 0 };
+      if (onlineFlag) patch.lastLoginAt = nowTimestamp();
+      Object.assign(u, patch);
       saveUsers(users);
-      pushModuleToGDrive('USERS', users, true);
+      if (isGDriveConfigured()) userAction_({ action: 'userPatch', email: u.email, patch }, false).catch(() => {});
     }
 
     function renderApp() {
@@ -3514,58 +3521,19 @@ return json;
         return { byEmail, user: storedPin === pin ? byEmail : null };
       };
 
-      let matchResult = findMatchingUser_();
-
+      let serverError = '';
       if (isGDriveConfigured()) {
         if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Sinkronisasi Akun...'; }
         try {
-          const res = await withTimeout_(pullModuleFromGDrive('USERS'), 12000, 'Sinkronisasi akun');
-          if (Array.isArray(res.data) && res.data.length) {
-            const mergedUsers = mergeUsersWithJabatan_(res.data, getUsers()).map(mu => {
-              const rem = res.data.find(ru =>
-                (mu.email && ru.email && String(mu.email).trim().toLowerCase() === String(ru.email).trim().toLowerCase()) ||
-                (mu.id && ru.id && String(mu.id) === String(ru.id))
-              );
-              if (!rem) return mu;
-              return {
-                ...mu,
-                name: rem.name || mu.name,
-                email: rem.email || mu.email,
-                pin: String(rem.pin || mu.pin || '').replace(/\.0$/, '').trim(),
-                role: rem.role || mu.role,
-                status: rem.status || mu.status
-              };
-            });
-            saveUsers(mergedUsers);
-          }
-          matchResult = findMatchingUser_();
-
-          // Jika user baru dibuat/di-ACC di perangkat ini tapi belum ada di remote, push ke DB lalu tarik ulang
-          if (!matchResult.user && matchResult.byEmail) {
-            await withTimeout_(writeModuleToDB('USERS', getUsers(), true), 12000, 'Sinkronisasi DB');
-            const res2 = await withTimeout_(pullModuleFromGDrive('USERS'), 12000, 'Sinkronisasi akun');
-            if (Array.isArray(res2.data) && res2.data.length) {
-              saveUsers(mergeUsersWithJabatan_(res2.data, getUsers()));
-            }
-            matchResult = findMatchingUser_();
-          }
-        } catch (_) {
-          // Jika jaringan/JSONP lambat atau gagal, coba muat via fetch langsung tanpa JSONP
-          try {
-            const directUrl = `${getConfig().gasWebAppUrl}?action=read&module=USERS&year=${encodeURIComponent(getConfig().dataYear || '2026')}&_t=${Date.now()}`;
-            const rDir = await fetch(directUrl, { cache: 'no-store', redirect: 'follow' });
-            const jDir = await rDir.json();
-            const rawArr = Array.isArray(jDir?.data) ? jDir.data : (Array.isArray(jDir?.users) ? jDir.users : []);
-            if (rawArr.length) {
-              const normArr = rawArr.map(normalizeRemoteUserItem_).filter(Boolean);
-              if (normArr.length) saveUsers(mergeUsersWithJabatan_(normArr, getUsers()));
-              matchResult = findMatchingUser_();
-            }
-          } catch (__) {}
+          const res = await withTimeout_(pullModuleFromGDrive('USERS'), 30000, 'Sinkronisasi akun');
+          if (Array.isArray(res.data) && res.data.length) saveUsers(res.data);
+        } catch (err) {
+          serverError = err.message;
         } finally {
           if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = prevBtnText || 'Masuk ke PMO DIVISI'; }
         }
       }
+      const matchResult = findMatchingUser_();
 
       const { byEmail: matchedByEmail, user } = matchResult;
 
@@ -3573,7 +3541,7 @@ return json;
         showToast(
           matchedByEmail
             ? 'PIN tidak sesuai dengan akun yang tersimpan.'
-            : 'Email belum terdaftar atau belum tersinkron ke Server.',
+            : serverError ? `Gagal terhubung ke Server: ${serverError}` : 'Email belum terdaftar di Server.',
           'error'
         );
         return;
@@ -3649,29 +3617,28 @@ return json;
         }
 
         const newUser = {
-          id: 'USR-' + String(Date.now()).slice(-5),
+          id: 'USR-' + Date.now(),
           name, email, pin, role, jabatan,
           status: 'Pending',
           isOnline: true,
           lastLoginAt: nowTimestamp(),
           lastSeenAt: Date.now()
         };
-        users.push(newUser);
-        saveUsers(users);
+        if (isGDriveConfigured()) {
+          try {
+            await userAction_({ action: 'userAdd', user: newUser });
+          } catch (err) {
+            showToast(`Pendaftaran GAGAL terkirim: ${err.message}. Silakan coba lagi.`, 'error');
+            return;
+          }
+        } else {
+          users.push(newUser);
+          saveUsers(users);
+        }
         setSessionEmail(newUser.email);
         document.getElementById('form-register').reset();
         renderApp();
-
-        if (isGDriveConfigured()) {
-          try {
-            await withTimeout_(writeModuleToDB('USERS', users, true), 9000, 'Kirim pendaftaran');
-            showToast('Pendaftaran terkirim ke Server sebagai Member (Pending). Menunggu ACC Admin.', 'info');
-          } catch (_) {
-            showToast('Pendaftaran tersimpan di perangkat ini; sinkronisasi Server akan dicoba ulang.', 'warning');
-          }
-        } else {
-          showToast('Pendaftaran terkirim sebagai Member (Pending)! Menunggu ACC Admin.', 'info');
-        }
+        showToast('Pendaftaran terkirim sebagai Member (Pending). Menunggu ACC Admin.', 'info');
       } finally {
         if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = prevText || 'Ajukan Pendaftaran'; }
       }
@@ -3815,18 +3782,16 @@ return json;
       }).join('');
     }
 
-    async function syncUsersChangeToGDrive_(users, successLabel) {
-      if (!isGDriveConfigured()) {
-        showToast(`${successLabel} (mode lokal — hubungkan Web App URL di Pengaturan Database GDrive untuk push ke DB).`, 'info');
-        return;
-      }
+    async function syncUsersChangeToGDrive_(user, patch, successLabel) {
+      if (!isGDriveConfigured()) { showToast(`${successLabel} (mode lokal).`, 'info'); return; }
       try {
-        await writeModuleToDB('USERS', users, false);
-        await emitFirebaseUpdateTrigger_('USERS');
-        showToast(`${successLabel} & tersinkron ke DB GDrive.`, 'success');
+        await userAction_({ action: 'userPatch', email: user.email, patch });
+        showToast(`${successLabel} & tersimpan di Server.`, 'success');
       } catch (err) {
-        showToast(`${successLabel}, tetapi gagal push ke DB GDrive: ${err.message}`, 'warning');
+        showToast(`${successLabel} GAGAL di Server: ${err.message}`, 'error');
+        await syncUsersFromGDrive(false);
       }
+      renderAdminView();
     }
 
     function updateUserRole(id, newRole) {
@@ -3837,7 +3802,7 @@ return json;
       saveUsers(users);
       recordAuditActivity('PANEL ADMIN', 'Ubah Role', `Role ${users[idx].name} diubah menjadi ${users[idx].role}`);
       renderAdminView();
-      syncUsersChangeToGDrive_(users, `Role ${users[idx].name} diubah menjadi ${users[idx].role}`);
+      syncUsersChangeToGDrive_(users[idx], { role: users[idx].role }, `Role ${users[idx].name} diubah menjadi ${users[idx].role}`);
     }
 
     function updateUserStatus(id, newStatus) {
@@ -3848,7 +3813,7 @@ return json;
       saveUsers(users);
       recordAuditActivity('PANEL ADMIN', 'Ubah Status Akun', `Status akun ${users[idx].name} diubah menjadi ${newStatus}`);
       renderAdminView();
-      syncUsersChangeToGDrive_(users, `Status akun ${users[idx].name}: ${newStatus}`);
+      syncUsersChangeToGDrive_(users[idx], { status: newStatus }, `Status akun ${users[idx].name}: ${newStatus}`);
     }
 
     function openAdminCreateUserModal() { document.getElementById('modal-admin-create-user').classList.remove('hidden'); }
@@ -3884,7 +3849,7 @@ return json;
         const rawJab = String(u.jabatan || '').trim();
         const ovById = u.id ? overrides['id:' + String(u.id).toLowerCase()] : null;
         const ovByEmail = u.email ? overrides['email:' + String(u.email).toLowerCase()] : null;
-        const ov = ovById || ovByEmail || null;
+        const ov = null; // jabatan mengikuti server
 
         const matchedLocal = localArr.find(lu =>
           (u.id && lu.id === u.id) ||
@@ -3909,20 +3874,8 @@ return json;
         };
       });
 
-      localArr.forEach(lu => {
-        if (!lu || !lu.email) return;
-        const exists = merged.some(m => String(m.email || '').trim().toLowerCase() === String(lu.email).trim().toLowerCase());
-        if (!exists) {
-          merged.push({
-            ...lu,
-            pin: String(lu.pin ?? '').replace(/\.0$/, '').trim(),
-            role: String(lu.role || '').toLowerCase() === 'admin' ? 'Admin' : 'Member',
-            jabatan: normalizeJabatan_(lu.jabatan, 'PM')
-          });
-        }
-      });
-
-      return merged;
+      // Server adalah sumber data: akun yang hanya ada di perangkat tidak ditambahkan lagi
+      return merged.length ? merged : localArr;
     }
 
     async function updateUserJabatan(id, newJabatan) {
@@ -3937,7 +3890,7 @@ return json;
       saveUsers(users);
       recordAuditActivity('PANEL ADMIN', 'Ubah Jabatan', `Jabatan ${users[idx].name} diubah menjadi ${cleanJab}`);
       renderAdminView();
-      await syncUsersChangeToGDrive_(users, `Jabatan ${users[idx].name} diubah menjadi ${cleanJab}`);
+      await syncUsersChangeToGDrive_(users[idx], { jabatan: cleanJab }, `Jabatan ${users[idx].name} diubah menjadi ${cleanJab}`);
     }
 
     function deleteUserAccount(id) {
@@ -3952,8 +3905,10 @@ return json;
       saveUsers(rem);
       renderAdminView();
       recordAuditActivity('PANEL ADMIN', 'Hapus Akun', `Menghapus akun ${target.name} (${target.email})`);
-      pushModuleToGDrive('USERS', rem, true);
-      showToast(`Akun ${target.name} dihapus.`, 'info');
+      if (!isGDriveConfigured()) { showToast(`Akun ${target.name} dihapus.`, 'info'); return; }
+      userAction_({ action: 'userDelete', email: target.email })
+        .then(() => showToast(`Akun ${target.name} dihapus.`, 'info'))
+        .catch(err => showToast(`Gagal hapus di Server: ${err.message}`, 'error'));
     }
 
     async function handleAdminCreateUser(e) {
@@ -3983,31 +3938,16 @@ return json;
           return;
         }
 
-        users.push({
-          id: 'USR-' + String(Date.now()).slice(-5),
-          name, email, pin, role, jabatan,
-          status: 'Active',
-          isOnline: false,
-          lastLoginAt: '-',
-          lastSeenAt: 0
-        });
-        saveUsers(users);
-        document.getElementById('adm-new-name').value = '';
-        document.getElementById('adm-new-email').value = '';
-        document.getElementById('adm-new-pin').value = '';
+        const newUser = { id: 'USR-' + Date.now(), name, email, pin, role, jabatan, status: 'Active', isOnline: false, lastLoginAt: '-', lastSeenAt: 0 };
+        if (isGDriveConfigured()) await userAction_({ action: 'userAdd', user: newUser, byAdmin: true });
+        else { users.push(newUser); saveUsers(users); }
+        ['adm-new-name', 'adm-new-email', 'adm-new-pin'].forEach(f => { document.getElementById(f).value = ''; });
         closeAdminCreateUserModal();
         renderAdminView();
         recordAuditActivity('PANEL ADMIN', 'Buat Akun', `Membuat akun ${name} (${email}, ${jabatan} • ${role})`);
-
-        if (isGDriveConfigured()) {
-          await writeModuleToDB('USERS', users, false);
-          await emitFirebaseUpdateTrigger_('USERS');
-          showToast(`Akun ${name} (${jabatan} • ${role}) dibuat & tersinkron ke server.`, 'success');
-        } else {
-          showToast(`Akun ${name} (${jabatan} • ${role}) berhasil dibuat (mode lokal).`, 'success');
-        }
+        showToast(`Akun ${name} (${jabatan} • ${role}) berhasil dibuat.`, 'success');
       } catch (err) {
-        showToast(`Akun tersimpan lokal, tapi gagal sync ke server: ${err.message}`, 'warning');
+        showToast(`Akun GAGAL dibuat: ${err.message}`, 'error');
       } finally {
         if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = prevText || 'Simpan Akun'; }
       }
@@ -6383,7 +6323,6 @@ return json;
       applyGDriveConfigForm();
       try {
         await gdrivePost({ action: 'initFolders' });
-        await pushModuleToGDrive('USERS', getUsers(), true);
         await pushModuleToGDrive('PM_ACTIVITY', getData(), true);
         await pushModuleToGDrive('MOM_DOCS', getMomData(), true);
         await pushModuleToGDrive('PO_PROJ', getPoProjData(), true);
