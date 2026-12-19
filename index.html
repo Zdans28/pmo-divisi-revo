@@ -5611,9 +5611,12 @@ return json;
       const yr = cfg.dataYear || '2026';
       const connected = isGDriveConfigured();
       const statusText = connected ? `Tersinkron ke Server (Tahun ${yr})` : `Mode Lokal • Tahun ${yr}`;
-      document.getElementById('ws-sync-label').textContent = `Direction. Balance. Excellence. • ${statusText}`;
-      document.getElementById('ws-last-sync-time').textContent = cfg.lastSyncAt ? `(${cfg.lastSyncAt})` : '';
-      document.getElementById('pm-header-year').textContent = yr;
+      const _lblSync = document.getElementById('ws-sync-label');
+      if (_lblSync) _lblSync.textContent = `Direction. Balance. Excellence. • ${statusText}`;
+      const _lblLast = document.getElementById('ws-last-sync-time');
+      if (_lblLast) _lblLast.textContent = cfg.lastSyncAt ? `(${cfg.lastSyncAt})` : '';
+      const _lblYear = document.getElementById('pm-header-year');
+      if (_lblYear) _lblYear.textContent = yr;
 
       const fMap = cfg.folderMap || {};
       const bastBtn = document.getElementById('btn-open-bast-gdrive');
