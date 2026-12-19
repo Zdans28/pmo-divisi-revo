@@ -57,15 +57,6 @@
 
   <input type="file" id="logo-upload-input" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="hidden" onchange="handleLogoUpload(event)" />
   <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none"></div>
-  <!-- PANEL NOTIFIKASI APPROVAL CALENDAR CABLING -->
-  <div id="notif-panel" class="hidden fixed right-5 top-16 z-50 w-[22rem] max-w-[calc(100vw-2rem)] rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden">
-    <div class="flex items-center justify-between gap-2 px-4 py-3 border-b border-slate-100 bg-slate-50">
-      <span class="text-xs font-extrabold uppercase text-slate-800">Notifikasi</span>
-      <button type="button" onclick="markAllNotifRead_()" class="text-[11px] font-semibold text-red-600 hover:text-red-700 cursor-pointer">Tandai semua dibaca</button>
-    </div>
-    <div id="notif-list" class="max-h-96 overflow-y-auto divide-y divide-slate-100"></div>
-  </div>
-
 
   <!-- OVERLAY LOADING TENGAH DENGAN BACKDROP BLUR UNTUK SYNC MANUAL -->
   <div id="manual-sync-overlay" class="hidden fixed inset-0 z-50 bg-slate-900/25 backdrop-blur-[2px] flex items-center justify-center p-4 transition-opacity" role="status" aria-live="polite">
@@ -368,7 +359,7 @@
       </span>
       <h2 id="waiting-title" class="text-xl font-bold text-slate-900 mb-2">Menunggu Verifikasi Admin</h2>
       <p id="waiting-desc" class="text-sm text-slate-500 leading-relaxed mb-6">
-        Akun Anda sedang menunggu persetujuan &amp; penetapan role dari Admin PMO PORTAL.
+        Akun Anda sedang menunggu persetujuan &amp; penetapan role dari Admin PMO DIVISI.
       </p>
 
       <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-left space-y-2.5 mb-6 text-sm">
@@ -503,7 +494,7 @@
           <span class="text-[9px] font-extrabold tracking-[0.14em] text-[#0F2C4C] uppercase mt-0.5 leading-none">PT REVO SOLUSINDO</span>
         </div>
         <div class="border-l border-slate-200 pl-4">
-          <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">PMO PORTAL — Panel Admin</h1>
+          <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">PMO DIVISI — Panel Admin</h1>
           <p class="text-xs text-slate-500 font-medium">Monitoring Tim Online &amp; Manajemen Role (Member / Admin)</p>
         </div>
       </div>
@@ -642,7 +633,7 @@
   </div>
 
   <!-- =========================================================
-       VIEW 4: WORKSPACE UTAMA PMO PORTAL
+       VIEW 4: WORKSPACE UTAMA PMO DIVISI
   ========================================================== -->
   <div id="view-workspace" class="hidden flex-1 flex flex-col md:flex-row min-h-screen bg-white">
     <aside class="clean-sidebar w-full md:w-64 shrink-0 md:fixed md:top-0 md:left-0 md:bottom-0 md:w-64 md:h-screen md:overflow-y-auto overflow-x-hidden flex flex-col justify-between p-4 sm:p-5 z-20">
@@ -665,11 +656,6 @@
               <p id="ws-user-name" class="text-sm font-bold text-slate-900 truncate">Nama User</p>
               <p id="ws-user-email" class="text-[11px] text-slate-500 truncate">user@revo.co.id</p>
             </div>
-            <button type="button" id="btn-notif-bell" onclick="toggleNotifPanel_(event)" aria-label="Notifikasi"
-              class="relative ml-auto shrink-0 w-8 h-8 rounded-full bg-white hover:bg-slate-100 border border-slate-200 text-slate-600 flex items-center justify-center cursor-pointer transition">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
-              <span id="notif-bell-badge" class="hidden absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center">0</span>
-            </button>
           </div>
           <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between">
             <span class="text-[11px] text-slate-500">Role Aktif</span>
@@ -856,10 +842,10 @@
       <div id="section-dashboard" class="hidden max-w-7xl mx-auto space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
           <div>
-            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">DASHBOARD</h1>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">DASHBOARD — PMO DIVISI (<span id="dash-header-year">2026</span>)</h1>
             <p class="text-xs text-slate-500 mt-1 flex flex-wrap items-center gap-1.5">
               <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
-              <span id="dash-sync-label">Direction. Balance. Excellence. • Ringkasan Proyek, Leaderboard &amp; Tim Online</span>
+              <span id="dash-sync-label">One Team, One Track, On Budget • Ringkasan Proyek, Leaderboard &amp; Tim Online</span>
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-2.5">
@@ -1057,10 +1043,10 @@
       <div id="section-projects" class="max-w-7xl mx-auto space-y-4">
         <div class="shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
           <div>
-            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">PM ACTIVITY</h1>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">PM ACTIVITY — PMO DIVISI (<span id="pm-header-year">2026</span>)</h1>
             <p class="text-xs text-slate-500 mt-1 flex flex-wrap items-center gap-1.5">
               <span id="ws-sync-dot" class="w-2 h-2 rounded-full bg-emerald-600"></span>
-              <span id="ws-sync-label">Direction. Balance. Excellence. • Server Sync</span>
+              <span id="ws-sync-label">One Team, One Track, On Budget • Server Sync</span>
               <span id="ws-last-sync-time" class="text-[11px] text-slate-400"></span>
             </p>
           </div>
@@ -1461,81 +1447,6 @@
           </section>
         </div>
 
-        <!-- SUMMARY BULANAN CABLING (TOTAL, APPROVED, WAITING APPROVAL, REJECTED + BREAKDOWN ASSIGNER) -->
-        <section id="cab-cal-summary-section" class="hidden w-full clean-card rounded-2xl p-4 sm:p-5 bg-white space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 class="text-sm sm:text-base font-extrabold uppercase text-slate-900">SUMMARY CABLING (<span id="cab-cal-summary-month">-</span>)</h2>
-              <p class="text-[11px] text-slate-500">Ringkasan bulanan status approval Manager PMO &amp; breakdown requester (PM, SM, Admin PM).</p>
-            </div>
-            <div id="cab-cal-assigner-pills" class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold"></div>
-          </div>
-          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
-              <div class="text-[11px] font-bold uppercase text-slate-500">Total Jadwal</div>
-              <div id="cab-sum-total" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
-            </div>
-            <div class="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3.5">
-              <div class="text-[11px] font-bold uppercase text-emerald-700">Approved</div>
-              <div id="cab-sum-approved" class="text-2xl font-extrabold text-emerald-700 mt-1">0</div>
-            </div>
-            <div class="rounded-xl border border-amber-200 bg-amber-50/60 p-3.5">
-              <div class="text-[11px] font-bold uppercase text-amber-700">Waiting Approval</div>
-              <div id="cab-sum-waiting" class="text-2xl font-extrabold text-amber-700 mt-1">0</div>
-            </div>
-            <div class="rounded-xl border border-rose-200 bg-rose-50/60 p-3.5">
-              <div class="text-[11px] font-bold uppercase text-rose-700">Rejected</div>
-              <div id="cab-sum-rejected" class="text-2xl font-extrabold text-rose-700 mt-1">0</div>
-            </div>
-          </div>
-        </section>
-
-        <!-- DAFTAR JADWAL CABLING (ASSIGNER PM/SM/ADMIN PM, STATUS, APPROVAL MANAGER PMO) -->
-        <section id="cab-cal-table-section" class="hidden w-full clean-card rounded-2xl p-4 sm:p-5 bg-white space-y-3">
-          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-            <div>
-              <h2 class="text-sm sm:text-base font-extrabold uppercase text-slate-900">DAFTAR JADWAL CABLING (<span id="cab-cal-table-month">-</span>)</h2>
-              <p class="text-[11px] text-slate-500">Approval dilakukan oleh user berjabatan <span class="font-bold text-slate-700">Manager PMO</span>. Pembuat request (PM / SM / Admin PM) mendapat notifikasi lonceng setelah di-ACC.</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <input type="text" id="cab-cal-search" oninput="renderCablingCalTable_()" placeholder="Cari kegiatan / proyek / assigner / cabling..."
-                class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs text-slate-900 w-full sm:w-56 focus:outline-none focus:border-red-600" />
-              <select id="cab-cal-assigner-filter" onchange="renderCablingCalTable_()" aria-label="Filter assigner"
-                class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-semibold text-slate-800 cursor-pointer focus:outline-none focus:border-red-600">
-                <option value="Semua">Assigner: Semua</option>
-                <option value="PM">PM</option>
-                <option value="SM">SM</option>
-                <option value="Admin PM">Admin PM</option>
-              </select>
-              <select id="cab-cal-approval-filter" onchange="renderCablingCalTable_()" aria-label="Filter approval"
-                class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-semibold text-slate-800 cursor-pointer focus:outline-none focus:border-red-600">
-                <option value="Semua">Approval: Semua</option>
-                <option value="Waiting Approval">Waiting Approval</option>
-                <option value="Approved">Approved</option>
-                <option value="Rejected">Rejected</option>
-              </select>
-            </div>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr class="border-b border-slate-300 bg-slate-100 text-[11px] uppercase tracking-wider text-slate-700 whitespace-nowrap">
-                  <th class="py-2.5 px-3 font-bold text-center">No</th>
-                  <th class="py-2.5 px-3 font-bold">Tanggal</th>
-                  <th class="py-2.5 px-3 font-bold">Kegiatan</th>
-                  <th class="py-2.5 px-3 font-bold">Proyek / Site</th>
-                  <th class="py-2.5 px-3 font-bold">Assign By (PM / SM / Admin PM)</th>
-                  <th class="py-2.5 px-3 font-bold">Cabling</th>
-                  <th class="py-2.5 px-3 font-bold text-center">Status</th>
-                  <th class="py-2.5 px-3 font-bold text-center">Approval Manager PMO</th>
-                  <th class="py-2.5 px-3 font-bold text-right">Aksi</th>
-                </tr>
-              </thead>
-              <tbody id="cab-cal-tbody" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
-        </section>
-
         <!-- POPUP MODAL DATE DETAIL (PM / CABLING / MAINTENANCE) -->
         <div id="modal-cal-date-detail" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-[1px] flex items-center justify-center p-4" onclick="if(event.target===this) closeCalDateDetailModal()">
           <section class="clean-card rounded-2xl p-5 sm:p-6 bg-white space-y-4 w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl relative">
@@ -1633,35 +1544,6 @@
                       + ADD
                     </button>
                   </div>
-                </div>
-
-                <div id="pm-cal-cabling-extra" class="hidden rounded-xl border border-slate-300 bg-slate-50/70 p-3 space-y-2.5">
-                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div>
-                      <label class="block text-xs font-bold uppercase text-slate-700 mb-1">ASSIGN ROLE</label>
-                      <select id="pm-cal-assign-role" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-900 cursor-pointer">
-                        <option value="PM">PM</option>
-                        <option value="SM">SM</option>
-                        <option value="Admin PM">Admin PM</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label class="block text-xs font-bold uppercase text-slate-700 mb-1">REQUESTED BY</label>
-                      <input type="text" id="pm-cal-requested-by"
-                        class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-800" />
-                    </div>
-                    <div>
-                      <label class="block text-xs font-bold uppercase text-slate-700 mb-1">STATUS</label>
-                      <select id="pm-cal-status" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-900 cursor-pointer">
-                        <option value="Plan">Plan</option>
-                        <option value="On Going">On Going</option>
-                        <option value="UAT">UAT</option>
-                        <option value="Critical">Critical</option>
-                        <option value="Done">Done</option>
-                      </select>
-                    </div>
-                  </div>
-                  <p class="text-[10px] font-semibold text-slate-500">APPROVAL MANAGER PMO: Request baru berstatus &quot;Waiting Approval&quot; hingga di-ACC oleh user berjabatan Manager PMO.</p>
                 </div>
 
                 <div>
@@ -2014,10 +1896,10 @@
       <div id="section-poproj" class="hidden max-w-7xl mx-auto space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
           <div>
-            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">PO-PROJ</h1>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">PO-PROJ — PMO DIVISI</h1>
             <p class="text-xs text-slate-500 mt-1 flex flex-wrap items-center gap-1.5">
               <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
-              <span id="po-sync-label">Direction. Balance. Excellence. • Tersinkron ke Server</span>
+              <span id="po-sync-label">One Team, One Track, On Budget • Tersinkron ke Server</span>
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-2.5">
@@ -2093,8 +1975,8 @@
       <div id="section-admlog" class="hidden max-w-7xl mx-auto space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
           <div>
-            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">ADM LOG ACTIVITY</h1>
-            <p class="text-xs text-slate-500 mt-1"><span id="admlog-sync-label">Direction. Balance. Excellence. • Tersinkron ke Server</span></p>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">ADM LOG ACTIVITY — PMO DIVISI</h1>
+            <p class="text-xs text-slate-500 mt-1"><span id="admlog-sync-label">One Team, One Track, On Budget • Tersinkron ke Server</span></p>
           </div>
           <div class="flex flex-wrap items-center gap-2.5">
             <button onclick="openAdmLogModal('add')" class="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-sm shadow-xs transition cursor-pointer">
@@ -2171,8 +2053,8 @@
       <div id="section-estimator" class="hidden max-w-7xl mx-auto space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
           <div>
-            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">ESTIMATOR ACTIVITY</h1>
-            <p class="text-xs text-slate-500 mt-1"><span id="est-sync-label">Direction. Balance. Excellence. • Tersinkron ke Server</span></p>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">ESTIMATOR ACTIVITY — PMO DIVISI</h1>
+            <p class="text-xs text-slate-500 mt-1"><span id="est-sync-label">One Team, One Track, On Budget • Tersinkron ke Server</span></p>
           </div>
           <div class="flex flex-wrap items-center gap-2.5">
             <button onclick="exportEstimatorCSV()" class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 font-semibold text-sm transition cursor-pointer">Export CSV</button>
@@ -2231,7 +2113,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
           <div>
             <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">CABLING — SCHEDULE &amp; PENUGASAN TIM REVO</h1>
-            <p class="text-xs text-slate-500 mt-1"><span id="cab-sync-label">Direction. Balance. Excellence. • Tersinkron ke Server</span></p>
+            <p class="text-xs text-slate-500 mt-1"><span id="cab-sync-label">One Team, One Track, On Budget • Tersinkron ke Server</span></p>
           </div>
           <div class="flex flex-wrap items-center gap-2.5">
             <button onclick="exportCablingCSV()" class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 font-semibold text-sm transition cursor-pointer">Export CSV</button>
@@ -2286,7 +2168,7 @@
             <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">BAST — BERITA ACARA SERAH TERIMA</h1>
             <p class="text-xs text-slate-500 mt-1 flex flex-wrap items-center gap-1.5">
               <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
-              <span id="bast-sync-label">Direction. Balance. Excellence. • Tersinkron ke Server</span>
+              <span id="bast-sync-label">One Team, One Track, On Budget • Tersinkron ke Server</span>
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-2.5">
@@ -2350,7 +2232,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
           <div>
             <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">DELIVERY — QC, STIKER QC &amp; PENGIRIMAN SITE</h1>
-            <p class="text-xs text-slate-500 mt-1"><span id="del-sync-label">Direction. Balance. Excellence. • Tersinkron ke Server</span></p>
+            <p class="text-xs text-slate-500 mt-1"><span id="del-sync-label">One Team, One Track, On Budget • Tersinkron ke Server</span></p>
           </div>
           <div class="flex flex-wrap items-center gap-2.5">
             <button onclick="exportDeliveryCSV()" class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 font-semibold text-sm transition cursor-pointer">Export CSV</button>
@@ -4213,7 +4095,7 @@ return json;
       setSessionEmail(user.email);
       markUserOnlineState(user.email, true);
       document.getElementById('form-login').reset();
-      showToast(`Selamat datang di PMO PORTAL, ${user.name}!`, 'success');
+      showToast(`Selamat datang di PMO DIVISI, ${user.name}!`, 'success');
       renderApp();
 
       if (isGDriveConfigured()) {
@@ -5101,14 +4983,14 @@ return json;
                 </div>
                 <div style="text-align:right;flex-shrink:0;line-height:1.25;">
                   <div style="font-family:Arial,sans-serif;font-size:10px;font-weight:800;letter-spacing:0.8px;color:#475569;text-transform:uppercase;">Project Management Office</div>
-                  <div style="font-family:Arial,sans-serif;font-size:12.5px;font-weight:800;color:#1E293B;margin-top:2px;white-space:nowrap;">Direction. Balance. Excellence.</div>
+                  <div style="font-family:Arial,sans-serif;font-size:12.5px;font-weight:800;color:#1E293B;margin-top:2px;white-space:nowrap;">One Team, One Track, On Budget</div>
                 </div>
               </div>
               <div style="border-bottom:1.5px solid #1E293B;margin-top:9px;"></div>
             </div>
 
             <div style="margin-top:14px;padding:10px 14px;background:#F8FAFC;border:1px solid #CBD5E1;border-left:4px solid #DC2626;border-radius:4px;">
-              <div style="font-size:13px;font-weight:800;color:#0F172A;">LOG ACTIVITY REPORT})</div>
+              <div style="font-size:13px;font-weight:800;color:#0F172A;">LOG ACTIVITY REPORT — PMO DIVISI (${escapeHtml(cfg.dataYear || '2026')})</div>
               <div style="font-size:9.5px;color:#475569;margin-top:3px;">Tanggal Cetak: ${escapeHtml(printedDateStr)} • Total Catatan: ${logs.length} Aktivitas${q ? ` • Filter: "${escapeHtml(q)}"` : ''}</div>
             </div>
 
@@ -5456,14 +5338,14 @@ return json;
                 </div>
                 <div style="text-align:right;flex-shrink:0;line-height:1.25;">
                   <div style="font-family:Arial,sans-serif;font-size:10px;font-weight:800;letter-spacing:0.8px;color:#475569;text-transform:uppercase;">Project Management Office</div>
-                  <div style="font-family:Arial,sans-serif;font-size:12.5px;font-weight:800;color:#1E293B;margin-top:2px;white-space:nowrap;">Direction. Balance. Excellence.</div>
+                  <div style="font-family:Arial,sans-serif;font-size:12.5px;font-weight:800;color:#1E293B;margin-top:2px;white-space:nowrap;">One Team, One Track, On Budget</div>
                 </div>
               </div>
               <div style="border-bottom:1.5px solid #1E293B;margin-top:9px;"></div>
             </div>
 
             <div style="margin-top:14px;padding:10px 14px;background:#F8FAFC;border:1px solid #CBD5E1;border-left:4px solid #DC2626;border-radius:4px;">
-              <div style="font-size:13px;font-weight:800;color:#0F172A;">DASHBOARD EXECUTIVE REPORT})</div>
+              <div style="font-size:13px;font-weight:800;color:#0F172A;">DASHBOARD EXECUTIVE REPORT — PMO DIVISI (${escapeHtml(cfg.dataYear || '2026')})</div>
               <div style="font-size:9.5px;color:#475569;margin-top:3px;">Tanggal Cetak: ${escapeHtml(printedDateStr)} • Tim Online Saat Ini: ${onlineUsers.length} Orang</div>
             </div>
 
@@ -5547,7 +5429,7 @@ return json;
       const yr = cfg.dataYear || '2026';
       const connected = isGDriveConfigured();
       const statusText = connected ? `Tersinkron ke Server (Tahun ${yr})` : `Mode Lokal • Tahun ${yr}`;
-      document.getElementById('ws-sync-label').textContent = `Direction. Balance. Excellence. • ${statusText}`;
+      document.getElementById('ws-sync-label').textContent = `One Team, One Track, On Budget • ${statusText}`;
       document.getElementById('ws-last-sync-time').textContent = cfg.lastSyncAt ? `(${cfg.lastSyncAt})` : '';
       document.getElementById('pm-header-year').textContent = yr;
 
@@ -6073,7 +5955,7 @@ return json;
       document.getElementById('pm-detail-pm2').textContent = item.pm2 || '-';
       document.getElementById('pm-detail-estba').textContent = item.estimateBa || '-';
       document.getElementById('pm-detail-thl').textContent = item.thlSite || '-';
-      document.getElementById('pm-detail-sponsor').textContent = item.projectSponsor || 'Head of Network Infrastructure / PMO PORTAL';
+      document.getElementById('pm-detail-sponsor').textContent = item.projectSponsor || 'Head of Network Infrastructure / PMO Divisi';
       document.getElementById('pm-detail-stakeholder').textContent = item.stakeholderClient || item.siteProject || '-';
       document.getElementById('pm-detail-timeline').textContent = item.baselineTimeline || item.estimateBa || '-';
       document.getElementById('pm-detail-phase').textContent = item.projectPhase || (item.status === 'Done' ? 'Closing / Handover' : 'Executing / Monitoring');
@@ -6274,7 +6156,7 @@ return json;
                 </div>
                 <div style="text-align:right;flex-shrink:0;line-height:1.25;">
                   <div style="font-family:Arial,sans-serif;font-size:10px;font-weight:800;letter-spacing:0.8px;color:#475569;text-transform:uppercase;">Project Management Office</div>
-                  <div style="font-family:Arial,sans-serif;font-size:12.5px;font-weight:800;color:#1E293B;margin-top:2px;white-space:nowrap;">Direction. Balance. Excellence.</div>
+                  <div style="font-family:Arial,sans-serif;font-size:12.5px;font-weight:800;color:#1E293B;margin-top:2px;white-space:nowrap;">One Team, One Track, On Budget</div>
                 </div>
               </div>
               <div style="border-bottom:1.5px solid #1E293B;margin-top:9px;"></div>
@@ -6321,7 +6203,7 @@ return json;
             <!-- BANNER PROJECT MANAGEMENT OFFICE -->
             <div style="margin-top:14px;padding:10px 14px;background:#F8FAFC;border:1px solid #CBD5E1;border-left:4px solid #DC2626;border-radius:4px;">
               <div style="font-size:12px;font-weight:800;color:#0F172A;letter-spacing:0.3px;">Project Management Office</div>
-              <div style="font-size:9.5px;color:#64748B;margin-top:1px;">Direction. Balance. Excellence.</div>
+              <div style="font-size:9.5px;color:#64748B;margin-top:1px;">One Team, One Track, On Budget</div>
               <div style="font-size:13px;font-weight:800;color:#0F172A;margin-top:6px;">PROJECT STATUS REPORT</div>
               <div style="font-size:10.5px;font-weight:700;color:#334155;">Project Management Office</div>
               <div style="font-size:9.5px;color:#475569;margin-top:4px;font-family:monospace;">
@@ -6347,7 +6229,7 @@ return json;
 
             <div style="margin-top:8px;font-size:9px;color:#64748B;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
               <span>Terakhir diperbarui oleh ${escapeHtml(item.lastUpdatedBy || item.pm1 || '-')} pada ${escapeHtml(item.lastUpdatedAt || printedDateStr)}</span>
-              <span style="font-weight:600;color:#334155;">Direction. Balance. Excellence.</span>
+              <span style="font-weight:600;color:#334155;">One Team, One Track, On Budget</span>
             </div>
 
             <!-- KOLOM TANDA TANGAN -->
@@ -6890,7 +6772,7 @@ return json;
       const rowsHtml = rows.length ? rows.map((r, idx) => `<tr><td style="border:1px solid #cbd5e1;padding:6px;">${idx + 1}</td><td style="border:1px solid #cbd5e1;padding:6px;">${escapeHtml(r.picName)}</td><td style="border:1px solid #cbd5e1;padding:6px;">${escapeHtml(r.customerName)}</td><td style="border:1px solid #cbd5e1;padding:6px;">${escapeHtml(r.rsid)}</td><td style="border:1px solid #cbd5e1;padding:6px;">${escapeHtml(r.activity)}</td></tr>`).join('') : `<tr><td colspan="5" style="border:1px solid #cbd5e1;padding:8px;">Tidak ada data.</td></tr>`;
       const el = document.createElement('div');
       el.innerHTML = `<div style="padding:24px;font-family:Arial,sans-serif;font-size:11px;"><h2>PT. REVO SOLUSINDO — LAPORAN ADM LOG (${type})</h2><table style="width:100%;border-collapse:collapse;"><thead><tr><th style="border:1px solid #cbd5e1;padding:6px;">No</th><th style="border:1px solid #cbd5e1;padding:6px;">PIC</th><th style="border:1px solid #cbd5e1;padding:6px;">Customer</th><th style="border:1px solid #cbd5e1;padding:6px;">RSID</th><th style="border:1px solid #cbd5e1;padding:6px;">Activity</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>`;
-      await try { if (el && el.insertAdjacentHTML) el.insertAdjacentHTML("afterbegin", '<div style="font-size:10px;font-style:italic;color:#0F2C4C;text-align:right;margin-bottom:6px;">Direction. Balance. <span style="color:#DC2626;font-weight:800;">Excellence.</span></div>'); } catch(_){} html2pdf().set({ jsPDF: { orientation: 'landscape' } }).from(el).save(`ADM_LOG_${type}_${yearVal}.pdf`); recordAuditActivity('ADM LOG ACTIVITY', 'Download PDF', `Mengunduh laporan ADM_LOG_${type}_${yearVal}.pdf`);
+      await html2pdf().set({ jsPDF: { orientation: 'landscape' } }).from(el).save(`ADM_LOG_${type}_${yearVal}.pdf`); recordAuditActivity('ADM LOG ACTIVITY', 'Download PDF', `Mengunduh laporan ADM_LOG_${type}_${yearVal}.pdf`);
     }
 
     function setEstStatusFilter(s) {
@@ -8640,7 +8522,7 @@ return json;
                 </div>
                 <div style="text-align:right;flex-shrink:0;line-height:1.25;">
                   <div style="font-family:Arial,sans-serif;font-size:10px;font-weight:800;letter-spacing:0.8px;color:#475569;text-transform:uppercase;">Project Management Office</div>
-                  <div style="font-family:Arial,sans-serif;font-size:12.5px;font-weight:800;color:#1E293B;margin-top:2px;white-space:nowrap;">Direction. Balance. Excellence.</div>
+                  <div style="font-family:Arial,sans-serif;font-size:12.5px;font-weight:800;color:#1E293B;margin-top:2px;white-space:nowrap;">One Team, One Track, On Budget</div>
                 </div>
               </div>
               <div style="border-bottom:1.5px solid #1E293B;margin-top:9px;"></div>
@@ -8662,7 +8544,7 @@ return json;
                   <div style="font-weight:600;color:#334155;">PREPARED BY,</div>
                   <div style="height:44px;"></div>
                   <div style="font-weight:700;text-decoration:underline;color:#0F172A;">${escapeHtml((getCurrentUser()?.name || 'PMO TEAM').toUpperCase())}</div>
-                  <div style="font-size:9.5px;color:#64748B;">PMO PORTAL</div>
+                  <div style="font-size:9.5px;color:#64748B;">PMO DIVISION</div>
                 </td>
                 <td style="width:50%;text-align:center;padding:6px;">
                   <div style="font-weight:600;color:#334155;">ACKNOWLEDGED BY,</div>
@@ -8702,311 +8584,7 @@ return json;
       } catch (err) {
         const printWin = window.open('', '_blank', 'width=860,height=1000');
         if (printWin) {
-          printWin.document.write(`<!DOCTYPE html><html><head><title>${escapeHtml(safeFileName)}</title><style>@media print { @page { size: A4 portrait; margin: 0; } body { margin: 0; } }</style></head><body>${reportSheetHtml}<script>window.onload=function(){setTimeout(function(){window.print();},250);};<\/script></body>
-  <script>
-    (function () {
-      const KEY_NOTIF = 'pmo_gdrive_notif_v1';
-
-      function getNotifs_() {
-        try { return JSON.parse(localStorage.getItem(KEY_NOTIF) || '[]'); } catch (_) { return []; }
-      }
-      function saveNotifs_(arr) {
-        localStorage.setItem(KEY_NOTIF, JSON.stringify(Array.isArray(arr) ? arr.slice(0, 100) : []));
-      }
-      function currentUserObj_() {
-        if (typeof getCurrentUser === 'function') return getCurrentUser();
-        const em = (typeof getSessionEmail === 'function' ? getSessionEmail() : '') || '';
-        return (typeof getUsers === 'function' ? getUsers() : []).find(u => String(u.email || '').toLowerCase() === em.toLowerCase()) || null;
-      }
-      function isManagerPmoUser_(u) {
-        if (!u) return false;
-        const jab = String(u.jabatan || '').toLowerCase();
-        return jab.includes('manager pmo') || jab.includes('pmo manager');
-      }
-      function detectAssignRole_(u) {
-        const jab = String((u && u.jabatan) || '').toUpperCase();
-        if (jab.includes('ADMIN')) return 'Admin PM';
-        if (jab === 'SM' || jab.includes('SALES MANAGER')) return 'SM';
-        return 'PM';
-      }
-
-      function pushNotif_(item) {
-        const list = getNotifs_();
-        list.unshift({
-          id: 'NTF-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-          targetEmail: String(item.targetEmail || '').toLowerCase(),
-          title: item.title || 'Update Approval Cabling',
-          message: item.message || '',
-          date: item.date || '',
-          createdAt: typeof nowTimestamp === 'function' ? nowTimestamp() : new Date().toLocaleString('id-ID'),
-          read: false
-        });
-        saveNotifs_(list);
-        renderNotifBell_();
-      }
-
-      window.toggleNotifPanel_ = function (ev) {
-        if (ev) ev.stopPropagation();
-        const panel = document.getElementById('notif-panel');
-        if (!panel) return;
-        panel.classList.toggle('hidden');
-        if (!panel.classList.contains('hidden')) renderNotifBell_();
-      };
-
-      window.markAllNotifRead_ = function () {
-        const u = currentUserObj_();
-        const myEmail = String((u && u.email) || '').toLowerCase();
-        const list = getNotifs_().map(n => (!n.targetEmail || n.targetEmail === myEmail || isManagerPmoUser_(u)) ? Object.assign({}, n, { read: true }) : n);
-        saveNotifs_(list);
-        renderNotifBell_();
-      };
-
-      function renderNotifBell_() {
-        const u = currentUserObj_();
-        const myEmail = String((u && u.email) || '').toLowerCase();
-        const all = getNotifs_();
-        const mine = all.filter(n => !n.targetEmail || n.targetEmail === myEmail || isManagerPmoUser_(u));
-        const unread = mine.filter(n => !n.read).length;
-
-        const badge = document.getElementById('notif-bell-badge');
-        if (badge) {
-          badge.textContent = String(unread);
-          badge.classList.toggle('hidden', unread <= 0);
-        }
-
-        const listEl = document.getElementById('notif-list');
-        if (!listEl) return;
-        if (!mine.length) {
-          listEl.innerHTML = '<div class="p-4 text-xs text-slate-400 text-center">Belum ada notifikasi approval.</div>';
-          return;
-        }
-        listEl.innerHTML = mine.slice(0, 20).map(n => `
-          <div class="p-3 text-xs ${n.read ? 'bg-white' : 'bg-amber-50/60'}">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-bold text-slate-900">${escapeHtml(n.title)}</span>
-              <span class="text-[10px] font-mono text-slate-400">${escapeHtml(n.createdAt || '')}</span>
-            </div>
-            <p class="text-slate-600 mt-0.5">${escapeHtml(n.message)}</p>
-          </div>
-        `).join('');
-      }
-
-      document.addEventListener('click', function (ev) {
-        const panel = document.getElementById('notif-panel');
-        const bell = document.getElementById('btn-notif-bell');
-        if (panel && !panel.classList.contains('hidden') && !panel.contains(ev.target) && (!bell || !bell.contains(ev.target))) {
-          panel.classList.add('hidden');
-        }
-      });
-
-      function approvalBadgeHtml_(status) {
-        const s = String(status || 'Waiting Approval');
-        if (s === 'Approved') return '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">✓ Approved</span>';
-        if (s === 'Rejected') return '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">✕ Rejected</span>';
-        return '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">⏳ Waiting Approval</span>';
-      }
-
-      window.setCablingApproval_ = async function (entryId, decision) {
-        const u = currentUserObj_();
-        if (!isManagerPmoUser_(u)) {
-          showToast('Hanya user berjabatan Manager PMO yang dapat melakukan Approval.', 'error');
-          return;
-        }
-        const entries = typeof getPmCalendarEntries === 'function' ? getPmCalendarEntries() : [];
-        const idx = entries.findIndex(e => String(e.id) === String(entryId));
-        if (idx === -1) return;
-
-        const target = entries[idx];
-        target.approvalStatus = decision;
-        target.approvedBy = u.name || 'Manager PMO';
-        target.approvedAt = typeof nowTimestamp === 'function' ? nowTimestamp() : new Date().toLocaleString('id-ID');
-
-        if (typeof savePmCalendarEntries === 'function') savePmCalendarEntries(entries);
-        if (typeof pushModuleToGDrive === 'function') {
-          try { await pushModuleToGDrive('PM_CALENDAR', entries, true); } catch (_) {}
-        }
-        if (typeof recordAuditActivity === 'function') {
-          recordAuditActivity('CALENDAR', 'Approval Cabling', `${decision} jadwal cabling ${target.date} (${target.activity || '-'}) oleh ${u.name}`);
-        }
-
-        pushNotif_({
-          targetEmail: target.requestedByEmail || '',
-          title: decision === 'Approved' ? 'Jadwal Cabling Di-ACC Manager PMO' : 'Jadwal Cabling Ditolak Manager PMO',
-          message: `${target.activity || 'Jadwal Cabling'} (${target.date}) — ${decision} oleh ${u.name}.`,
-          date: target.date
-        });
-
-        showToast(`Status approval diubah menjadi ${decision}.`, decision === 'Approved' ? 'success' : 'warning');
-        if (typeof renderPmCalendarView === 'function') renderPmCalendarView();
-      };
-
-      window.renderCablingCalTable_ = function () {
-        const tbody = document.getElementById('cab-cal-tbody');
-        const sumSec = document.getElementById('cab-cal-summary-section');
-        const tblSec = document.getElementById('cab-cal-table-section');
-        const isCab = (typeof pmCalCategory !== 'undefined' && pmCalCategory === 'CABLING');
-        if (sumSec) sumSec.classList.toggle('hidden', !isCab);
-        if (tblSec) tblSec.classList.toggle('hidden', !isCab);
-        if (!isCab || !tbody) return;
-
-        const monthKey = (typeof pmCalCursor !== 'undefined' ? pmCalCursor : new Date().toISOString().slice(0, 7));
-        const monthLabel = document.getElementById('cab-cal-table-month');
-        const sumMonthLabel = document.getElementById('cab-cal-summary-month');
-        const formattedMonth = typeof formatMonthLabel_ === 'function' ? formatMonthLabel_(monthKey) : monthKey;
-        if (monthLabel) monthLabel.textContent = formattedMonth;
-        if (sumMonthLabel) sumMonthLabel.textContent = formattedMonth;
-
-        const allEntries = (typeof getPmCalendarEntries === 'function' ? getPmCalendarEntries() : [])
-          .filter(e => String(e.category || 'PM').toUpperCase() === 'CABLING' && String(e.date || '').startsWith(monthKey + '-'));
-
-        // Summary per bulan (Total, Approved, Waiting Approval, Rejected)
-        const totalCnt = allEntries.length;
-        const approvedCnt = allEntries.filter(e => (e.approvalStatus || 'Waiting Approval') === 'Approved').length;
-        const waitingCnt = allEntries.filter(e => (e.approvalStatus || 'Waiting Approval') === 'Waiting Approval').length;
-        const rejectedCnt = allEntries.filter(e => (e.approvalStatus || 'Waiting Approval') === 'Rejected').length;
-
-        const elTotal = document.getElementById('cab-sum-total');
-        const elApp = document.getElementById('cab-sum-approved');
-        const elWait = document.getElementById('cab-sum-waiting');
-        const elRej = document.getElementById('cab-sum-rejected');
-        if (elTotal) elTotal.textContent = String(totalCnt);
-        if (elApp) elApp.textContent = String(approvedCnt);
-        if (elWait) elWait.textContent = String(waitingCnt);
-        if (elRej) elRej.textContent = String(rejectedCnt);
-
-        // Breakdown assigner (PM, SM, Admin PM)
-        const roleCounts = { PM: 0, SM: 0, 'Admin PM': 0 };
-        allEntries.forEach(e => {
-          const r = e.assignRole || 'PM';
-          roleCounts[r] = (roleCounts[r] || 0) + 1;
-        });
-        const pillsEl = document.getElementById('cab-cal-assigner-pills');
-        if (pillsEl) {
-          pillsEl.innerHTML = Object.entries(roleCounts).map(([role, cnt]) =>
-            `<span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">${escapeHtml(role)}: ${cnt}</span>`
-          ).join('');
-        }
-
-        const q = String(document.getElementById('cab-cal-search')?.value || '').trim().toLowerCase();
-        const roleFilter = String(document.getElementById('cab-cal-assigner-filter')?.value || 'Semua');
-        const appFilter = String(document.getElementById('cab-cal-approval-filter')?.value || 'Semua');
-
-        const filtered = allEntries
-          .filter(e => {
-            const r = e.assignRole || 'PM';
-            const a = e.approvalStatus || 'Waiting Approval';
-            if (roleFilter !== 'Semua' && r !== roleFilter) return false;
-            if (appFilter !== 'Semua' && a !== appFilter) return false;
-            if (!q) return true;
-            const hay = [e.date, e.activity, e.location, e.requestedBy, r, e.whoPic, a].join(' ').toLowerCase();
-            return hay.includes(q);
-          })
-          .sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
-
-        if (!filtered.length) {
-          tbody.innerHTML = '<tr><td colspan="9" class="py-6 text-center text-slate-400">Belum ada jadwal cabling pada bulan ini.</td></tr>';
-          return;
-        }
-
-        const canApprove = isManagerPmoUser_(currentUserObj_());
-        tbody.innerHTML = filtered.map((e, i) => {
-          const appStatus = e.approvalStatus || 'Waiting Approval';
-          const assignRole = e.assignRole || 'PM';
-          const reqName = e.requestedBy || '-';
-          const actions = canApprove
-            ? `<div class="inline-flex items-center gap-1">
-                 <button type="button" onclick="setCablingApproval_('${escapeHtml(e.id)}','Approved')" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold cursor-pointer">ACC</button>
-                 <button type="button" onclick="setCablingApproval_('${escapeHtml(e.id)}','Rejected')" class="px-2 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-bold cursor-pointer">Tolak</button>
-               </div>`
-            : `<span class="text-[10px] font-mono text-slate-400">${escapeHtml(e.approvedBy || '-')}</span>`;
-          return `
-            <tr class="hover:bg-slate-50/80">
-              <td class="py-2.5 px-3 text-center font-mono text-slate-500">${i + 1}</td>
-              <td class="py-2.5 px-3 font-mono whitespace-nowrap">${escapeHtml(typeof formatDisplayDateId === 'function' ? formatDisplayDateId(e.date) : e.date)}</td>
-              <td class="py-2.5 px-3 font-semibold text-slate-900">${escapeHtml(e.activity || '-')}</td>
-              <td class="py-2.5 px-3 text-slate-600">${escapeHtml(e.location || '-')}</td>
-              <td class="py-2.5 px-3 whitespace-nowrap">
-                <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-800 font-bold text-[10px] mr-1">${escapeHtml(assignRole)}</span>
-                <span class="text-slate-700">${escapeHtml(reqName)}</span>
-              </td>
-              <td class="py-2.5 px-3 text-slate-700">${escapeHtml(e.whoPic || '-')}</td>
-              <td class="py-2.5 px-3 text-center"><span class="px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 font-bold text-[10px]">${escapeHtml(e.status || 'Plan')}</span></td>
-              <td class="py-2.5 px-3 text-center">${approvalBadgeHtml_(appStatus)}</td>
-              <td class="py-2.5 px-3 text-right whitespace-nowrap">${actions}</td>
-            </tr>
-          `;
-        }).join('');
-      };
-
-      // Hook into renderPmCalendarView & pmCalSaveEntry without rewriting existing code
-      const origRenderCal_ = window.renderPmCalendarView;
-      if (typeof origRenderCal_ === 'function') {
-        window.renderPmCalendarView = function () {
-          origRenderCal_.apply(this, arguments);
-          renderCablingCalTable_();
-          renderNotifBell_();
-        };
-      }
-
-      const origOpenModal_ = window.openCalDateDetailModal;
-      if (typeof origOpenModal_ === 'function') {
-        window.openCalDateDetailModal = function () {
-          origOpenModal_.apply(this, arguments);
-          const isCab = (typeof pmCalCategory !== 'undefined' && pmCalCategory === 'CABLING');
-          const extra = document.getElementById('pm-cal-cabling-extra');
-          if (extra) extra.classList.toggle('hidden', !isCab);
-          const u = currentUserObj_();
-          const roleEl = document.getElementById('pm-cal-assign-role');
-          const reqEl = document.getElementById('pm-cal-requested-by');
-          const stEl = document.getElementById('pm-cal-status');
-          if (roleEl && !roleEl.value) roleEl.value = detectAssignRole_(u);
-          if (reqEl && !reqEl.value && u) reqEl.value = u.name || u.email || '';
-          if (stEl && !stEl.value) stEl.value = 'Plan';
-        };
-      }
-
-      // Attach assignRole, requestedBy, requestedByEmail & approvalStatus on CABLING save
-      const origSaveEntry_ = window.pmCalSaveEntry;
-      if (typeof origSaveEntry_ === 'function') {
-        window.pmCalSaveEntry = function (ev) {
-          const isCab = (typeof pmCalCategory !== 'undefined' && pmCalCategory === 'CABLING');
-          const res = origSaveEntry_.apply(this, arguments);
-          if (isCab && typeof getPmCalendarEntries === 'function' && typeof savePmCalendarEntries === 'function') {
-            const u = currentUserObj_();
-            const entries = getPmCalendarEntries();
-            const dateVal = document.getElementById('pm-cal-date-picker')?.value || (typeof pmCalSelectedDate !== 'undefined' ? pmCalSelectedDate : '');
-            const roleVal = document.getElementById('pm-cal-assign-role')?.value || detectAssignRole_(u);
-            const reqVal = document.getElementById('pm-cal-requested-by')?.value || (u && u.name) || '';
-            const statusVal = document.getElementById('pm-cal-status')?.value || 'Plan';
-            let changed = false;
-            for (let i = entries.length - 1; i >= 0; i--) {
-              if (String(entries[i].category || '').toUpperCase() === 'CABLING' && entries[i].date === dateVal && !entries[i].approvalStatus) {
-                entries[i].assignRole = roleVal;
-                entries[i].requestedBy = reqVal;
-                entries[i].requestedByEmail = (u && u.email) || '';
-                entries[i].status = statusVal;
-                entries[i].approvalStatus = 'Waiting Approval';
-                changed = true;
-                break;
-              }
-            }
-            if (changed) {
-              savePmCalendarEntries(entries);
-              if (typeof pushModuleToGDrive === 'function') pushModuleToGDrive('PM_CALENDAR', entries, true).catch(() => {});
-              renderCablingCalTable_();
-            }
-          }
-          return res;
-        };
-      }
-
-      document.addEventListener('DOMContentLoaded', function () {
-        setTimeout(renderNotifBell_, 300);
-      });
-    })();
-  </script>
-
-</html>`);
+          printWin.document.write(`<!DOCTYPE html><html><head><title>${escapeHtml(safeFileName)}</title><style>@media print { @page { size: A4 portrait; margin: 0; } body { margin: 0; } }</style></head><body>${reportSheetHtml}<script>window.onload=function(){setTimeout(function(){window.print();},250);};<\/script></body></html>`);
           printWin.document.close();
           showToast('OPENED PRINT / SAVE AS PDF FALLBACK.', 'info');
         } else {
@@ -9175,7 +8753,7 @@ return json;
       }
 
       const adminHdr = document.querySelector('#view-admin header h1');
-      if (adminHdr) adminHdr.textContent = isEn ? 'PMO PORTAL — Admin Panel' : 'PMO PORTAL — Panel Admin';
+      if (adminHdr) adminHdr.textContent = isEn ? 'PMO DIVISION — Admin Panel' : 'PMO DIVISI — Panel Admin';
       const adminSub = document.querySelector('#view-admin header p');
       if (adminSub) adminSub.textContent = isEn ? 'Team Online Monitoring & Role Management (Member / Admin)' : 'Monitoring Tim Online & Manajemen Role (Member / Admin)';
 
@@ -9830,7 +9408,7 @@ return json;
           </div>
           <div style="text-align:right;flex-shrink:0;line-height:1.25;">
             <div style="font-family:Arial,sans-serif;font-size:9.5px;font-weight:800;letter-spacing:0.8px;color:#475569;text-transform:uppercase;">Project Management Office</div>
-            <div style="font-family:Arial,sans-serif;font-size:12px;font-weight:800;color:#0F172A;margin-top:2px;white-space:nowrap;">Direction. Balance. Excellence.</div>
+            <div style="font-family:Arial,sans-serif;font-size:12px;font-weight:800;color:#0F172A;margin-top:2px;white-space:nowrap;">One Team, One Track, On Budget</div>
           </div>
         </div>
       </div>
@@ -9840,7 +9418,6 @@ return json;
   function pdBuildOfficialFooterHtml() {
     return `
       <div style="border-top:1.5px solid #0F172A;padding-top:7px;margin-top:18px;text-align:center;font-size:9px;color:#334155;line-height:1.4;">
-        <div style="font-style:italic;font-weight:600;color:#0F2C4C;margin-bottom:2px;">Direction. Balance. <span style="color:#DC2626;font-weight:800;">Excellence.</span></div>
         <div>Gedung Griya Sinta Lantai 5-D2. Jl. Tomang Raya No.39, Tomang, Jakarta Barat 11440 - Indonesia</div>
         <div>Phone: (62-21) 2933 6465/66, Fax: (62-21) 5600 403</div>
         <div style="font-weight:700;text-decoration:underline;color:#0F172A;">www.revo.co.id</div>
