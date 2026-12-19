@@ -58,15 +58,6 @@
   <input type="file" id="logo-upload-input" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="hidden" onchange="handleLogoUpload(event)" />
   <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none"></div>
 
-  <!-- PANEL NOTIFIKASI APPROVAL CALENDAR CABLING -->
-  <div id="notif-panel" class="hidden fixed left-4 md:left-[17rem] top-24 z-50 w-[22rem] max-w-[calc(100vw-2rem)] rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden">
-    <div class="flex items-center justify-between gap-2 px-4 py-3 border-b border-slate-100 bg-slate-50">
-      <span class="text-xs font-extrabold uppercase text-slate-800">Notifikasi</span>
-      <button type="button" onclick="markAllNotifRead_()" class="text-[11px] font-semibold text-red-600 hover:text-red-700 cursor-pointer">Tandai semua dibaca</button>
-    </div>
-    <div id="notif-list" class="max-h-96 overflow-y-auto divide-y divide-slate-100"></div>
-  </div>
-
   <!-- OVERLAY LOADING TENGAH DENGAN BACKDROP BLUR UNTUK SYNC MANUAL -->
   <div id="manual-sync-overlay" class="hidden fixed inset-0 z-50 bg-slate-900/25 backdrop-blur-[2px] flex items-center justify-center p-4 transition-opacity" role="status" aria-live="polite">
     <div class="bg-white border border-slate-200 rounded-2xl shadow-2xl px-6 py-5 flex flex-col items-center gap-3 max-w-xs w-full text-center">
@@ -368,7 +359,7 @@
       </span>
       <h2 id="waiting-title" class="text-xl font-bold text-slate-900 mb-2">Menunggu Verifikasi Admin</h2>
       <p id="waiting-desc" class="text-sm text-slate-500 leading-relaxed mb-6">
-        Akun Anda sedang menunggu persetujuan &amp; penetapan role dari Admin PMO PORTAL.
+        Akun Anda sedang menunggu persetujuan &amp; penetapan role dari Admin PMO DIVISI.
       </p>
 
       <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-left space-y-2.5 mb-6 text-sm">
@@ -503,7 +494,7 @@
           <span class="text-[9px] font-extrabold tracking-[0.14em] text-[#0F2C4C] uppercase mt-0.5 leading-none">PT REVO SOLUSINDO</span>
         </div>
         <div class="border-l border-slate-200 pl-4">
-          <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">PMO PORTAL — Panel Admin</h1>
+          <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">PMO DIVISI — Panel Admin</h1>
           <p class="text-xs text-slate-500 font-medium">Monitoring Tim Online &amp; Manajemen Role (Member / Admin)</p>
         </div>
       </div>
@@ -665,11 +656,6 @@
               <p id="ws-user-name" class="text-sm font-bold text-slate-900 truncate">Nama User</p>
               <p id="ws-user-email" class="text-[11px] text-slate-500 truncate">user@revo.co.id</p>
             </div>
-            <button type="button" id="btn-notif-bell" onclick="toggleNotifPanel_(event)" aria-label="Notifikasi"
-              class="relative ml-auto shrink-0 w-8 h-8 rounded-full bg-white hover:bg-slate-100 border border-slate-200 text-slate-600 flex items-center justify-center cursor-pointer transition">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
-              <span id="notif-bell-badge" class="hidden absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center">0</span>
-            </button>
           </div>
           <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between">
             <span class="text-[11px] text-slate-500">Role Aktif</span>
@@ -736,98 +722,69 @@
             <span id="nav-label-adminpanel">Admin Panel &amp; Team</span>
           </button>
 
-          <div data-nav-group="utama">
-          <div class="px-2 pt-2 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Utama</div>
-            <div data-nav-body class="space-y-1">
-            <button id="nav-btn-dashboard" onclick="switchWorkspaceMenu('dashboard')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 text-sm font-medium transition cursor-pointer">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v5a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm10 0a1 1 0 011-1h4a1 1 0 011 1v2a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zm10-3a1 1 0 011-1h4a1 1 0 011 1v7a1 1 0 01-1 1h-4a1 1 0 01-1-1v-7z" />
-              </svg>
-              DASHBOARD
-            </button>
-            <button id="nav-btn-auditlog" onclick="switchWorkspaceMenu('auditlog')" class="hidden w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 text-sm font-medium transition cursor-pointer">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              LOG ACTIVITY
-            </button>
-            <button id="nav-btn-calendar" onclick="switchWorkspaceMenu('calendar')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 text-sm font-medium transition cursor-pointer">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-              </svg>
-              CALENDAR
-            </button>
-            </div>
-          </div>
-          <div data-nav-group="pm">
-          <button type="button" onclick="toggleNavGroup_('pm')" data-nav-head="pm"
-            class="w-full flex items-center justify-between px-2 pt-3 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-500 hover:text-slate-800 cursor-pointer">
-            <span>Project Management</span><svg data-nav-chev class="w-3.5 h-3.5 text-slate-400 transition-transform" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          <button id="nav-btn-dashboard" onclick="switchWorkspaceMenu('dashboard')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 text-sm font-medium transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v5a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm10 0a1 1 0 011-1h4a1 1 0 011 1v2a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zm10-3a1 1 0 011-1h4a1 1 0 011 1v7a1 1 0 01-1 1h-4a1 1 0 01-1-1v-7z" />
+            </svg>
+            DASHBOARD
           </button>
-            <div data-nav-body class="space-y-1">
-            <button id="nav-btn-projects" onclick="switchWorkspaceMenu('projects')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl bg-red-600 text-white text-sm font-semibold shadow-2xs transition cursor-pointer">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
-              </svg>
-              PM ACTIVITY
-            </button>
-            <button id="nav-btn-estimator" onclick="switchWorkspaceMenu('estimator')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 text-sm font-medium transition cursor-pointer">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-              </svg>
-              ESTIMATOR ACTIVITY
-            </button>
-            </div>
-          </div>
-          <div data-nav-group="delivery">
-          <button type="button" onclick="toggleNavGroup_('delivery')" data-nav-head="delivery"
-            class="w-full flex items-center justify-between px-2 pt-3 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-500 hover:text-slate-800 cursor-pointer">
-            <span>Project Delivery</span><svg data-nav-chev class="w-3.5 h-3.5 text-slate-400 transition-transform" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          <button id="nav-btn-auditlog" onclick="switchWorkspaceMenu('auditlog')" class="hidden w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 text-sm font-medium transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            LOG ACTIVITY
           </button>
-            <div data-nav-body class="space-y-1">
-            <button id="nav-btn-delivery" onclick="switchWorkspaceMenu('delivery')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 text-sm font-medium transition cursor-pointer">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M8 17h8M8 17a2 2 0 11-4 0 2 2 0 014 0zm8 0a2 2 0 104 0 2 2 0 00-4 0zM3 9h13l4 4v4h-2m-15-8v8h1m0-8V6a1 1 0 011-1h10a1 1 0 011 1v3" />
-              </svg>
-              DELIVERY
-            </button>
-            <button id="nav-btn-bast" onclick="switchWorkspaceMenu('bast')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 text-sm font-medium transition cursor-pointer">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-              </svg>
-              BAST
-            </button>
-            </div>
-          </div>
-          <div data-nav-group="admin">
-          <button type="button" onclick="toggleNavGroup_('admin')" data-nav-head="admin"
-            class="w-full flex items-center justify-between px-2 pt-3 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-500 hover:text-slate-800 cursor-pointer">
-            <span>Administrasi Project</span><svg data-nav-chev class="w-3.5 h-3.5 text-slate-400 transition-transform" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          <button id="nav-btn-calendar" onclick="switchWorkspaceMenu('calendar')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 text-sm font-medium transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            CALENDAR
           </button>
-            <div data-nav-body class="space-y-1">
-            <button id="nav-btn-poproj" onclick="switchWorkspaceMenu('poproj')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 text-sm font-medium transition cursor-pointer">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          <button id="nav-btn-projects" onclick="switchWorkspaceMenu('projects')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl bg-red-600 text-white text-sm font-semibold shadow-2xs transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            PM ACTIVITY
+          </button>
+          <button id="nav-btn-poproj" onclick="switchWorkspaceMenu('poproj')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 text-sm font-medium transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            PO-PROJ
+          </button>
+          <button id="nav-btn-admlog" onclick="switchWorkspaceMenu('admlog')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 text-sm font-medium transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+            </svg>
+            ADM LOG ACTIVITY
+          </button>
+          <button id="nav-btn-estimator" onclick="switchWorkspaceMenu('estimator')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 text-sm font-medium transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+            </svg>
+            ESTIMATOR ACTIVITY
+          </button>
+          <button id="nav-btn-bast" onclick="switchWorkspaceMenu('bast')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 text-sm font-medium transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+            BAST
+          </button>
+          <button id="nav-btn-delivery" onclick="switchWorkspaceMenu('delivery')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 text-sm font-medium transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 17h8M8 17a2 2 0 11-4 0 2 2 0 014 0zm8 0a2 2 0 104 0 2 2 0 00-4 0zM3 9h13l4 4v4h-2m-15-8v8h1m0-8V6a1 1 0 011-1h10a1 1 0 011 1v3" />
+            </svg>
+            DELIVERY
+          </button>
+          <button id="nav-btn-permintaan-dana" onclick="switchWorkspaceMenu('permintaandana')" class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 text-sm font-medium transition cursor-pointer">
+            <span class="flex items-center gap-2.5 truncate">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
-              PO-PROJ
-            </button>
-            <button id="nav-btn-admlog" onclick="switchWorkspaceMenu('admlog')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 text-sm font-medium transition cursor-pointer">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
-              </svg>
-              ADM LOG ACTIVITY
-            </button>
-            <button id="nav-btn-permintaan-dana" onclick="switchWorkspaceMenu('permintaandana')" class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 text-sm font-medium transition cursor-pointer">
-              <span class="flex items-center gap-2.5 truncate">
-                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                <span id="nav-label-fundreq" class="truncate">FUND REQUEST</span>
-              </span>
-              <span id="pd-sidebar-cust-badge" class="px-1.5 py-0.5 rounded-md text-[10px] bg-slate-200 text-slate-700 font-bold">3</span>
-            </button>
-            </div>
-          </div>
+              <span id="nav-label-fundreq" class="truncate">FUND REQUEST</span>
+            </span>
+            <span id="pd-sidebar-cust-badge" class="px-1.5 py-0.5 rounded-md text-[10px] bg-slate-200 text-slate-700 font-bold">3</span>
+          </button>
 
           <!-- Pengaturan Database GDrive (HANYA MUNCUL UNTUK ROLE ADMIN, HILANG UNTUK MEMBER) -->
           <button id="nav-btn-gdrive-settings" onclick="openOneDriveModal()" class="hidden w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 text-sm font-medium transition cursor-pointer">
@@ -885,10 +842,10 @@
       <div id="section-dashboard" class="hidden max-w-7xl mx-auto space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
           <div>
-            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">DASHBOARD</h1>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">DASHBOARD — PMO DIVISI (<span id="dash-header-year">2026</span>)</h1>
             <p class="text-xs text-slate-500 mt-1 flex flex-wrap items-center gap-1.5">
               <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
-              <span id="dash-sync-label">Direction. Balance. Excellence. • Ringkasan Proyek, Leaderboard &amp; Tim Online</span>
+              <span id="dash-sync-label">One Team, One Track, On Budget • Ringkasan Proyek, Leaderboard &amp; Tim Online</span>
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-2.5">
@@ -1086,10 +1043,10 @@
       <div id="section-projects" class="max-w-7xl mx-auto space-y-4">
         <div class="shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
           <div>
-            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">PM ACTIVITY</h1>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">PM ACTIVITY — PMO DIVISI (<span id="pm-header-year">2026</span>)</h1>
             <p class="text-xs text-slate-500 mt-1 flex flex-wrap items-center gap-1.5">
               <span id="ws-sync-dot" class="w-2 h-2 rounded-full bg-emerald-600"></span>
-              <span id="ws-sync-label">Direction. Balance. Excellence. • Server Sync</span>
+              <span id="ws-sync-label">One Team, One Track, On Budget • Server Sync</span>
               <span id="ws-last-sync-time" class="text-[11px] text-slate-400"></span>
             </p>
           </div>
@@ -1286,14 +1243,6 @@
                 <input type="text" id="ws-search" oninput="renderWorkspaceTableOnly()" placeholder="Cari AM, PM 1/2, Site Project, RSID, No PO, Project Name..."
                   class="w-full pl-10 pr-4 py-2 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-600" />
               </div>
-              <select id="ws-sort-order" onchange="renderWorkspaceTableOnly()" aria-label="Urutkan daftar"
-            class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-semibold text-slate-800 cursor-pointer focus:outline-none focus:border-red-600 shrink-0 ">
-              <option value="default">Urutan: Bawaan</option>
-              <option value="newest">Terbaru</option>
-              <option value="oldest">Terlama</option>
-              <option value="az">Nama A → Z</option>
-              <option value="za">Nama Z → A</option>
-            </select>
               <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5 lg:pb-0 shrink-0">
                 <button onclick="setStatusFilter('Semua')" data-filter="Semua" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer bg-red-600 text-white">Semua</button>
                 <button onclick="setStatusFilter('On Going')" data-filter="On Going" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer bg-white border border-slate-200 text-slate-700 hover:bg-slate-50">On Going</button>
@@ -1364,14 +1313,6 @@
           <div class="rounded-2xl bg-white border border-slate-200 p-3.5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
             <input type="text" id="mom-search" oninput="renderMomTableOnly()" placeholder="Cari RSID, Judul Meeting, Nama File MOM, atau Pengunggah..."
               class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-red-600" />
-          <select id="mom-sort-order" onchange="renderMomTableOnly()" aria-label="Urutkan daftar"
-            class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-semibold text-slate-800 cursor-pointer focus:outline-none focus:border-red-600 shrink-0 ">
-              <option value="default">Urutan: Bawaan</option>
-              <option value="newest">Terbaru</option>
-              <option value="oldest">Terlama</option>
-              <option value="az">Nama A → Z</option>
-              <option value="za">Nama Z → A</option>
-            </select>
           </div>
 
           <div class="clean-card rounded-2xl overflow-hidden bg-white">
@@ -1498,69 +1439,13 @@
                   DATE: <span id="pm-cal-overview-date-label" class="font-semibold text-slate-700">-</span>
                 </p>
               </div>
-              <div class="flex items-center gap-2">
-              <select id="cal-agenda-sort-order" onchange="renderPmCalendarView()" aria-label="Urutkan daftar"
-            class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-semibold text-slate-800 cursor-pointer focus:outline-none focus:border-red-600 shrink-0 ">
-              <option value="default">Urutan: Bawaan</option>
-              <option value="newest">Terbaru</option>
-              <option value="oldest">Terlama</option>
-              <option value="az">Nama A → Z</option>
-              <option value="za">Nama Z → A</option>
-            </select>
               <button type="button" onclick="openCalDateDetailModal()" class="px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold uppercase cursor-pointer transition">
                 + ADD / EDIT AGENDA
               </button>
             </div>
-            </div>
             <div id="pm-cal-overview-entries" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
           </section>
         </div>
-
-        <!-- DAFTAR JADWAL CABLING (PM, STATUS, APPROVAL PMO MANAGER) -->
-        <section id="cab-cal-table-section" class="hidden w-full clean-card rounded-2xl p-4 sm:p-5 bg-white space-y-3">
-          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-            <div>
-              <h2 class="text-sm sm:text-base font-extrabold uppercase text-slate-900">DAFTAR JADWAL CABLING (<span id="cab-cal-table-month">-</span>)</h2>
-              <p class="text-[11px] text-slate-500">Approval dilakukan oleh user berjabatan <span class="font-bold text-slate-700">Manager PMO</span>. Pembuat request mendapat notifikasi setelah di-approve.</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <input type="text" id="cab-cal-search" oninput="renderCablingCalTable_()" placeholder="Cari kegiatan / PM / cabling..."
-                class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs text-slate-900 w-full sm:w-56 focus:outline-none focus:border-red-600" />
-              <select id="cab-cal-approval-filter" onchange="renderCablingCalTable_()" aria-label="Filter approval"
-                class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-semibold text-slate-800 cursor-pointer focus:outline-none focus:border-red-600">
-                <option value="Semua">Approval: Semua</option>
-                <option value="Waiting Approval">Waiting Approval</option>
-                <option value="Approved">Approved</option>
-                <option value="Rejected">Rejected</option>
-              </select>
-              <select id="cab-cal-sort-order" onchange="renderCablingCalTable_()" aria-label="Urutkan jadwal"
-                class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-semibold text-slate-800 cursor-pointer focus:outline-none focus:border-red-600">
-                <option value="oldest" selected>Tanggal: Terlama</option>
-                <option value="newest">Tanggal: Terbaru</option>
-                <option value="az">Kegiatan A → Z</option>
-                <option value="za">Kegiatan Z → A</option>
-              </select>
-            </div>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr class="border-b border-slate-300 bg-slate-100 text-[11px] uppercase tracking-wider text-slate-700 whitespace-nowrap">
-                  <th class="py-2.5 px-3 font-bold text-center">No</th>
-                  <th class="py-2.5 px-3 font-bold">Tanggal</th>
-                  <th class="py-2.5 px-3 font-bold">Kegiatan</th>
-                  <th class="py-2.5 px-3 font-bold">Site</th>
-                  <th class="py-2.5 px-3 font-bold">PM</th>
-                  <th class="py-2.5 px-3 font-bold">Cabling</th>
-                  <th class="py-2.5 px-3 font-bold text-center">Status</th>
-                  <th class="py-2.5 px-3 font-bold text-center">Approval PMO Manager</th>
-                  <th class="py-2.5 px-3 font-bold text-right">Aksi</th>
-                </tr>
-              </thead>
-              <tbody id="cab-cal-tbody" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
-        </section>
 
         <!-- POPUP MODAL DATE DETAIL (PM / CABLING / MAINTENANCE) -->
         <div id="modal-cal-date-detail" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-[1px] flex items-center justify-center p-4" onclick="if(event.target===this) closeCalDateDetailModal()">
@@ -1661,28 +1546,6 @@
                   </div>
                 </div>
 
-                <!-- KHUSUS CABLING: PM PEMBUAT REQUEST, STATUS & INFO APPROVAL PMO MANAGER -->
-                <div id="pm-cal-cabling-extra" class="hidden rounded-xl border border-slate-300 bg-slate-50/70 p-3 space-y-2.5">
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label class="block text-xs font-bold uppercase text-slate-700 mb-1">PM (PEMBUAT REQUEST)</label>
-                      <input type="text" id="pm-cal-requested-by" readonly
-                        class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-100 text-xs font-semibold text-slate-700 cursor-not-allowed" />
-                    </div>
-                    <div>
-                      <label class="block text-xs font-bold uppercase text-slate-700 mb-1">STATUS</label>
-                      <select id="pm-cal-status" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-900 cursor-pointer">
-                        <option value="Plan">Plan</option>
-                        <option value="On Going">On Going</option>
-                        <option value="UAT">UAT</option>
-                        <option value="Critical">Critical</option>
-                        <option value="Done">Done</option>
-                      </select>
-                    </div>
-                  </div>
-                  <p class="text-[10px] font-semibold text-slate-500">APPROVAL PMO MANAGER: SETELAH DISIMPAN, REQUEST BERSTATUS &quot;WAITING APPROVAL&quot; SAMPAI DISETUJUI OLEH MANAGER PMO. PEMBUAT REQUEST AKAN MENDAPAT NOTIFIKASI.</p>
-                </div>
-
                 <div>
                   <label id="pm-cal-lbl-scope" class="block text-xs font-bold uppercase text-slate-700 mb-1">SCOPE / ITEMS</label>
                   <textarea id="pm-cal-maint-what" rows="2" placeholder="PREVENTIVE CHECK, FIREWALL/SWITCH HEALTH CHECK, CABLING, CLEANING..."
@@ -1758,14 +1621,6 @@
               </div>
               <input type="text" id="pd-center-cust-search" oninput="pdRenderCustomerGrid()" placeholder="Cari Cust / RSID / No. PO / Project..."
                 class="w-full sm:w-72 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-red-600" />
-          <select id="pd-sort-order" onchange="pdRenderCustomerGrid()" aria-label="Urutkan daftar"
-            class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-semibold text-slate-800 cursor-pointer focus:outline-none focus:border-red-600 shrink-0 ">
-              <option value="default">Urutan: Bawaan</option>
-              <option value="newest">Terbaru</option>
-              <option value="oldest">Terlama</option>
-              <option value="az">Nama A → Z</option>
-              <option value="za">Nama Z → A</option>
-            </select>
             </div>
 
             <div id="pd-center-cust-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
@@ -2041,10 +1896,10 @@
       <div id="section-poproj" class="hidden max-w-7xl mx-auto space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
           <div>
-            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">PO-PROJ</h1>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">PO-PROJ — PMO DIVISI</h1>
             <p class="text-xs text-slate-500 mt-1 flex flex-wrap items-center gap-1.5">
               <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
-              <span id="po-sync-label">Direction. Balance. Excellence. • Tersinkron ke Server</span>
+              <span id="po-sync-label">One Team, One Track, On Budget • Tersinkron ke Server</span>
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-2.5">
@@ -2067,14 +1922,6 @@
         <div class="rounded-2xl bg-white border border-slate-200 p-3 sm:p-3.5 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 shadow-2xs">
           <input type="text" id="po-search" oninput="renderPoProjTableOnly()" placeholder="Cari ENT, RSID, Sales, PO Number, Customer, Project Name, Brand, PIC, atau Alamat..."
             class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-red-600" />
-          <select id="po-sort-order" onchange="renderPoProjTableOnly()" aria-label="Urutkan daftar"
-            class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-semibold text-slate-800 cursor-pointer focus:outline-none focus:border-red-600 shrink-0 ">
-              <option value="default">Urutan: Bawaan</option>
-              <option value="newest">Terbaru</option>
-              <option value="oldest">Terlama</option>
-              <option value="az">Nama A → Z</option>
-              <option value="za">Nama Z → A</option>
-            </select>
           <div class="flex items-center gap-1.5 shrink-0">
             <button onclick="setPoStatusFilter('Semua')" data-pofilter="Semua" class="po-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer bg-red-600 text-white">Semua</button>
             <button onclick="setPoStatusFilter('Delivered')" data-pofilter="Delivered" class="po-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer bg-white border border-slate-200 text-slate-700">Delivered</button>
@@ -2128,8 +1975,8 @@
       <div id="section-admlog" class="hidden max-w-7xl mx-auto space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
           <div>
-            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">ADM LOG ACTIVITY</h1>
-            <p class="text-xs text-slate-500 mt-1"><span id="admlog-sync-label">Direction. Balance. Excellence. • Tersinkron ke Server</span></p>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">ADM LOG ACTIVITY — PMO DIVISI</h1>
+            <p class="text-xs text-slate-500 mt-1"><span id="admlog-sync-label">One Team, One Track, On Budget • Tersinkron ke Server</span></p>
           </div>
           <div class="flex flex-wrap items-center gap-2.5">
             <button onclick="openAdmLogModal('add')" class="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-sm shadow-xs transition cursor-pointer">
@@ -2172,14 +2019,6 @@
         <div class="rounded-2xl bg-white border border-slate-200 p-3 flex flex-col sm:flex-row gap-3">
           <input type="text" id="admlog-search" oninput="renderAdmLogTableOnly()" placeholder="Cari PIC Name, Customer Name, RSID, Activity, Highlight, Remaks..."
             class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-red-600" />
-          <select id="admlog-sort-order" onchange="renderAdmLogTableOnly()" aria-label="Urutkan daftar"
-            class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-semibold text-slate-800 cursor-pointer focus:outline-none focus:border-red-600 shrink-0 ">
-              <option value="default">Urutan: Bawaan</option>
-              <option value="newest">Terbaru</option>
-              <option value="oldest">Terlama</option>
-              <option value="az">Nama A → Z</option>
-              <option value="za">Nama Z → A</option>
-            </select>
           <button onclick="resetAdmLogFilters()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer shrink-0">
             Semua Periode
           </button>
@@ -2214,8 +2053,8 @@
       <div id="section-estimator" class="hidden max-w-7xl mx-auto space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
           <div>
-            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">ESTIMATOR ACTIVITY</h1>
-            <p class="text-xs text-slate-500 mt-1"><span id="est-sync-label">Direction. Balance. Excellence. • Tersinkron ke Server</span></p>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">ESTIMATOR ACTIVITY — PMO DIVISI</h1>
+            <p class="text-xs text-slate-500 mt-1"><span id="est-sync-label">One Team, One Track, On Budget • Tersinkron ke Server</span></p>
           </div>
           <div class="flex flex-wrap items-center gap-2.5">
             <button onclick="exportEstimatorCSV()" class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 font-semibold text-sm transition cursor-pointer">Export CSV</button>
@@ -2233,14 +2072,6 @@
         <div class="rounded-2xl bg-white border border-slate-200 p-3 flex flex-col lg:flex-row gap-3">
           <input type="text" id="est-search" oninput="renderEstimatorTableOnly()" placeholder="Cari Estimator, Nama Opty/Proyek, Customer, Jenis Pekerjaan, Lokasi Survey..."
             class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-red-600" />
-          <select id="est-sort-order" onchange="renderEstimatorTableOnly()" aria-label="Urutkan daftar"
-            class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-semibold text-slate-800 cursor-pointer focus:outline-none focus:border-red-600 shrink-0 ">
-              <option value="default">Urutan: Bawaan</option>
-              <option value="newest">Terbaru</option>
-              <option value="oldest">Terlama</option>
-              <option value="az">Nama A → Z</option>
-              <option value="za">Nama Z → A</option>
-            </select>
           <div class="flex items-center gap-1.5 shrink-0">
             <button onclick="setEstStatusFilter('Semua')" data-estfilter="Semua" class="est-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer bg-red-600 text-white">Semua</button>
             <button onclick="setEstStatusFilter('On Progress')" data-estfilter="On Progress" class="est-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer bg-white border border-slate-200 text-slate-700">On Progress</button>
@@ -2282,7 +2113,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
           <div>
             <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">CABLING — SCHEDULE &amp; PENUGASAN TIM REVO</h1>
-            <p class="text-xs text-slate-500 mt-1"><span id="cab-sync-label">Direction. Balance. Excellence. • Tersinkron ke Server</span></p>
+            <p class="text-xs text-slate-500 mt-1"><span id="cab-sync-label">One Team, One Track, On Budget • Tersinkron ke Server</span></p>
           </div>
           <div class="flex flex-wrap items-center gap-2.5">
             <button onclick="exportCablingCSV()" class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 font-semibold text-sm transition cursor-pointer">Export CSV</button>
@@ -2300,14 +2131,6 @@
         <div class="rounded-2xl bg-white border border-slate-200 p-3 flex flex-col lg:flex-row gap-3">
           <input type="text" id="cab-search" oninput="renderCablingTableOnly()" placeholder="Cari Nama Teknisi REVO, Post / Site, atau Activity..."
             class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-red-600" />
-          <select id="cab-sort-order" onchange="renderCablingTableOnly()" aria-label="Urutkan daftar"
-            class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-semibold text-slate-800 cursor-pointer focus:outline-none focus:border-red-600 shrink-0 ">
-              <option value="default">Urutan: Bawaan</option>
-              <option value="newest">Terbaru</option>
-              <option value="oldest">Terlama</option>
-              <option value="az">Nama A → Z</option>
-              <option value="za">Nama Z → A</option>
-            </select>
           <div class="flex items-center gap-1.5 shrink-0">
             <button onclick="setCabPeriodFilter('Semua')" data-cabfilter="Semua" class="cab-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer bg-red-600 text-white">Semua</button>
             <button onclick="setCabPeriodFilter('daily')" data-cabfilter="daily" class="cab-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer bg-white border border-slate-200 text-slate-700">Harian</button>
@@ -2345,7 +2168,7 @@
             <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">BAST — BERITA ACARA SERAH TERIMA</h1>
             <p class="text-xs text-slate-500 mt-1 flex flex-wrap items-center gap-1.5">
               <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
-              <span id="bast-sync-label">Direction. Balance. Excellence. • Tersinkron ke Server</span>
+              <span id="bast-sync-label">One Team, One Track, On Budget • Tersinkron ke Server</span>
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-2.5">
@@ -2409,7 +2232,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
           <div>
             <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">DELIVERY — QC, STIKER QC &amp; PENGIRIMAN SITE</h1>
-            <p class="text-xs text-slate-500 mt-1"><span id="del-sync-label">Direction. Balance. Excellence. • Tersinkron ke Server</span></p>
+            <p class="text-xs text-slate-500 mt-1"><span id="del-sync-label">One Team, One Track, On Budget • Tersinkron ke Server</span></p>
           </div>
           <div class="flex flex-wrap items-center gap-2.5">
             <button onclick="exportDeliveryCSV()" class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 font-semibold text-sm transition cursor-pointer">Export CSV</button>
@@ -2427,14 +2250,6 @@
         <div class="rounded-2xl bg-white border border-slate-200 p-3 flex flex-col lg:flex-row gap-3">
           <input type="text" id="del-search" oninput="renderDeliveryTableOnly()" placeholder="Cari Nama Barang, RSID, No. PO, Customer, PIC QC, atau Site Tujuan..."
             class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-red-600" />
-          <select id="del-sort-order" onchange="renderDeliveryTableOnly()" aria-label="Urutkan daftar"
-            class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-semibold text-slate-800 cursor-pointer focus:outline-none focus:border-red-600 shrink-0 ">
-              <option value="default">Urutan: Bawaan</option>
-              <option value="newest">Terbaru</option>
-              <option value="oldest">Terlama</option>
-              <option value="az">Nama A → Z</option>
-              <option value="za">Nama Z → A</option>
-            </select>
           <div class="flex items-center gap-1.5 shrink-0">
             <button onclick="setDeliveryStatusFilter('Semua')" data-delfilter="Semua" class="del-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer bg-red-600 text-white">Semua</button>
             <button onclick="setDeliveryStatusFilter('Menunggu Tiba')" data-delfilter="Menunggu Tiba" class="del-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer bg-white border border-slate-200 text-slate-700">Menunggu Tiba</button>
@@ -3202,7 +3017,7 @@
 
     function nowTimestamp() {
       const d = new Date();
-      return d.toLocaleDateString(i18nLocale_(), { day: '2-digit', month: 'short', year: 'numeric' }) + ', ' + d.toLocaleTimeString(i18nLocale_(), { hour: '2-digit', minute: '2-digit' });
+      return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) + ', ' + d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
     }
     function loadOrInit_(key, fallback) {
       const raw = localStorage.getItem(key);
@@ -3260,7 +3075,6 @@
     function saveConfig(cfg) { localStorage.setItem(KEY_CONFIG, JSON.stringify(cfg)); }
 
     function showToast(message, type = 'info') {
-      try { message = i18nText_(message, getSystemLanguage() !== 'id'); } catch (_) {}
       const container = document.getElementById('toast-container');
       const colors = {
         success: 'bg-emerald-50 border-emerald-300 text-emerald-900',
@@ -3282,7 +3096,7 @@
       const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
       if (iso) {
         const dt = new Date(`${iso[1]}-${iso[2]}-${iso[3]}T00:00:00`);
-        if (!isNaN(dt.getTime())) return dt.toLocaleDateString(i18nLocale_(), { day: '2-digit', month: 'short', year: 'numeric' });
+        if (!isNaN(dt.getTime())) return dt.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
       }
       return s;
     }
@@ -3519,7 +3333,8 @@ return json;
       if (!row || typeof row !== 'object') return fallback;
       const normMap = {};
       Object.keys(row).forEach(k => {
-        normMap[String(k).trim().toLowerCase().replace(/[^a-z0-9]/g, '')] = row[k];
+        const nk = String(k).trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+        if (!(nk in normMap)) normMap[nk] = row[k];
       });
       for (const k of keys) {
         if (row[k] !== undefined && row[k] !== null && String(row[k]).trim() !== '') return String(row[k]).trim();
@@ -3527,6 +3342,16 @@ return json;
         if (normMap[nk] !== undefined && normMap[nk] !== null && String(normMap[nk]).trim() !== '') return String(normMap[nk]).trim();
       }
       return fallback;
+    }
+
+    function unwrapDbRows_(payload) {
+      if (Array.isArray(payload)) return payload;
+      if (payload && typeof payload === 'object') {
+        for (const k of ['data', 'items', 'rows', 'users', 'records', 'values']) {
+          if (Array.isArray(payload[k])) return payload[k];
+        }
+      }
+      return null;
     }
 
     function parseSheetPercent_(val) {
@@ -3548,77 +3373,68 @@ return json;
     }
 
     function normalizePmActivityRows(rows) {
-      if (!Array.isArray(rows)) return [];
-      const mapped = rows.map((r, idx) => {
+      const arr = unwrapDbRows_(rows);
+      if (!Array.isArray(arr)) return [];
+      return arr.map((r, idx) => {
         if (!r || typeof r !== 'object') return null;
-        const am = pickSheetVal_(r, ['am', 'AM', 'Account Manager'], '-');
-        const pm1 = pickSheetVal_(r, ['pm1', 'PM 1', 'PM1', 'PM'], '-');
-        const pm2 = pickSheetVal_(r, ['pm2', 'PM 2', 'PM2'], '-');
-        const rawStatus = pickSheetVal_(r, ['status', 'STATUS', 'Status Proyek'], '');
-        const siteProject = pickSheetVal_(r, ['siteProject', 'SITE PROJECT', 'site_project', 'SITE', 'Site'], '-');
-        const rsid = pickSheetVal_(r, ['rsid', 'RSID'], '-');
-        const noPo = pickSheetVal_(r, ['noPo', 'NO PO', 'NO. PO', 'no_po', 'PO NUMBER', 'PO'], '-');
-        const projectName = pickSheetVal_(r, ['projectName', 'PROJECT NAME', 'project_name', 'PROJECT', 'Nama Proyek'], '-');
-        const progress = parseSheetPercent_(pickSheetVal_(r, ['progress', 'PROGRESS IN PERCENT', 'PROGRESS', 'progressPercent', 'PROGRESS (%)'], 0));
-        const update = pickSheetVal_(r, ['update', 'UPDATE', 'Latest Update', 'Progress Update'], '-');
+        const am = pickSheetVal_(r, ['am', 'AM', 'Account Manager', 'account_manager'], '-');
+        const pm1 = pickSheetVal_(r, ['pm1', 'PM 1', 'PM1', 'PM', 'pm_1'], '-');
+        const pm2 = pickSheetVal_(r, ['pm2', 'PM 2', 'PM2', 'pm_2'], '-');
+        const rawStatus = pickSheetVal_(r, ['status', 'STATUS', 'Status Proyek', 'status_proyek'], '');
+        const siteProject = pickSheetVal_(r, ['siteProject', 'SITE PROJECT', 'site_project', 'SITE', 'Site', 'Client', 'Customer'], '-');
+        const rsid = pickSheetVal_(r, ['rsid', 'RSID', 'rs_id'], '-');
+        const noPo = pickSheetVal_(r, ['noPo', 'NO PO', 'NO. PO', 'no_po', 'PO NUMBER', 'PO', 'po_number'], '-');
+        const projectName = pickSheetVal_(r, ['projectName', 'PROJECT NAME', 'project_name', 'PROJECT', 'Nama Proyek', 'nama_proyek'], '-');
+        const progress = parseSheetPercent_(pickSheetVal_(r, ['progress', 'PROGRESS IN PERCENT', 'PROGRESS', 'progressPercent', 'PROGRESS (%)', 'progress_percent'], 0));
+        const update = pickSheetVal_(r, ['update', 'UPDATE', 'Latest Update', 'Progress Update', 'latest_update'], '-');
         const estimateBa = pickSheetVal_(r, ['estimateBa', 'ESTIMATE BA', 'estimate_ba', 'EST BA', 'Target BA'], '-');
         const thlSite = pickSheetVal_(r, ['thlSite', 'THL SITE', 'thl_site', 'THL'], '-');
         const riskIssue = pickSheetVal_(r, ['riskIssue', 'Risk/Issue', 'RISK/ISSUE', 'RISK / ISSUE', 'risk_issue', 'Risk', 'Issue'], '-');
 
-        // Abaikan baris kosong murni dari Google Sheet
         const hasAnyContent = [am, pm1, pm2, siteProject, rsid, noPo, projectName, update, estimateBa, thlSite, riskIssue]
           .some(v => v && v !== '-') || rawStatus !== '' || progress > 0;
         if (!hasAnyContent) return null;
 
         return {
-          id: pickSheetVal_(r, ['id', 'ID'], `ROW-${101 + idx}`),
-          am,
-          pm1,
-          pm2,
+          id: pickSheetVal_(r, ['id', 'ID', 'rowId', 'row_id'], `ROW-${101 + idx}`),
+          am, pm1, pm2,
           status: normalizePmStatus_(rawStatus || (progress >= 100 ? 'Done' : 'On Going')),
-          siteProject,
-          rsid,
-          noPo,
-          projectName,
-          progress,
-          update,
-          estimateBa,
-          thlSite,
-          riskIssue,
-          carryOverFrom: pickSheetVal_(r, ['carryOverFrom', 'CARRY OVER'], ''),
-          lastUpdatedBy: pickSheetVal_(r, ['lastUpdatedBy', 'LAST UPDATED BY'], '-'),
-          lastUpdatedAt: pickSheetVal_(r, ['lastUpdatedAt', 'LAST UPDATED AT'], nowTimestamp())
+          siteProject, rsid, noPo, projectName, progress,
+          update, estimateBa, thlSite, riskIssue,
+          carryOverFrom: pickSheetVal_(r, ['carryOverFrom', 'CARRY OVER', 'carry_over_from'], ''),
+          lastUpdatedBy: pickSheetVal_(r, ['lastUpdatedBy', 'LAST UPDATED BY', 'last_updated_by'], '-'),
+          lastUpdatedAt: pickSheetVal_(r, ['lastUpdatedAt', 'LAST UPDATED AT', 'last_updated_at'], nowTimestamp())
         };
-      });
-      return mapped.filter(Boolean);
+      }).filter(Boolean);
     }
 
     function normalizePoProjRows(rows) {
-      if (!Array.isArray(rows)) return [];
-      return rows.map((r, idx) => {
+      const arr = unwrapDbRows_(rows);
+      if (!Array.isArray(arr)) return [];
+      return arr.map((r, idx) => {
         if (!r || typeof r !== 'object') return null;
-        const ent = pickSheetVal_(r, ['ent', 'ENT'], 'REVO');
-        const poAdminSales = pickSheetVal_(r, ['poAdminSales', 'PO (Admin Sales)', 'PO Admin Sales', 'po_admin_sales'], '-');
-        const rsid = pickSheetVal_(r, ['rsid', 'RSID'], '-');
+        const ent = pickSheetVal_(r, ['ent', 'ENT', 'Entity'], 'REVO');
+        const poAdminSales = pickSheetVal_(r, ['poAdminSales', 'PO (Admin Sales)', 'PO Admin Sales', 'po_admin_sales', 'PO Admin'], '-');
+        const rsid = pickSheetVal_(r, ['rsid', 'RSID', 'rs_id'], '-');
         const sales = pickSheetVal_(r, ['sales', 'SALES', 'AM'], '-');
-        const poNumber = pickSheetVal_(r, ['poNumber', 'PO NUMBER', 'NO PO', 'NO. PO', 'po_number'], '-');
-        const custName = pickSheetVal_(r, ['custName', 'CUST NAME', 'CUSTOMER', 'Customer Name', 'cust_name'], '-');
-        const projectName = pickSheetVal_(r, ['projectName', 'PROJECT NAME', 'PROJECT', 'project_name'], '-');
-        const qty = pickSheetVal_(r, ['qty', 'QTY'], '-');
+        const poNumber = pickSheetVal_(r, ['poNumber', 'PO NUMBER', 'NO PO', 'NO. PO', 'po_number', 'PO No'], '-');
+        const custName = pickSheetVal_(r, ['custName', 'CUST NAME', 'CUSTOMER', 'Customer Name', 'cust_name', 'Customer'], '-');
+        const projectName = pickSheetVal_(r, ['projectName', 'PROJECT NAME', 'PROJECT', 'project_name', 'Nama Proyek'], '-');
+        const qty = pickSheetVal_(r, ['qty', 'QTY', 'Qty', 'Quantity'], '-');
         const service = pickSheetVal_(r, ['service', 'SERVICE'], '-');
         const maintenance = pickSheetVal_(r, ['maintenance', 'MAINTENANCE'], '-');
-        const srvCoverage = pickSheetVal_(r, ['srvCoverage', 'SRV COVERAGE', 'SERVICE COVERAGE', 'srv_coverage'], '-');
-        const prAdminPm = pickSheetVal_(r, ['prAdminPm', 'PR (Admin PM)', 'PR Admin PM', 'pr_admin_pm'], '-');
-        const purchasePo = pickSheetVal_(r, ['purchasePo', 'PURCHASE PO', 'purchase_po'], '-');
+        const srvCoverage = pickSheetVal_(r, ['srvCoverage', 'SRV COVERAGE', 'SERVICE COVERAGE', 'srv_coverage', 'Coverage'], '-');
+        const prAdminPm = pickSheetVal_(r, ['prAdminPm', 'PR (Admin PM)', 'PR Admin PM', 'pr_admin_pm', 'PR'], '-');
+        const purchasePo = pickSheetVal_(r, ['purchasePo', 'PURCHASE PO', 'purchase_po', 'PO Vendor'], '-');
         const rfsStart = pickSheetVal_(r, ['rfsStart', 'RFS Start', 'Start', 'RFS - Start', 'rfs_start'], '-');
         const rfsEnd = pickSheetVal_(r, ['rfsEnd', 'RFS End', 'End', 'RFS - End', 'rfs_end'], '-');
-        const statusMaterial = pickSheetVal_(r, ['statusMaterial', 'STATUS MATERIAL', 'status_material', 'Status'], '-');
-        const brand = pickSheetVal_(r, ['brand', 'BRAND'], '-');
-        const picNama = pickSheetVal_(r, ['picNama', 'PIC NAMA', 'NAMA', 'PIC - NAMA', 'pic_nama'], '-');
-        const picNoContact = pickSheetVal_(r, ['picNoContact', 'PIC NO CONTACT', 'NO CONTACT', 'PIC - NO CONTACT', 'pic_no_contact'], '-');
-        const alamatPengiriman = pickSheetVal_(r, ['alamatPengiriman', 'ALAMAT PENGIRIMAN', 'ALAMAT', 'alamat_pengiriman'], '-');
+        const statusMaterial = pickSheetVal_(r, ['statusMaterial', 'STATUS MATERIAL', 'status_material', 'Status', 'Material Status'], '-');
+        const brand = pickSheetVal_(r, ['brand', 'BRAND', 'Vendor'], '-');
+        const picNama = pickSheetVal_(r, ['picNama', 'PIC NAMA', 'NAMA', 'PIC - NAMA', 'pic_nama', 'PIC'], '-');
+        const picNoContact = pickSheetVal_(r, ['picNoContact', 'PIC NO CONTACT', 'NO CONTACT', 'PIC - NO CONTACT', 'pic_no_contact', 'Contact', 'No HP'], '-');
+        const alamatPengiriman = pickSheetVal_(r, ['alamatPengiriman', 'ALAMAT PENGIRIMAN', 'ALAMAT', 'alamat_pengiriman', 'Address'], '-');
         const doctBast = pickSheetVal_(r, ['doctBast', 'DOCT BAST', 'BAST', 'DOCT - BAST', 'doct_bast'], '-');
-        const doctInv = pickSheetVal_(r, ['doctInv', 'DOCT INV', 'INV', 'DOCT - INV', 'doct_inv'], '-');
+        const doctInv = pickSheetVal_(r, ['doctInv', 'DOCT INV', 'INV', 'DOCT - INV', 'doct_inv', 'Invoice'], '-');
         const hasAny = [rsid, sales, poNumber, custName, projectName, brand, picNama].some(v => v && v !== '-');
         if (!hasAny) return null;
         return {
@@ -3631,17 +3447,18 @@ return json;
     }
 
     function normalizeAdmLogRows(rows) {
-      if (!Array.isArray(rows)) return [];
-      return rows.map((r, idx) => {
+      const arr = unwrapDbRows_(rows);
+      if (!Array.isArray(arr)) return [];
+      return arr.map((r, idx) => {
         if (!r || typeof r !== 'object') return null;
         const picName = pickSheetVal_(r, ['picName', 'PIC Name', 'PIC', 'pic_name'], '-');
-        const startDate = pickSheetVal_(r, ['startDate', 'Start Date', 'start_date'], '');
-        const endDate = pickSheetVal_(r, ['endDate', 'End Date', 'end_date'], '');
-        const customerName = pickSheetVal_(r, ['customerName', 'Customer Name', 'Customer', 'customer_name'], '-');
+        const startDate = pickSheetVal_(r, ['startDate', 'Start Date', 'start_date', 'Tanggal Mulai'], '');
+        const endDate = pickSheetVal_(r, ['endDate', 'End Date', 'end_date', 'Tanggal Selesai'], '');
+        const customerName = pickSheetVal_(r, ['customerName', 'Customer Name', 'Customer', 'customer_name', 'Cust Name'], '-');
         const rsid = pickSheetVal_(r, ['rsid', 'RSID'], '-');
-        const activity = pickSheetVal_(r, ['activity', 'Activity', 'ACTIVITY'], '-');
+        const activity = pickSheetVal_(r, ['activity', 'Activity', 'ACTIVITY', 'Aktivitas'], '-');
         const highlight = pickSheetVal_(r, ['highlight', 'Highlight', 'HIGHLIGHT'], '-');
-        const remaks = pickSheetVal_(r, ['remaks', 'Remaks', 'Remarks', 'REMARKS'], '-');
+        const remaks = pickSheetVal_(r, ['remaks', 'Remaks', 'Remarks', 'REMARKS', 'Catatan'], '-');
         const picName2 = pickSheetVal_(r, ['picName2', 'PIC Name (2)', 'PIC 2', 'pic_name_2'], '-');
         const hasAny = [picName, customerName, rsid, activity, highlight].some(v => v && v !== '-');
         if (!hasAny) return null;
@@ -3649,28 +3466,29 @@ return json;
           id: pickSheetVal_(r, ['id', 'ID'], `LOG-${101 + idx}`),
           no: Number(pickSheetVal_(r, ['no', 'No', 'NO'], idx + 1)) || (idx + 1),
           picName, startDate, endDate, customerName, rsid, activity, highlight, remaks, picName2,
-          lastUpdatedAt: pickSheetVal_(r, ['lastUpdatedAt', 'Last Update', 'LAST UPDATE'], nowTimestamp())
+          lastUpdatedAt: pickSheetVal_(r, ['lastUpdatedAt', 'Last Update', 'LAST UPDATE', 'last_updated_at'], nowTimestamp())
         };
       }).filter(Boolean);
     }
 
     function normalizeEstimatorRows(rows) {
-      if (!Array.isArray(rows)) return [];
-      return rows.map((r, idx) => {
+      const arr = unwrapDbRows_(rows);
+      if (!Array.isArray(arr)) return [];
+      return arr.map((r, idx) => {
         if (!r || typeof r !== 'object') return null;
-        const tanggalPermintaan = pickSheetVal_(r, ['tanggalPermintaan', 'Tanggal Permintaan', 'Tgl Permintaan', 'tanggal_permintaan'], '');
+        const tanggalPermintaan = pickSheetVal_(r, ['tanggalPermintaan', 'Tanggal Permintaan', 'Tgl Permintaan', 'tanggal_permintaan', 'Request Date'], '');
         const estimator = pickSheetVal_(r, ['estimator', 'Estimator', 'ESTIMATOR'], '-');
-        const prioritas = pickSheetVal_(r, ['prioritas', 'Prioritas', 'PRIORITAS'], 'Medium');
-        const namaOptyProyek = pickSheetVal_(r, ['namaOptyProyek', 'Nama Opty/Proyek', 'Nama Opty', 'Proyek', 'nama_opty_proyek'], '-');
-        const customer = pickSheetVal_(r, ['customer', 'Customer', 'CUSTOMER'], '-');
-        const jenisPekerjaan = pickSheetVal_(r, ['jenisPekerjaan', 'Jenis Pekerjaan', 'jenis_pekerjaan'], '-');
+        const prioritas = pickSheetVal_(r, ['prioritas', 'Prioritas', 'PRIORITAS', 'Priority'], 'Medium');
+        const namaOptyProyek = pickSheetVal_(r, ['namaOptyProyek', 'Nama Opty/Proyek', 'Nama Opty', 'Proyek', 'nama_opty_proyek', 'Opty/Project Name'], '-');
+        const customer = pickSheetVal_(r, ['customer', 'Customer', 'CUSTOMER', 'Cust Name'], '-');
+        const jenisPekerjaan = pickSheetVal_(r, ['jenisPekerjaan', 'Jenis Pekerjaan', 'jenis_pekerjaan', 'Job Type'], '-');
         const kebutuhanSurvey = pickSheetVal_(r, ['kebutuhanSurvey', 'Kebutuhan Survey', 'Survey', 'kebutuhan_survey'], 'Tidak');
-        const tanggalSurvey = pickSheetVal_(r, ['tanggalSurvey', 'Tanggal Survey', 'tanggal_survey'], '-');
-        const lokasiSurvey = pickSheetVal_(r, ['lokasiSurvey', 'Lokasi Survey', 'lokasi_survey'], '-');
-        const statusEstimasi = pickSheetVal_(r, ['statusEstimasi', 'Status Estimasi', 'status_estimasi'], '-');
+        const tanggalSurvey = pickSheetVal_(r, ['tanggalSurvey', 'Tanggal Survey', 'tanggal_survey', 'Survey Date'], '-');
+        const lokasiSurvey = pickSheetVal_(r, ['lokasiSurvey', 'Lokasi Survey', 'lokasi_survey', 'Survey Location'], '-');
+        const statusEstimasi = pickSheetVal_(r, ['statusEstimasi', 'Status Estimasi', 'status_estimasi', 'Estimate Status'], '-');
         const targetSubmit = pickSheetVal_(r, ['targetSubmit', 'Target Submit', 'target_submit'], '');
         const status = pickSheetVal_(r, ['status', 'Status', 'STATUS'], 'On Progress');
-        const catatan = pickSheetVal_(r, ['catatan', 'Catatan', 'CATATAN'], '-');
+        const catatan = pickSheetVal_(r, ['catatan', 'Catatan', 'CATATAN', 'Notes'], '-');
         const nextAction = pickSheetVal_(r, ['nextAction', 'Next Action', 'next_action'], '-');
         const hasAny = [estimator, namaOptyProyek, customer, jenisPekerjaan].some(v => v && v !== '-');
         if (!hasAny) return null;
@@ -3683,13 +3501,14 @@ return json;
     }
 
     function normalizeCablingRows(rows) {
-      if (!Array.isArray(rows)) return [];
-      return rows.map((r, idx) => {
+      const arr = unwrapDbRows_(rows);
+      if (!Array.isArray(arr)) return [];
+      return arr.map((r, idx) => {
         if (!r || typeof r !== 'object') return null;
-        const teknisi = pickSheetVal_(r, ['teknisi', 'CABLING / REVO', 'CABLING/REVO', 'Teknisi', 'REVO', 'Nama Teknisi'], '-');
+        const teknisi = pickSheetVal_(r, ['teknisi', 'CABLING / REVO', 'CABLING/REVO', 'Teknisi', 'REVO', 'Nama Teknisi', 'Cabling'], '-');
         const post = pickSheetVal_(r, ['post', 'POST', 'Site', 'Lokasi'], '-');
-        const activity = pickSheetVal_(r, ['activity', 'ACTIVITY', 'Activity'], '-');
-        const schedule = pickSheetVal_(r, ['schedule', 'SCHEDULE', 'Schedule', 'Tanggal'], '');
+        const activity = pickSheetVal_(r, ['activity', 'ACTIVITY', 'Activity', 'Kegiatan'], '-');
+        const schedule = pickSheetVal_(r, ['schedule', 'SCHEDULE', 'Schedule', 'Tanggal', 'Date'], '');
         const cycle = pickSheetVal_(r, ['cycle', 'KATEGORI JADWAL', 'Kategori', 'Siklus'], 'Otomatis dari Tanggal');
         const hasAny = [teknisi, post, activity].some(v => v && v !== '-');
         if (!hasAny) return null;
@@ -3701,22 +3520,23 @@ return json;
     }
 
     function normalizeBastRows(rows) {
-      if (!Array.isArray(rows)) return [];
-      return rows.map((r, idx) => {
+      const arr = unwrapDbRows_(rows);
+      if (!Array.isArray(arr)) return [];
+      return arr.map((r, idx) => {
         if (!r || typeof r !== 'object') return null;
-        const seqNo = pickSheetVal_(r, ['seqNo', 'No', 'NO', 'No. Urut'], String(idx + 1).padStart(3, '0'));
-        const bastNo = pickSheetVal_(r, ['bastNo', 'Judul / File PDF BAST', 'Judul BAST', 'No BAST', 'bast_no'], '-');
-        const customerName = pickSheetVal_(r, ['customerName', 'Customer', 'CUSTOMER', 'customer_name'], '-');
+        const seqNo = pickSheetVal_(r, ['seqNo', 'No', 'NO', 'No. Urut', 'seq_no'], String(idx + 1).padStart(3, '0'));
+        const bastNo = pickSheetVal_(r, ['bastNo', 'Judul / File PDF BAST', 'Judul BAST', 'No BAST', 'bast_no', 'Title'], '-');
+        const customerName = pickSheetVal_(r, ['customerName', 'Customer', 'CUSTOMER', 'customer_name', 'Cust Name'], '-');
         const noPo = pickSheetVal_(r, ['noPo', 'No. PO / Referensi', 'NO PO', 'No. PO', 'no_po'], '-');
         const siteProject = pickSheetVal_(r, ['siteProject', 'Site / Area & Catatan', 'Site', 'Area', 'site_project'], '-');
-        const bastDate = pickSheetVal_(r, ['bastDate', 'Tanggal', 'bast_date'], '');
+        const bastDate = pickSheetVal_(r, ['bastDate', 'Tanggal', 'bast_date', 'Date'], '');
         const status = pickSheetVal_(r, ['status', 'Status', 'STATUS'], 'Signed');
-        const pdfFileName = pickSheetVal_(r, ['pdfFileName', 'File PDF', 'fileName', 'pdf_file_name'], '');
-        const driveFileId = pickSheetVal_(r, ['driveFileId', 'drive_file_id'], '');
-        const previewUrl = pickSheetVal_(r, ['previewUrl', 'preview_url'], '');
+        const pdfFileName = pickSheetVal_(r, ['pdfFileName', 'File PDF', 'fileName', 'pdf_file_name', 'file_name'], '');
+        const driveFileId = pickSheetVal_(r, ['driveFileId', 'drive_file_id', 'fileId', 'file_id'], '');
+        const previewUrl = pickSheetVal_(r, ['previewUrl', 'preview_url', 'embedUrl'], '');
         const downloadUrl = pickSheetVal_(r, ['downloadUrl', 'download_url'], '');
-        const viewUrl = pickSheetVal_(r, ['viewUrl', 'view_url'], '');
-        const hasAny = [bastNo, customerName, noPo, pdfFileName].some(v => v && v !== '-');
+        const viewUrl = pickSheetVal_(r, ['viewUrl', 'view_url', 'url', 'link'], '');
+        const hasAny = [bastNo, customerName, noPo, pdfFileName, driveFileId, viewUrl].some(v => v && v !== '-');
         if (!hasAny) return null;
         return {
           id: pickSheetVal_(r, ['id', 'ID'], `BAST-${101 + idx}`),
@@ -3727,14 +3547,15 @@ return json;
     }
 
     function normalizeDeliveryRows(rows) {
-      if (!Array.isArray(rows)) return [];
-      return rows.map((r, idx) => {
+      const arr = unwrapDbRows_(rows);
+      if (!Array.isArray(arr)) return [];
+      return arr.map((r, idx) => {
         if (!r || typeof r !== 'object') return null;
-        const itemName = pickSheetVal_(r, ['itemName', 'Nama Barang', 'Barang', 'item_name'], '-');
-        const qty = Math.max(1, Number(pickSheetVal_(r, ['qty', 'QTY', 'Qty'], 1)) || 1);
+        const itemName = pickSheetVal_(r, ['itemName', 'Nama Barang', 'Barang', 'item_name', 'Item'], '-');
+        const qty = Math.max(1, Number(pickSheetVal_(r, ['qty', 'QTY', 'Qty', 'Quantity'], 1)) || 1);
         const rsid = pickSheetVal_(r, ['rsid', 'RSID'], '-');
         const noPo = pickSheetVal_(r, ['noPo', 'No. PO', 'NO PO', 'no_po'], '-');
-        const customer = pickSheetVal_(r, ['customer', 'Customer', 'CUSTOMER'], '-');
+        const customer = pickSheetVal_(r, ['customer', 'Customer', 'CUSTOMER', 'Cust Name'], '-');
         const estArrival = pickSheetVal_(r, ['estArrival', 'Estimasi Tiba', 'Estimasi Barang Tiba', 'est_arrival'], '');
         const qcPic = pickSheetVal_(r, ['qcPic', 'PIC QC', 'qc_pic'], '-');
         const qcStickerRaw = String(pickSheetVal_(r, ['qcStickerDownloaded', 'Stiker QC', 'qc_sticker_downloaded'], 'false')).toLowerCase();
@@ -3756,70 +3577,69 @@ return json;
     }
 
     function normalizeMomRows(rows) {
-      if (!Array.isArray(rows)) return [];
-      return rows.map((r, idx) => {
+      const arr = unwrapDbRows_(rows);
+      if (!Array.isArray(arr)) return [];
+      return arr.map((r, idx) => {
         if (!r || typeof r !== 'object') return null;
         const rsid = pickSheetVal_(r, ['rsid', 'RSID'], '-');
-        const title = pickSheetVal_(r, ['title', 'Judul Meeting', 'Judul', 'Topik'], '-');
-        const meetingDate = pickSheetVal_(r, ['meetingDate', 'Tanggal', 'Tanggal Meeting', 'meeting_date'], '');
-        const fileName = pickSheetVal_(r, ['fileName', 'Nama File', 'file_name'], '-');
+        const title = pickSheetVal_(r, ['title', 'Judul Meeting', 'Judul', 'Topik', 'meetingTitle'], '-');
+        const meetingDate = pickSheetVal_(r, ['meetingDate', 'Tanggal', 'Tanggal Meeting', 'meeting_date', 'date'], '');
+        const fileName = pickSheetVal_(r, ['fileName', 'Nama File', 'file_name', 'file'], '-');
         const uploadedBy = pickSheetVal_(r, ['uploadedBy', 'Diupload Oleh', 'uploaded_by'], '-');
-        const hasAny = [rsid, title, fileName].some(v => v && v !== '-');
+        const hasAny = [rsid, title, fileName, r.driveFileId, r.viewUrl].some(v => v && v !== '-');
         if (!hasAny) return null;
         return {
           id: pickSheetVal_(r, ['id', 'ID'], `MOM-${101 + idx}`),
           rsid, title, meetingDate, fileName,
-          mimeType: pickSheetVal_(r, ['mimeType'], 'application/pdf'),
+          mimeType: pickSheetVal_(r, ['mimeType', 'mime_type'], 'application/pdf'),
           uploadedBy,
-          uploadedAt: pickSheetVal_(r, ['uploadedAt'], nowTimestamp()),
-          driveFileId: pickSheetVal_(r, ['driveFileId'], ''),
-          previewUrl: pickSheetVal_(r, ['previewUrl'], ''),
-          downloadUrl: pickSheetVal_(r, ['downloadUrl'], ''),
-          viewUrl: pickSheetVal_(r, ['viewUrl'], '')
+          uploadedAt: pickSheetVal_(r, ['uploadedAt', 'uploaded_at'], nowTimestamp()),
+          driveFileId: pickSheetVal_(r, ['driveFileId', 'drive_file_id', 'fileId'], ''),
+          previewUrl: pickSheetVal_(r, ['previewUrl', 'preview_url'], ''),
+          downloadUrl: pickSheetVal_(r, ['downloadUrl', 'download_url'], ''),
+          viewUrl: pickSheetVal_(r, ['viewUrl', 'view_url', 'url', 'link'], '')
         };
       }).filter(Boolean);
     }
 
     function normalizeAuditLogRows(rows) {
-      if (!Array.isArray(rows)) return [];
-      return rows.map((r, idx) => {
+      const arr = unwrapDbRows_(rows);
+      if (!Array.isArray(arr)) return [];
+      return arr.map((r, idx) => {
         if (!r || typeof r !== 'object') return null;
-        const timestamp = pickSheetVal_(r, ['timestamp', 'Waktu', 'WAKTU', 'Time'], '');
-        const actor = pickSheetVal_(r, ['actor', 'Dilakukan Oleh', 'DILAKUKAN OLEH', 'User'], '-');
+        const timestamp = pickSheetVal_(r, ['timestamp', 'Waktu', 'WAKTU', 'Time', 'createdAt'], '');
+        const actor = pickSheetVal_(r, ['actor', 'Dilakukan Oleh', 'DILAKUKAN OLEH', 'User', 'user'], '-');
         const module = pickSheetVal_(r, ['module', 'Modul', 'MODUL'], 'PMO');
         const action = pickSheetVal_(r, ['action', 'Aksi', 'AKSI'], 'Update');
-        const detail = pickSheetVal_(r, ['detail', 'Keterangan Perubahan', 'KETERANGAN PERUBAHAN', 'Keterangan'], '-');
+        const detail = pickSheetVal_(r, ['detail', 'Keterangan Perubahan', 'KETERANGAN PERUBAHAN', 'Keterangan', 'description'], '-');
         const hasAny = [timestamp, actor, detail].some(v => v && v !== '-');
         if (!hasAny) return null;
         return {
           id: pickSheetVal_(r, ['id', 'ID'], `AUD-${Date.now()}-${idx}`),
           timestamp: timestamp || nowTimestamp(),
-          actor,
-          module,
-          action,
-          detail
+          actor, module, action, detail
         };
       }).filter(Boolean);
     }
 
     function normalizeModuleRows(moduleName, rows) {
-      if (!Array.isArray(rows)) return [];
+      const arr = unwrapDbRows_(rows);
+      if (!Array.isArray(arr)) return [];
       switch (moduleName) {
-        case 'PM_ACTIVITY': return normalizePmActivityRows(rows);
-        case 'PO_PROJ': return normalizePoProjRows(rows);
-        case 'ADM_LOG_ACTIVITY': return normalizeAdmLogRows(rows);
-        case 'ESTIMATOR_ACTIVITY': return normalizeEstimatorRows(rows);
-        case 'CABLING': return normalizeCablingRows(rows);
-        case 'BAST': return normalizeBastRows(rows);
-        case 'DELIVERY': return normalizeDeliveryRows(rows);
-        case 'MOM_DOCS': return normalizeMomRows(rows);
-        case 'PM_CALENDAR': return normalizePmCalendarRows(rows);
-        case 'AUDIT_LOG': return normalizeAuditLogRows(rows);
-        default: return rows;
+        case 'PM_ACTIVITY': return normalizePmActivityRows(arr);
+        case 'PO_PROJ': return normalizePoProjRows(arr);
+        case 'ADM_LOG_ACTIVITY': return normalizeAdmLogRows(arr);
+        case 'ESTIMATOR_ACTIVITY': return normalizeEstimatorRows(arr);
+        case 'CABLING': return normalizeCablingRows(arr);
+        case 'BAST': return normalizeBastRows(arr);
+        case 'DELIVERY': return normalizeDeliveryRows(arr);
+        case 'MOM_DOCS': return normalizeMomRows(arr);
+        case 'PM_CALENDAR': return typeof normalizePmCalendarRows === 'function' ? normalizePmCalendarRows(arr) : arr;
+        case 'AUDIT_LOG': return normalizeAuditLogRows(arr);
+        default: return arr;
       }
     }
 
-    /* Fungsi terpusat READ & WRITE Database Google Drive untuk semua menu */
     async function readModuleFromDB(moduleName, extraParams = {}) {
       const cfg = getConfig();
       const targetYr = String(extraParams.year || cfg.dataYear || '2026').trim();
@@ -3830,9 +3650,7 @@ return json;
         yearPath: getYearRelativeFolderPath_(moduleName, targetYr),
         ...extraParams
       });
-      const rawRows = Array.isArray(res.data)
-        ? res.data
-        : (Array.isArray(res.items) ? res.items : (Array.isArray(res.users) ? res.users : null));
+      const rawRows = unwrapDbRows_(res);
       if (moduleName === 'USERS' && Array.isArray(rawRows)) {
         const normUsers = rawRows.map(normalizeRemoteUserItem_).filter(Boolean);
         return { ...res, data: normUsers };
@@ -4277,7 +4095,7 @@ return json;
       setSessionEmail(user.email);
       markUserOnlineState(user.email, true);
       document.getElementById('form-login').reset();
-      showToast(`Selamat datang di PMO PORTAL, ${user.name}!`, 'success');
+      showToast(`Selamat datang di PMO DIVISI, ${user.name}!`, 'success');
       renderApp();
 
       if (isGDriveConfigured()) {
@@ -5135,7 +4953,7 @@ return json;
       });
 
       const activeLogoSrc = localStorage.getItem(KEY_CUSTOM_LOGO) || DEFAULT_REVO_LOGO_URI;
-      const printedDateStr = new Date().toLocaleDateString(i18nLocale_(), { day: '2-digit', month: 'long', year: 'numeric' });
+      const printedDateStr = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
 
       const rowsHtml = logs.length
         ? logs.map((l, idx) => `
@@ -5165,14 +4983,14 @@ return json;
                 </div>
                 <div style="text-align:right;flex-shrink:0;line-height:1.25;">
                   <div style="font-family:Arial,sans-serif;font-size:10px;font-weight:800;letter-spacing:0.8px;color:#475569;text-transform:uppercase;">Project Management Office</div>
-                  <div style="font-family:Arial,sans-serif;font-size:12.5px;font-weight:800;color:#1E293B;margin-top:2px;white-space:nowrap;">Direction. Balance. Excellence.</div>
+                  <div style="font-family:Arial,sans-serif;font-size:12.5px;font-weight:800;color:#1E293B;margin-top:2px;white-space:nowrap;">One Team, One Track, On Budget</div>
                 </div>
               </div>
               <div style="border-bottom:1.5px solid #1E293B;margin-top:9px;"></div>
             </div>
 
             <div style="margin-top:14px;padding:10px 14px;background:#F8FAFC;border:1px solid #CBD5E1;border-left:4px solid #DC2626;border-radius:4px;">
-              <div style="font-size:13px;font-weight:800;color:#0F172A;">LOG ACTIVITY REPORT (${escapeHtml(cfg.dataYear || '2026')})</div>
+              <div style="font-size:13px;font-weight:800;color:#0F172A;">LOG ACTIVITY REPORT — PMO DIVISI (${escapeHtml(cfg.dataYear || '2026')})</div>
               <div style="font-size:9.5px;color:#475569;margin-top:3px;">Tanggal Cetak: ${escapeHtml(printedDateStr)} • Total Catatan: ${logs.length} Aktivitas${q ? ` • Filter: "${escapeHtml(q)}"` : ''}</div>
             </div>
 
@@ -5489,7 +5307,7 @@ return json;
       const onlineUsers = getUsers().filter(isUserCurrentlyOnline);
 
       const activeLogoSrc = localStorage.getItem(KEY_CUSTOM_LOGO) || DEFAULT_REVO_LOGO_URI;
-      const printedDateStr = new Date().toLocaleDateString(i18nLocale_(), { day: '2-digit', month: 'long', year: 'numeric' });
+      const printedDateStr = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
 
       const lbRowsHtml = lb.length
         ? lb.map((p, i) => `
@@ -5520,14 +5338,14 @@ return json;
                 </div>
                 <div style="text-align:right;flex-shrink:0;line-height:1.25;">
                   <div style="font-family:Arial,sans-serif;font-size:10px;font-weight:800;letter-spacing:0.8px;color:#475569;text-transform:uppercase;">Project Management Office</div>
-                  <div style="font-family:Arial,sans-serif;font-size:12.5px;font-weight:800;color:#1E293B;margin-top:2px;white-space:nowrap;">Direction. Balance. Excellence.</div>
+                  <div style="font-family:Arial,sans-serif;font-size:12.5px;font-weight:800;color:#1E293B;margin-top:2px;white-space:nowrap;">One Team, One Track, On Budget</div>
                 </div>
               </div>
               <div style="border-bottom:1.5px solid #1E293B;margin-top:9px;"></div>
             </div>
 
             <div style="margin-top:14px;padding:10px 14px;background:#F8FAFC;border:1px solid #CBD5E1;border-left:4px solid #DC2626;border-radius:4px;">
-              <div style="font-size:13px;font-weight:800;color:#0F172A;">DASHBOARD EXECUTIVE REPORT (${escapeHtml(cfg.dataYear || '2026')})</div>
+              <div style="font-size:13px;font-weight:800;color:#0F172A;">DASHBOARD EXECUTIVE REPORT — PMO DIVISI (${escapeHtml(cfg.dataYear || '2026')})</div>
               <div style="font-size:9.5px;color:#475569;margin-top:3px;">Tanggal Cetak: ${escapeHtml(printedDateStr)} • Tim Online Saat Ini: ${onlineUsers.length} Orang</div>
             </div>
 
@@ -5611,12 +5429,9 @@ return json;
       const yr = cfg.dataYear || '2026';
       const connected = isGDriveConfigured();
       const statusText = connected ? `Tersinkron ke Server (Tahun ${yr})` : `Mode Lokal • Tahun ${yr}`;
-      const _lblSync = document.getElementById('ws-sync-label');
-      if (_lblSync) _lblSync.textContent = `Direction. Balance. Excellence. • ${statusText}`;
-      const _lblLast = document.getElementById('ws-last-sync-time');
-      if (_lblLast) _lblLast.textContent = cfg.lastSyncAt ? `(${cfg.lastSyncAt})` : '';
-      const _lblYear = document.getElementById('pm-header-year');
-      if (_lblYear) _lblYear.textContent = yr;
+      document.getElementById('ws-sync-label').textContent = `One Team, One Track, On Budget • ${statusText}`;
+      document.getElementById('ws-last-sync-time').textContent = cfg.lastSyncAt ? `(${cfg.lastSyncAt})` : '';
+      document.getElementById('pm-header-year').textContent = yr;
 
       const fMap = cfg.folderMap || {};
       const bastBtn = document.getElementById('btn-open-bast-gdrive');
@@ -5682,7 +5497,6 @@ return json;
       renderMomTableOnly();
       renderPermitFoldersView();
       renderPmCalendarView();
-      try { updateNotifBell_(); announceNewApprovals_(); } catch (_) {}
       renderPoProjTableOnly();
       renderAdmLogTableOnly();
       renderEstimatorTableOnly();
@@ -5993,53 +5807,6 @@ return json;
       renderWorkspaceTableOnly();
     }
 
-
-    /* ========================================================================
-       HELPER FILTER URUTAN LIST (TERBARU / TERLAMA / A-Z / Z-A)
-    ======================================================================== */
-    const LIST_MONTHS_ID_ = { jan: 0, feb: 1, mar: 2, apr: 3, mei: 4, may: 4, jun: 5, jul: 6, agu: 7, agt: 7, aug: 7, sep: 8, okt: 9, oct: 9, nov: 10, des: 11, dec: 11 };
-    function parseAnyDateMs_(v) {
-      const str = String(v ?? '').trim();
-      if (!str) return 0;
-      let m = str.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T\s](\d{2}):(\d{2}))?/);
-      if (m) return new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0)).getTime();
-      m = str.match(/^(\d{1,2})[\s\-\/]([A-Za-z]{3,})[\s\-\/,]+(\d{4})(?:[,\s]+(\d{1,2})[:.](\d{2}))?/);
-      if (m) {
-        const mo = LIST_MONTHS_ID_[m[2].slice(0, 3).toLowerCase()];
-        if (mo !== undefined) return new Date(+m[3], mo, +m[1], +(m[4] || 0), +(m[5] || 0)).getTime();
-      }
-      m = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
-      if (m) return new Date(+m[3], +m[2] - 1, +m[1]).getTime();
-      const t = Date.parse(str);
-      return isNaN(t) ? 0 : t;
-    }
-    function sortListItems_(items, mode, dateFn, nameFn) {
-      const arr = Array.isArray(items) ? items.slice() : [];
-      if (!mode || mode === 'default') return arr;
-      const idNum = it => { const mm = String(it?.id || '').match(/(\d+)(?!.*\d)/); return mm ? Number(mm[1]) : 0; };
-      const wrapped = arr.map((it, i) => ({ it, i }));
-      if (mode === 'az' || mode === 'za') {
-        const dir = mode === 'az' ? 1 : -1;
-        wrapped.sort((a, b) => {
-          const na = String(nameFn ? (nameFn(a.it) || '') : '');
-          const nb = String(nameFn ? (nameFn(b.it) || '') : '');
-          return (dir * na.localeCompare(nb, 'id', { sensitivity: 'base' })) || (a.i - b.i);
-        });
-      } else {
-        const dir = mode === 'oldest' ? 1 : -1;
-        wrapped.sort((a, b) => {
-          const da = dateFn ? parseAnyDateMs_(dateFn(a.it)) : 0;
-          const db = dateFn ? parseAnyDateMs_(dateFn(b.it)) : 0;
-          if (da !== db) return dir * (da - db);
-          const ia = idNum(a.it), ib = idNum(b.it);
-          if (ia !== ib) return dir * (ia - ib);
-          return dir === 1 ? (a.i - b.i) : (b.i - a.i);
-        });
-      }
-      return wrapped.map(x => x.it);
-    }
-    function listSortVal_(id) { return document.getElementById(id)?.value || 'default'; }
-
     function renderWorkspaceTableOnly() {
       const user = getCurrentUser(); if (!user) return;
       const allItems = getData();
@@ -6047,13 +5814,12 @@ return json;
       updateDivisionSummaryPanel(allItems);
 
       const q = (document.getElementById('ws-search')?.value || '').trim().toLowerCase();
-      const filteredRaw = allItems.filter(item => {
+      const filtered = allItems.filter(item => {
         const matchMine = !myProjectsOnlyFilter || isHandledByUser(item, user.name);
         const matchStatus = activeStatusFilter === 'Semua' || item.status === activeStatusFilter;
         const matchQuery = !q || Object.values(item).some(v => String(v || '').toLowerCase().includes(q));
         return matchMine && matchStatus && matchQuery;
       });
-      const filtered = sortListItems_(filteredRaw, listSortVal_('ws-sort-order'), i => i.lastUpdatedAt || i.estimateBa, i => i.projectName || i.siteProject);
 
       const tbody = document.getElementById('ws-data-tbody');
       if (!filtered.length) {
@@ -6364,7 +6130,7 @@ return json;
       const activeLogoSrc = localStorage.getItem(KEY_CUSTOM_LOGO) || DEFAULT_REVO_LOGO_URI;
       const headerLogoHtml = `<img src="${activeLogoSrc}" style="height:46px;width:auto;object-fit:contain;display:block;" />`;
 
-      const printedDateStr = new Date().toLocaleDateString(i18nLocale_(), {
+      const printedDateStr = new Date().toLocaleDateString('id-ID', {
         day: '2-digit',
         month: 'long',
         year: 'numeric'
@@ -6390,7 +6156,7 @@ return json;
                 </div>
                 <div style="text-align:right;flex-shrink:0;line-height:1.25;">
                   <div style="font-family:Arial,sans-serif;font-size:10px;font-weight:800;letter-spacing:0.8px;color:#475569;text-transform:uppercase;">Project Management Office</div>
-                  <div style="font-family:Arial,sans-serif;font-size:12.5px;font-weight:800;color:#1E293B;margin-top:2px;white-space:nowrap;">Direction. Balance. Excellence.</div>
+                  <div style="font-family:Arial,sans-serif;font-size:12.5px;font-weight:800;color:#1E293B;margin-top:2px;white-space:nowrap;">One Team, One Track, On Budget</div>
                 </div>
               </div>
               <div style="border-bottom:1.5px solid #1E293B;margin-top:9px;"></div>
@@ -6437,7 +6203,7 @@ return json;
             <!-- BANNER PROJECT MANAGEMENT OFFICE -->
             <div style="margin-top:14px;padding:10px 14px;background:#F8FAFC;border:1px solid #CBD5E1;border-left:4px solid #DC2626;border-radius:4px;">
               <div style="font-size:12px;font-weight:800;color:#0F172A;letter-spacing:0.3px;">Project Management Office</div>
-              <div style="font-size:9.5px;color:#64748B;margin-top:1px;">Direction. Balance. Excellence.</div>
+              <div style="font-size:9.5px;color:#64748B;margin-top:1px;">One Team, One Track, On Budget</div>
               <div style="font-size:13px;font-weight:800;color:#0F172A;margin-top:6px;">PROJECT STATUS REPORT</div>
               <div style="font-size:10.5px;font-weight:700;color:#334155;">Project Management Office</div>
               <div style="font-size:9.5px;color:#475569;margin-top:4px;font-family:monospace;">
@@ -6463,7 +6229,7 @@ return json;
 
             <div style="margin-top:8px;font-size:9px;color:#64748B;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
               <span>Terakhir diperbarui oleh ${escapeHtml(item.lastUpdatedBy || item.pm1 || '-')} pada ${escapeHtml(item.lastUpdatedAt || printedDateStr)}</span>
-              <span style="font-weight:600;color:#334155;">Direction. Balance. Excellence.</span>
+              <span style="font-weight:600;color:#334155;">One Team, One Track, On Budget</span>
             </div>
 
             <!-- KOLOM TANDA TANGAN -->
@@ -6592,7 +6358,7 @@ return json;
       if (badge) badge.textContent = list.length;
 
       const q = (document.getElementById('mom-search')?.value || '').trim().toLowerCase();
-      const filtered = sortListItems_(list.filter(m => !q || Object.values(m).some(v => String(v || '').toLowerCase().includes(q))), listSortVal_('mom-sort-order'), m => m.meetingDate, m => m.title || m.fileName);
+      const filtered = list.filter(m => !q || Object.values(m).some(v => String(v || '').toLowerCase().includes(q)));
       const tbody = document.getElementById('mom-data-tbody');
       if (!tbody) return;
 
@@ -6873,7 +6639,7 @@ return json;
       document.getElementById('po-stat-pending').textContent = items.filter(i => !['deliver', 'ready'].some(k => (i.statusMaterial || '').toLowerCase().includes(k))).length;
       document.getElementById('po-stat-doct').textContent = items.filter(i => i.doctBast && i.doctBast !== '-' && i.doctInv && i.doctInv !== '-').length;
       const q = (document.getElementById('po-search')?.value || '').trim().toLowerCase();
-      const filtered = sortListItems_(items.filter(i => (activePoStatusFilter === 'Semua' || (i.statusMaterial || '').toLowerCase().includes(activePoStatusFilter.toLowerCase())) && (!q || Object.values(i).some(v => String(v || '').toLowerCase().includes(q)))), listSortVal_('po-sort-order'), i => i.rfsStart, i => i.projectName || i.custName);
+      const filtered = items.filter(i => (activePoStatusFilter === 'Semua' || (i.statusMaterial || '').toLowerCase().includes(activePoStatusFilter.toLowerCase())) && (!q || Object.values(i).some(v => String(v || '').toLowerCase().includes(q))));
       document.getElementById('po-data-tbody').innerHTML = filtered.length ? filtered.map(item => `
         <tr class="hover:bg-slate-50/80 whitespace-nowrap">
           <td class="py-3 px-3 font-bold border-r border-slate-100">${escapeHtml(item.ent)}</td>
@@ -6957,7 +6723,7 @@ return json;
       });
     }
     function renderAdmLogTableOnly() {
-      const all = getAdmLogData(), filtered = sortListItems_(getFilteredAdmLogItems(), listSortVal_('admlog-sort-order'), i => i.startDate || i.endDate, i => i.picName);
+      const all = getAdmLogData(), filtered = getFilteredAdmLogItems();
       document.getElementById('admlog-stat-total').textContent = all.length;
       document.getElementById('admlog-stat-filtered').textContent = filtered.length;
       document.getElementById('admlog-data-tbody').innerHTML = filtered.length ? filtered.map((item, idx) => `
@@ -7025,12 +6791,11 @@ return json;
       document.getElementById('est-stat-done').textContent = items.filter(i => (i.status || '').toLowerCase().includes('submit')).length;
       document.getElementById('est-stat-high').textContent = items.filter(i => ['high', 'urgent'].includes((i.prioritas || '').toLowerCase())).length;
       const q = (document.getElementById('est-search')?.value || '').trim().toLowerCase();
-      const filteredRaw = items.filter(i => {
+      const filtered = items.filter(i => {
         const st = (i.status || '').toLowerCase();
         const matchStatus = activeEstStatusFilter === 'Semua' || (activeEstStatusFilter === 'Hold' ? (st.includes('hold') || st.includes('cancel')) : st.includes(activeEstStatusFilter.toLowerCase()));
         return matchStatus && (!q || Object.values(i).some(v => String(v || '').toLowerCase().includes(q)));
       });
-      const filtered = sortListItems_(filteredRaw, listSortVal_('est-sort-order'), i => i.tanggalPermintaan, i => i.namaOptyProyek || i.estimator);
       document.getElementById('est-data-tbody').innerHTML = filtered.length ? filtered.map(item => `
         <tr class="hover:bg-slate-50/80 align-top">
           <td class="py-3 px-3.5 border-r border-slate-100 whitespace-nowrap">${escapeHtml(formatDisplayDateId(item.tanggalPermintaan))}</td>
@@ -7099,11 +6864,10 @@ return json;
       document.getElementById('cab-stat-monthly').textContent = enriched.filter(i => i._period.isMonthly).length;
       document.getElementById('cab-stat-upcoming').textContent = enriched.filter(i => i._period.isUpcoming).length;
       const q = (document.getElementById('cab-search')?.value || '').trim().toLowerCase();
-      const filteredRaw = enriched.filter(i => {
+      const filtered = enriched.filter(i => {
         const matchPeriod = activeCabPeriodFilter === 'Semua' || (activeCabPeriodFilter === 'daily' && i._period.isDaily) || (activeCabPeriodFilter === 'weekly' && i._period.isWeekly) || (activeCabPeriodFilter === 'monthly' && i._period.isMonthly) || (activeCabPeriodFilter === 'upcoming' && i._period.isUpcoming);
         return matchPeriod && (!q || Object.values(i).some(v => typeof v !== 'object' && String(v || '').toLowerCase().includes(q)));
       });
-      const filtered = sortListItems_(filteredRaw, listSortVal_('cab-sort-order'), i => i.schedule, i => i.teknisi);
       document.getElementById('cab-data-tbody').innerHTML = filtered.length ? filtered.map(item => `
         <tr class="hover:bg-slate-50/80">
           <td class="py-3 px-4 font-bold text-center border-r border-slate-100">${escapeHtml(item.teknisi)}</td>
@@ -7149,7 +6913,7 @@ return json;
       document.getElementById('del-stat-transit').textContent = items.filter(i => i.status === 'Delivery Site').length;
       document.getElementById('del-stat-done').textContent = items.filter(i => i.status === 'Done').length;
       const q = (document.getElementById('del-search')?.value || '').trim().toLowerCase();
-      const filtered = sortListItems_(items.filter(i => (activeDeliveryStatusFilter === 'Semua' || i.status === activeDeliveryStatusFilter) && (!q || Object.values(i).some(v => String(v || '').toLowerCase().includes(q)))), listSortVal_('del-sort-order'), i => i.estArrival, i => i.itemName);
+      const filtered = items.filter(i => (activeDeliveryStatusFilter === 'Semua' || i.status === activeDeliveryStatusFilter) && (!q || Object.values(i).some(v => String(v || '').toLowerCase().includes(q))));
       document.getElementById('del-data-tbody').innerHTML = filtered.length ? filtered.map(item => {
         const qty = Math.max(1, Number(item.qty) || 1);
         return `
@@ -8260,14 +8024,7 @@ return json;
           pics: picsArr,
           whoPic: picsArr.join(', ') || whoRaw,
           updatedBy: pickSheetVal_(r, ['updatedBy', 'updated_by'], '-'),
-          updatedAt: pickSheetVal_(r, ['updatedAt', 'updated_at'], ''),
-          requestedBy: pickSheetVal_(r, ['requestedBy', 'requested_by'], ''),
-          requestedByEmail: pickSheetVal_(r, ['requestedByEmail', 'requested_by_email'], ''),
-          calStatus: pickSheetVal_(r, ['calStatus', 'cal_status'], ''),
-          approvalStatus: pickSheetVal_(r, ['approvalStatus', 'approval_status'], ''),
-          approvedBy: pickSheetVal_(r, ['approvedBy', 'approved_by'], ''),
-          approvedAt: pickSheetVal_(r, ['approvedAt', 'approved_at'], ''),
-          notifRead: String(pickSheetVal_(r, ['notifRead', 'notif_read'], '')).toLowerCase() === 'true'
+          updatedAt: pickSheetVal_(r, ['updatedAt', 'updated_at'], '')
         };
       }).filter(Boolean);
     }
@@ -8278,7 +8035,6 @@ return json;
     }
     function savePmCalendarEntries(items) {
       localStorage.setItem(KEY_PM_CALENDAR, JSON.stringify(normalizePmCalendarRows(items)));
-      try { setTimeout(() => { updateNotifBell_(); announceNewApprovals_(); }, 0); } catch (_) {}
     }
 
     function normalizeCalCategory_(val) {
@@ -8294,7 +8050,7 @@ return json;
       if (!m) return s.toUpperCase() || '-';
       const dt = new Date(`${m[1]}-${m[2]}-${m[3]}T00:00:00`);
       if (isNaN(dt.getTime())) return s.toUpperCase();
-      return dt.toLocaleDateString(i18nLocale_(), { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase();
+      return dt.toLocaleDateString('en-US', { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase();
     }
 
     function syncCalCategoryUi_() {
@@ -8313,10 +8069,6 @@ return json;
       const usesPicBlock = pmCalActiveCategory === 'MAINTENANCE' || pmCalActiveCategory === 'CABLING';
       document.getElementById('pm-cal-standard-fields')?.classList.toggle('hidden', usesPicBlock);
       document.getElementById('pm-cal-maintenance-fields')?.classList.toggle('hidden', !usesPicBlock);
-      document.getElementById('pm-cal-cabling-extra')?.classList.toggle('hidden', pmCalActiveCategory !== 'CABLING');
-      document.getElementById('cab-cal-table-section')?.classList.toggle('hidden', pmCalActiveCategory !== 'CABLING');
-      const _rbEl = document.getElementById('pm-cal-requested-by');
-      if (_rbEl && !document.getElementById('pm-cal-edit-id')?.value) _rbEl.value = (getCurrentUser()?.name || '');
 
       const roleWord = getCalRoleWord_();
       const lblPic = document.getElementById('pm-cal-lbl-pic');
@@ -8398,8 +8150,6 @@ return json;
       document.getElementById('pm-cal-maint-what').value = '';
       document.getElementById('pm-cal-maint-link').value = '';
       document.getElementById('pm-cal-maint-notes').value = '';
-      const _stEl = document.getElementById('pm-cal-status'); if (_stEl) _stEl.value = 'Plan';
-      const _rbEl2 = document.getElementById('pm-cal-requested-by'); if (_rbEl2) _rbEl2.value = (getCurrentUser()?.name || '');
       const btn = document.getElementById('pm-cal-submit-btn');
       if (btn) btn.textContent = '+ SAVE TO DATE';
     }
@@ -8425,10 +8175,6 @@ return json;
         document.getElementById('pm-cal-maint-what').value = entry.whatScope || entry.activity || '';
         document.getElementById('pm-cal-maint-link').value = entry.meetingLink || '';
         document.getElementById('pm-cal-maint-notes').value = entry.notes || '';
-        if (pmCalActiveCategory === 'CABLING') {
-          const _rb = document.getElementById('pm-cal-requested-by'); if (_rb) _rb.value = entry.requestedBy || entry.updatedBy || '';
-          const _st = document.getElementById('pm-cal-status'); if (_st) _st.value = entry.calStatus || 'Plan';
-        }
       } else {
         document.getElementById('pm-cal-time').value = entry.time || '';
         document.getElementById('pm-cal-location').value = entry.location || '';
@@ -8508,22 +8254,6 @@ return json;
         };
       }
 
-      if (pmCalActiveCategory === 'CABLING') {
-        const _me = getCurrentUser();
-        const prev = editId ? getPmCalendarEntries().find(x => x.id === editId) : null;
-        payload.calStatus = document.getElementById('pm-cal-status')?.value || 'Plan';
-        payload.requestedBy = prev?.requestedBy || _me?.name || actor;
-        payload.requestedByEmail = prev?.requestedByEmail || _me?.email || '';
-        if (!prev) {
-          payload.approvalStatus = 'Waiting Approval';
-          payload.approvedBy = ''; payload.approvedAt = ''; payload.notifRead = false;
-        } else if (!isUserManagerPmo_(_me) && prev.approvalStatus && prev.approvalStatus !== 'Waiting Approval') {
-          // Jadwal yang sudah diputuskan diubah oleh non-manager -> perlu approval ulang
-          payload.approvalStatus = 'Waiting Approval';
-          payload.approvedBy = ''; payload.approvedAt = ''; payload.notifRead = false;
-        }
-      }
-
       const items = getPmCalendarEntries();
       if (editId) {
         const idx = items.findIndex(x => x.id === editId);
@@ -8544,229 +8274,11 @@ return json;
       showToast('CALENDAR AGENDA SAVED.', 'success');
     }
 
-
-    /* ========================================================================
-       CALENDAR CABLING: STATUS, PM PEMBUAT, APPROVAL PMO MANAGER & NOTIFIKASI
-    ======================================================================== */
-    function isUserManagerPmo_(user) {
-      return !!user && normalizeJabatan_(user.jabatan, '') === 'Manager PMO';
-    }
-    function calToTitle_(str) {
-      return String(str || '').toLowerCase().replace(/\b([a-z])/g, c => c.toUpperCase());
-    }
-    function calAvatarHtml_(name) {
-      const parts = String(name || '-').trim().split(/\s+/);
-      const ini = ((parts[0] || '?')[0] || '?') + ((parts[1] || '')[0] || '');
-      return `<span class="w-6 h-6 rounded-full bg-slate-500 text-white text-[10px] font-bold inline-flex items-center justify-center shrink-0">${escapeHtml(ini.toUpperCase())}</span>`;
-    }
-    function calPersonHtml_(name) {
-      if (!name || name === '-') return '<span class="text-slate-400">-</span>';
-      return `<span class="inline-flex items-center gap-1.5 whitespace-nowrap">${calAvatarHtml_(name)}<span class="font-medium text-slate-800">${escapeHtml(calToTitle_(name))}</span></span>`;
-    }
-    function calStatusBadgeHtml_(st) {
-      const val = st || 'Plan';
-      const map = {
-        'Plan': 'bg-blue-50 text-blue-700 border-blue-200',
-        'On Going': 'bg-emerald-50 text-emerald-700 border-emerald-200',
-        'UAT': 'bg-amber-50 text-amber-700 border-amber-200',
-        'Critical': 'bg-red-50 text-red-700 border-red-200',
-        'Done': 'bg-slate-100 text-slate-700 border-slate-300'
-      };
-      return `<span class="inline-flex px-2.5 py-0.5 rounded-full border text-[11px] font-bold ${map[val] || map.Plan}">${escapeHtml(val)}</span>`;
-    }
-    function calApprovalBadgeHtml_(e) {
-      const st = e?.approvalStatus || 'Waiting Approval';
-      const icoOk = '<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>';
-      const icoNo = '<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>';
-      const icoWait = '<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>';
-      let cls = 'bg-amber-50 text-amber-700 border-amber-200', ico = icoWait;
-      if (st === 'Approved') { cls = 'bg-emerald-50 text-emerald-700 border-emerald-200'; ico = icoOk; }
-      else if (st === 'Rejected') { cls = 'bg-red-50 text-red-700 border-red-200'; ico = icoNo; }
-      const by = (st === 'Approved' || st === 'Rejected') && e.approvedBy
-        ? `<div class="text-[10px] text-slate-500 mt-0.5 whitespace-nowrap">oleh ${escapeHtml(calToTitle_(e.approvedBy))}</div>` : '';
-      return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border text-[11px] font-bold ${cls}">${ico}${escapeHtml(st)}</span>${by}`;
-    }
-    function calCablingMetaHtml_(item) {
-      if (normalizeCalCategory_(item?.category) !== 'CABLING') return '';
-      return `<div class="flex flex-wrap items-center gap-1.5 mt-1.5">
-        <span class="text-[10px] font-bold uppercase text-slate-500">PM: <span class="text-slate-800">${escapeHtml(item.requestedBy || item.updatedBy || '-')}</span></span>
-        ${calStatusBadgeHtml_(item.calStatus)}
-        ${calApprovalBadgeHtml_(item)}
-      </div>`;
-    }
-
-    function pmCalApprove(entryId, decision) {
-      const me = getCurrentUser();
-      if (!isUserManagerPmo_(me)) { showToast('Hanya user berjabatan Manager PMO yang dapat melakukan approval.', 'error'); return; }
-      const items = getPmCalendarEntries();
-      const idx = items.findIndex(x => x.id === entryId);
-      if (idx === -1) return;
-      items[idx] = {
-        ...items[idx],
-        approvalStatus: decision,
-        approvedBy: me.name,
-        approvedAt: nowTimestamp(),
-        notifRead: false,
-        updatedBy: String(me.name || '').toUpperCase(),
-        updatedAt: nowTimestamp()
-      };
-      savePmCalendarEntries(items);
-      recordAuditActivity('CALENDAR', decision === 'Approved' ? 'APPROVE CABLING' : 'REJECT CABLING', `[CABLING] ${items[idx].date}: ${items[idx].activity} (request: ${items[idx].requestedBy || '-'})`);
-      pushModuleToGDrive('PM_CALENDAR', items, true);
-      renderPmCalendarView();
-      showToast(decision === 'Approved' ? 'Jadwal cabling di-approve. Pembuat request akan mendapat notifikasi.' : 'Jadwal cabling ditolak. Pembuat request akan mendapat notifikasi.', decision === 'Approved' ? 'success' : 'info');
-    }
-
-    function renderCablingCalTable_() {
-      const tbody = document.getElementById('cab-cal-tbody');
-      if (!tbody) return;
-      const y = pmCalCurrentMonthDate.getFullYear();
-      const mo = pmCalCurrentMonthDate.getMonth();
-      const ym = `${y}-${String(mo + 1).padStart(2, '0')}`;
-      const lbl = document.getElementById('cab-cal-table-month');
-      if (lbl) lbl.textContent = pmCalCurrentMonthDate.toLocaleDateString(i18nLocale_(), { month: 'long', year: 'numeric' }).toUpperCase();
-
-      const q = (document.getElementById('cab-cal-search')?.value || '').trim().toLowerCase();
-      const apf = document.getElementById('cab-cal-approval-filter')?.value || 'Semua';
-      const sortMode = document.getElementById('cab-cal-sort-order')?.value || 'oldest';
-      const isMgr = isUserManagerPmo_(getCurrentUser());
-
-      let rows = getPmCalendarEntries().filter(e => normalizeCalCategory_(e.category) === 'CABLING' && String(e.date || '').startsWith(ym));
-      rows = rows.filter(e => apf === 'Semua' || (e.approvalStatus || 'Waiting Approval') === apf);
-      if (q) rows = rows.filter(e => [e.activity, e.whoPic, e.requestedBy, e.calStatus, e.whereSite, e.location, e.notes].some(v => String(v || '').toLowerCase().includes(q)));
-      rows = sortListItems_(rows, sortMode, e => e.date, e => e.activity);
-
-      if (!rows.length) {
-        tbody.innerHTML = '<tr><td colspan="9" class="py-8 text-center text-slate-400">Belum ada jadwal Cabling pada periode ini.</td></tr>';
-        return;
-      }
-      const eye = '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>';
-      const pen = '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536M9 13l6.768-6.768a2 2 0 112.828 2.828L11.828 15.83a2 2 0 01-.89.5L7 17l.67-3.94a2 2 0 01.5-.89z"/></svg>';
-      const bin = '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M1 7h22M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3"/></svg>';
-      tbody.innerHTML = rows.map((e, i) => {
-        const pics = (Array.isArray(e.pics) && e.pics.length ? e.pics : String(e.whoPic || '').split(',').map(x => x.trim()).filter(Boolean));
-        const picHtml = pics.length ? pics.map(p => `<div class="mb-1 last:mb-0">${calPersonHtml_(p)}</div>`).join('') : '<span class="text-slate-400">-</span>';
-        const ap = e.approvalStatus || 'Waiting Approval';
-        const mgrBtns = isMgr ? `
-          ${ap !== 'Approved' ? `<button type="button" onclick="pmCalApprove('${escapeHtml(e.id)}','Approved')" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold cursor-pointer">Approve</button>` : ''}
-          ${ap !== 'Rejected' ? `<button type="button" onclick="pmCalApprove('${escapeHtml(e.id)}','Rejected')" class="px-2 py-1 rounded-lg bg-white hover:bg-red-50 border border-red-200 text-red-600 text-[11px] font-bold cursor-pointer">Reject</button>` : ''}` : '';
-        return `
-          <tr class="hover:bg-slate-50/80 align-top">
-            <td class="py-3 px-3 text-center font-semibold text-slate-600">${i + 1}</td>
-            <td class="py-3 px-3 whitespace-nowrap font-medium">${escapeHtml(formatDisplayDateId(e.date))}</td>
-            <td class="py-3 px-3 min-w-[180px] font-semibold text-slate-900">${escapeHtml(e.whatScope || e.activity || '-')}${(e.whenTime || e.time) ? `<div class="text-[10px] font-mono text-red-700 mt-0.5">${escapeHtml(e.whenTime || e.time)}</div>` : ''}</td>
-            <td class="py-3 px-3 text-slate-600">${escapeHtml(e.whereSite || e.location || '-')}</td>
-            <td class="py-3 px-3">${calPersonHtml_(e.requestedBy || e.updatedBy)}</td>
-            <td class="py-3 px-3">${picHtml}</td>
-            <td class="py-3 px-3 text-center">${calStatusBadgeHtml_(e.calStatus)}</td>
-            <td class="py-3 px-3 text-center">${calApprovalBadgeHtml_(e)}</td>
-            <td class="py-3 px-3 text-right">
-              <div class="inline-flex flex-wrap items-center justify-end gap-1.5">
-                ${mgrBtns}
-                <button type="button" title="Lihat tanggal" onclick="pmCalSelectDate('${escapeHtml(e.date)}')" class="p-1.5 rounded-lg text-slate-600 hover:bg-slate-100 cursor-pointer">${eye}</button>
-                <button type="button" title="Edit" onclick="pmCalEditEntry('${escapeHtml(e.id)}'); openCalDateDetailModal();" class="p-1.5 rounded-lg text-slate-600 hover:bg-slate-100 cursor-pointer">${pen}</button>
-                <button type="button" title="Hapus" onclick="pmCalDeleteEntry('${escapeHtml(e.id)}')" class="p-1.5 rounded-lg text-red-600 hover:bg-red-50 cursor-pointer">${bin}</button>
-              </div>
-            </td>
-          </tr>`;
-      }).join('');
-    }
-
-    /* ---- NOTIFIKASI UNTUK PEMBUAT REQUEST (diturunkan dari data kalender agar ikut tersinkron) ---- */
-    let notifAnnouncedIds_ = new Set();
-    function getMyCalNotifications_() {
-      const me = getCurrentUser();
-      if (!me) return [];
-      const email = String(me.email || '').toLowerCase();
-      return getPmCalendarEntries()
-        .filter(e => normalizeCalCategory_(e.category) === 'CABLING'
-          && String(e.requestedByEmail || '').toLowerCase() === email
-          && (e.approvalStatus === 'Approved' || e.approvalStatus === 'Rejected')
-          && e.approvedAt)
-        .sort((a, b) => parseAnyDateMs_(b.approvedAt) - parseAnyDateMs_(a.approvedAt));
-    }
-    function updateNotifBell_() {
-      const badge = document.getElementById('notif-bell-badge');
-      if (!badge) return;
-      const unread = getMyCalNotifications_().filter(e => !e.notifRead).length;
-      badge.textContent = unread > 9 ? '9+' : String(unread);
-      badge.classList.toggle('hidden', unread === 0);
-      const panel = document.getElementById('notif-panel');
-      if (panel && !panel.classList.contains('hidden')) renderNotifPanel_();
-    }
-    function announceNewApprovals_() {
-      getMyCalNotifications_().filter(e => !e.notifRead && !notifAnnouncedIds_.has(e.id)).forEach(e => {
-        notifAnnouncedIds_.add(e.id);
-        const ok = e.approvalStatus === 'Approved';
-        showToast(`Request cabling "${e.activity || '-'}" (${formatDisplayDateId(e.date)}) ${ok ? 'telah di-APPROVE' : 'DITOLAK'} oleh ${e.approvedBy || 'Manager PMO'}.`, ok ? 'success' : 'warning');
-      });
-    }
-    function renderNotifPanel_() {
-      const box = document.getElementById('notif-list');
-      if (!box) return;
-      const list = getMyCalNotifications_();
-      if (!list.length) {
-        box.innerHTML = '<div class="py-8 px-4 text-center text-xs text-slate-400">Belum ada notifikasi approval.</div>';
-        return;
-      }
-      box.innerHTML = list.slice(0, 30).map(e => {
-        const ok = e.approvalStatus === 'Approved';
-        return `
-          <button type="button" onclick="pmCalOpenFromNotif_('${escapeHtml(e.id)}')" class="w-full text-left px-4 py-3 hover:bg-slate-50 flex items-start gap-2.5 cursor-pointer ${e.notifRead ? '' : 'bg-red-50/40'}">
-            <span class="mt-1.5 w-2 h-2 rounded-full shrink-0 ${e.notifRead ? 'bg-slate-300' : 'bg-red-600'}"></span>
-            <span class="min-w-0">
-              <span class="block text-xs font-bold text-slate-900">Request Cabling ${ok ? 'di-approve' : 'ditolak'}</span>
-              <span class="block text-[11px] text-slate-600 mt-0.5 break-words">${escapeHtml(e.activity || '-')} • ${escapeHtml(formatDisplayDateId(e.date))}</span>
-              <span class="block text-[10px] text-slate-400 mt-0.5">oleh ${escapeHtml(calToTitle_(e.approvedBy || 'Manager PMO'))} • ${escapeHtml(e.approvedAt)}</span>
-            </span>
-          </button>`;
-      }).join('');
-    }
-    function toggleNotifPanel_(ev) {
-      if (ev) ev.stopPropagation();
-      const panel = document.getElementById('notif-panel');
-      if (!panel) return;
-      const willOpen = panel.classList.contains('hidden');
-      panel.classList.toggle('hidden', !willOpen);
-      if (willOpen) renderNotifPanel_();
-    }
-    function markCalNotifRead_(ids) {
-      const set = new Set(ids);
-      const items = getPmCalendarEntries();
-      let changed = false;
-      items.forEach(e => { if (set.has(e.id) && !e.notifRead) { e.notifRead = true; changed = true; } });
-      if (!changed) return;
-      savePmCalendarEntries(items);
-      pushModuleToGDrive('PM_CALENDAR', items, true);
-    }
-    function markAllNotifRead_() {
-      markCalNotifRead_(getMyCalNotifications_().filter(e => !e.notifRead).map(e => e.id));
-      updateNotifBell_();
-    }
-    function pmCalOpenFromNotif_(entryId) {
-      const e = getPmCalendarEntries().find(x => x.id === entryId);
-      if (!e) return;
-      markCalNotifRead_([entryId]);
-      pmCalActiveCategory = 'CABLING';
-      pmCalSelectedIso = e.date;
-      const mm = String(e.date || '').match(/^(\d{4})-(\d{2})/);
-      if (mm) pmCalCurrentMonthDate = new Date(+mm[1], +mm[2] - 1, 1);
-      document.getElementById('notif-panel')?.classList.add('hidden');
-      switchWorkspaceMenu('calendar');
-      updateNotifBell_();
-    }
-    document.addEventListener('click', ev => {
-      const panel = document.getElementById('notif-panel');
-      if (!panel || panel.classList.contains('hidden')) return;
-      if (panel.contains(ev.target) || document.getElementById('btn-notif-bell')?.contains(ev.target)) return;
-      panel.classList.add('hidden');
-    });
-
     function renderPmCalendarView() {
       syncCalCategoryUi_();
       const year = pmCalCurrentMonthDate.getFullYear();
       const month = pmCalCurrentMonthDate.getMonth();
-      const monthLabel = pmCalCurrentMonthDate.toLocaleDateString(i18nLocale_(), { month: 'long', year: 'numeric' });
+      const monthLabel = pmCalCurrentMonthDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
       const lblEl = document.getElementById('pm-cal-month-label');
       if (lblEl) lblEl.textContent = monthLabel.toUpperCase();
 
@@ -8851,7 +8363,6 @@ return json;
                         ${(item.whenTime || item.time) ? `<div class="text-[11px] font-bold font-mono text-red-700 uppercase">${escapeHtml(item.whenTime || item.time)}</div>` : ''}
                         <div class="text-xs font-bold text-slate-900 uppercase break-words">${escapeHtml(item.whatScope || item.activity || '-')}</div>
                         <div class="text-[11px] font-semibold text-slate-700 uppercase mt-0.5">${picLabel}: ${escapeHtml(item.whoPic || '-')}</div>
-                        ${calCablingMetaHtml_(item)}
                         ${(item.whereSite || item.location) ? `<div class="text-[11px] text-slate-600 uppercase mt-0.5">SITE: ${escapeHtml(item.whereSite || item.location)}</div>` : ''}
                         ${item.notes ? `<div class="text-[11px] text-slate-500 uppercase mt-0.5">NOTES: ${escapeHtml(item.notes)}</div>` : ''}
                       `
@@ -8885,7 +8396,7 @@ return json;
       if (ovDate) ovDate.textContent = formatEnglishDateLabel_(pmCalSelectedIso);
       const ovEl = document.getElementById('pm-cal-overview-entries');
       if (ovEl) {
-        const dayItems = sortListItems_(allEntries.filter(x => x.date === pmCalSelectedIso), listSortVal_('cal-agenda-sort-order'), x => x.updatedAt || x.date, x => x.activity);
+        const dayItems = allEntries.filter(x => x.date === pmCalSelectedIso);
         if (!dayItems.length) {
           ovEl.innerHTML = `<div class="col-span-full py-6 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-xl">No ${escapeHtml(pmCalActiveCategory)} agenda on this date. Click a date or "+ ADD / EDIT AGENDA" to add.</div>`;
         } else {
@@ -8893,7 +8404,7 @@ return json;
             const dtObj = it.date ? new Date(it.date + 'T00:00:00') : null;
             const dayNum = (dtObj && !isNaN(dtObj.getTime())) ? dtObj.getDate() : '-';
             const titleTxt = escapeHtml(it.activity || '-').toUpperCase();
-            const picLine = (it.whoPic ? `<div class="text-[11px] font-bold uppercase text-slate-700 mt-1">PIC / CABLING: ${escapeHtml(it.whoPic).toUpperCase()}</div>` : '') + calCablingMetaHtml_(it);
+            const picLine = it.whoPic ? `<div class="text-[11px] font-bold uppercase text-slate-700 mt-1">PIC / CABLING: ${escapeHtml(it.whoPic).toUpperCase()}</div>` : '';
             const siteLine = it.location ? `<div class="text-[11px] uppercase text-slate-500 mt-0.5">SITE: ${escapeHtml(it.location).toUpperCase()}</div>` : '';
             const timeLine = it.time ? `<div class="text-[11px] uppercase text-slate-500 mt-0.5">TIME: ${escapeHtml(it.time).toUpperCase()}</div>` : '';
             const notesLine = it.notes ? `<div class="text-[11px] uppercase text-slate-500 mt-0.5">NOTES: ${escapeHtml(it.notes).toUpperCase()}</div>` : '';
@@ -8918,7 +8429,6 @@ return json;
           }).join('');
         }
       }
-      try { renderCablingCalTable_(); updateNotifBell_(); } catch (_) {}
 }
 
     async function downloadCalendarMonthPDF() {
@@ -8929,7 +8439,7 @@ return json;
       const year = pmCalCurrentMonthDate.getFullYear();
       const month = pmCalCurrentMonthDate.getMonth();
       const ymPrefix = `${year}-${String(month + 1).padStart(2, '0')}`;
-      const monthTitle = pmCalCurrentMonthDate.toLocaleDateString(i18nLocale_(), { month: 'long', year: 'numeric' }).toUpperCase();
+      const monthTitle = pmCalCurrentMonthDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }).toUpperCase();
 
       const monthRows = getPmCalendarEntries()
         .filter(item => normalizeCalCategory_(item?.category) === pmCalActiveCategory && String(item?.date || '').startsWith(ymPrefix))
@@ -8937,7 +8447,7 @@ return json;
 
       const activeLogoSrc = localStorage.getItem(KEY_CUSTOM_LOGO) || DEFAULT_REVO_LOGO_URI;
       const headerLogoHtml = `<img src="${activeLogoSrc}" style="height:46px;width:auto;object-fit:contain;display:block;" />`;
-      const printedDateStr = new Date().toLocaleDateString(i18nLocale_(), { day: '2-digit', month: 'long', year: 'numeric' }).toUpperCase();
+      const printedDateStr = new Date().toLocaleDateString('en-US', { day: '2-digit', month: 'long', year: 'numeric' }).toUpperCase();
 
       const isMaint = pmCalActiveCategory === 'MAINTENANCE';
       const tableHeadHtml = isMaint
@@ -9012,7 +8522,7 @@ return json;
                 </div>
                 <div style="text-align:right;flex-shrink:0;line-height:1.25;">
                   <div style="font-family:Arial,sans-serif;font-size:10px;font-weight:800;letter-spacing:0.8px;color:#475569;text-transform:uppercase;">Project Management Office</div>
-                  <div style="font-family:Arial,sans-serif;font-size:12.5px;font-weight:800;color:#1E293B;margin-top:2px;white-space:nowrap;">Direction. Balance. Excellence.</div>
+                  <div style="font-family:Arial,sans-serif;font-size:12.5px;font-weight:800;color:#1E293B;margin-top:2px;white-space:nowrap;">One Team, One Track, On Budget</div>
                 </div>
               </div>
               <div style="border-bottom:1.5px solid #1E293B;margin-top:9px;"></div>
@@ -9034,7 +8544,7 @@ return json;
                   <div style="font-weight:600;color:#334155;">PREPARED BY,</div>
                   <div style="height:44px;"></div>
                   <div style="font-weight:700;text-decoration:underline;color:#0F172A;">${escapeHtml((getCurrentUser()?.name || 'PMO TEAM').toUpperCase())}</div>
-                  <div style="font-size:9.5px;color:#64748B;">PMO PORTAL</div>
+                  <div style="font-size:9.5px;color:#64748B;">PMO DIVISION</div>
                 </td>
                 <td style="width:50%;text-align:center;padding:6px;">
                   <div style="font-weight:600;color:#334155;">ACKNOWLEDGED BY,</div>
@@ -9098,9 +8608,6 @@ return json;
       const target = lang === 'id' ? 'id' : 'en';
       localStorage.setItem(KEY_SYS_LANG, target);
       applySystemLanguage_(target);
-      try {
-        showToast(target === 'en' ? 'System language switched to English.' : 'Bahasa sistem diubah ke Bahasa Indonesia.', 'info');
-      } catch (_) {}
     }
     const I18N_PHRASE_PAIRS_ = [
       ['Proyek Saya', 'My Projects'],
@@ -9161,526 +8668,49 @@ return json;
       ['Bersihkan Log', 'Clear Log'],
       ['Download PDF', 'Download PDF'],
       ['Preview', 'Preview'],
-      ['Download', 'Download'],
-      ['Email Perusahaan', 'Company Email'],
-      ['PIN Akses (4–6 digit)', 'Access PIN (4–6 digits)'],
-      ['Masuk ke PMO PORTAL', 'Sign in to PMO PORTAL'],
-      ['Nama Lengkap', 'Full Name'],
-      ['Buat PIN (4–6 digit)', 'Create PIN (4–6 digits)'],
-      ['Jabatan', 'Position'],
-      ['Ajukan Pendaftaran', 'Submit Registration'],
-      ['PT Revo Solusindo • Project Management Office', 'PT Revo Solusindo • Project Management Office'],
-      // Sidebar & General
-      ['Role Aktif', 'Active Role'],
-      ['Tahun Data', 'Data Year'],
-      ['Tahun 2026', 'Year 2026'],
-      ['Tahun 2027', 'Year 2027'],
-      ['+ Tahun baru…', '+ New year…'],
-      // Dashboard Header & Subtitles
-      ['Direction. Balance. Excellence. • Ringkasan Proyek, Leaderboard & Tim Online', 'Direction. Balance. Excellence. • Project Summary, Leaderboard & Online Team'],
-      ['Direction. Balance. Excellence. • Tersinkron ke Server', 'Direction. Balance. Excellence. • Synced to Server'],
-      ['Direction. Balance. Excellence. • Server Sync', 'Direction. Balance. Excellence. • Server Sync'],
-      // Dashboard Summary Card
-      ['Total Proyek', 'Total Projects'],
-      ['Summary Keseluruhan Proyek & Distribusi Status', 'Overall Project Summary & Status Distribution'],
-      ['Rata-rata Progress:', 'Average Progress:'],
-      // Dashboard KPI Cards
-      ['Tim Sedang Online', 'Team Online'],
-      ['Sesi aktif saat ini', 'Active sessions right now'],
-      ['PO & material proyek', 'PO & project materials'],
-      ['Dokumen BAST & MOM', 'BAST & MOM Documents'],
-      ['File arsip terunggah', 'Uploaded archive files'],
-      ['Item Delivery & Cabling', 'Delivery & Cabling Items'],
-      ['Pengiriman & jadwal cabling', 'Delivery & cabling schedule'],
-      // Dashboard Leaderboard & Online Team
-      ['Leaderboard Beban & Penyelesaian Proyek', 'Project Workload & Completion Leaderboard'],
-      ['Peringkat PM / personil berdasarkan jumlah proyek yang ditangani (PM 1 & PM 2).', 'PM / personnel ranking based on the number of projects handled (PM 1 & PM 2).'],
-      ['Tim Online (Realtime)', 'Online Team (Realtime)'],
-      ['Daftar anggota tim yang sedang aktif online di aplikasi.', 'List of team members currently active online in the app.']
+      ['Download', 'Download']
     ];
 
-    function i18nLocale_() { return getSystemLanguage() === 'id' ? 'id-ID' : 'en-US'; }
-
-    const I18N_EXTRA_RAW_ = String.raw`Menyinkronkan Data... => Syncing Data...
-Mohon tunggu sebentar, sedang memuat data terbaru dari server. => Please wait, loading the latest data from the server.
-Masuk => Sign In
-Daftar Akun Baru => Register Account
-Menunggu Verifikasi Admin => Awaiting Admin Verification
-Akun Anda sedang menunggu persetujuan & penetapan role dari Admin PMO PORTAL. => Your account is awaiting approval & role assignment from the PMO PORTAL Admin.
-Jabatan (Akses: Member) => Position (Access: Member)
-Cek Status (Refresh) => Check Status (Refresh)
-Sistem Sedang Pemeliharaan => System Under Maintenance
-Sistem Sedang Maintenance => System Under Maintenance
-Aplikasi sementara tidak dapat diakses oleh Member selama proses pemeliharaan. => The app is temporarily inaccessible to Members during maintenance.
-Mohon maaf atas ketidaknyamanannya, kami sedang melakukan pemeliharaan sistem untuk peningkatan layanan. Silakan coba lagi nanti. => We apologize for the inconvenience; we are performing system maintenance to improve our service. Please try again later.
-Mengerti => Understood
-Masuk ke Workspace PMO => Enter PMO Workspace
-Pengumuman => Announcement
-Publikasikan => Publish Note
-Mode Maintenance (Blokir Member) => Maintenance Mode (Block Members)
-Saat aktif, akun Member tidak bisa login dan sesi Member yang sedang terbuka otomatis dikunci. Admin tetap bisa akses. => When active, Member accounts cannot sign in and open Member sessions are locked automatically. Admins keep access.
-NONAKTIF => INACTIVE
-Matikan => Turn Off
-Sesi aktif di aplikasi web => Active web app sessions
-Total Akun Aktif => Total Active Accounts
-Admin & Member aktif => Active Admins & Members
-Menunggu ACC => Pending Approval
-Pendaftaran baru => New registrations
-Nonaktif / Ditolak => Disabled / Rejected
-Akses dicabut => Access revoked
-Semua Tim & Status Online => All Team & Online Status
-Sedang Online Sekarang => Online Now
-Nama User => User Name
-Kalender => Calendar
-Pengiriman => Delivery
-Aktivitas PM => PM Activity
-Log Aktivitas => Log Activity
-Log Aktivitas ADM => ADM Log Activity
-Aktivitas Estimator => Estimator Activity
-Pengumuman Admin => Admin Announcement
-Beban Kerja Tertinggi => Top Workload
-Catatan otomatis setiap perubahan data yang dilakukan oleh tim di seluruh modul (tersinkron ke Database). => Automatic log of every data change made by the team across all modules (synced to the Database).
-Semua Modul => All Modules
-Terbaru Dulu => Newest First
-Terlama Dulu => Oldest First
-Waktu => Time
-Dilakukan Oleh => Performed By
-Modul => Module
-Keterangan Perubahan => Change Details
-← Kembali ke Daftar Proyek => ← Back to Project List
-Progress Penyelesaian => Completion Progress
-Update / Progres Terkini => Latest Update / Progress
-Risiko / Isu => Risk / Issue
-Risiko/Isu => Risk/Issue
-Lingkup: => Scope:
-Jadwal: => Schedule:
-Anggaran: => Budget:
-Kualitas: => Quality:
-Info Proyek & Tata Kelola (Standar PMI) => Project Info & Governance (PMI Standards)
-Sponsor Proyek => Project Sponsor
-Pemangku Kepentingan / Klien => Stakeholder / Client
-Baseline / Linimasa => Baseline / Timeline
-Status / Fase => Status / Phase
-Anggaran / Target Biaya => Budget / Target Cost
-Tingkat Risiko: => Risk Level:
-Lingkup / Tujuan Proyek: => Project Scope / Objective:
-Hasil Utama (Deliverable): => Key Deliverables:
-KPI / Kriteria Keberhasilan: => KPI / Success Criteria:
-Terakhir diperbarui oleh: => Last updated by:
-Semua => All
-SITE PROYEK / KLIEN => SITE PROJECT / CLIENT
-SITE PROYEK => SITE PROJECT
-PROGRES DALAM PERSEN ( => PROGRESS IN PERCENT (
-Arsip Minutes of Meeting (MOM) — Server => Minutes of Meeting (MOM) Archive — Server
-Upload file hasil MOM proyek ke Server, lalu preview atau download langsung kapan saja. => Upload project MOM files to the Server, then preview or download anytime.
-Buka Folder GDrive MOM => Open GDrive MOM Folder
-RSID / Referensi Proyek => RSID / Project Reference
-Judul / Topik Meeting => Meeting Title / Topic
-Tanggal Meeting => Meeting Date
-Pilih File MOM (PDF / DOCX / Gambar) => Select MOM File (PDF / DOCX / Image)
-Tanggal => Date
-Judul Meeting => Meeting Title
-Diupload Oleh => Uploaded By
-Preview, Download & Aksi => Preview, Download & Actions
-KELOLA JADWAL, LINK MEETING, LOKASI, DAN RENCANA MAINTENANCE PER TANGGAL. => MANAGE SCHEDULE, MEETING LINKS, LOCATIONS, AND MAINTENANCE PLANS BY DATE.
-BULAN SEBELUMNYA => PREV MONTH
-BULAN BERIKUTNYA => NEXT MONTH
-HARI INI => TODAY
-KLIK TANGGAL MANA PUN UNTUK MELIHAT ATAU MENGAJUKAN AKTIVITAS (PM / CABLING / MAINTENANCE). => CLICK ANY DATE TO VIEW OR REQUEST ACTIVITY (PM / CABLING / MAINTENANCE).
-SEN => MON
-SEL => TUE
-RAB => WED
-KAM => THU
-JUM => FRI
-SAB => SAT
-MIN => SUN
-DAFTAR AGENDA PADA TANGGAL TERPILIH ( => AGENDA LIST ON SELECTED DATE (
-DAFTAR AGENDA PADA TANGGAL TERPILIH => AGENDA LIST ON SELECTED DATE
-TANGGAL: => DATE:
-+ TAMBAH / EDIT AGENDA => + ADD / EDIT AGENDA
-DETAIL TANGGAL ( => DATE DETAIL (
-TAMBAH ATAU EDIT AKTIVITAS HARIAN, LINK MEETING, LOKASI & CATATAN. => ADD OR EDIT DAILY ACTIVITY, MEETING LINK, LOCATION & NOTES.
-WAKTU (OPSIONAL) => TIME (OPTIONAL)
-LOKASI / SITE => LOCATION / SITE
-AKTIVITAS / AGENDA => ACTIVITY / AGENDA
-LINK MEETING / URL => MEETING LINK / URL
-CATATAN / KETERANGAN => NOTES / REMARKS
-WAKTU / JENDELA WAKTU => TIME / WINDOW
-SITE / LOKASI => SITE / LOCATION
-PIC / CABLING (PILIH 1 ATAU LEBIH) => PIC / CABLING (SELECT 1 OR MORE)
-HAPUS SEMUA => CLEAR ALL
--- PILIH PIC / CABLING -- => -- SELECT PIC / CABLING --
-Terpilih untuk tanggal ini: => Selected for this date:
-Daftar nama PIC / Cabling (klik nama untuk pilih, klik × untuk hapus dari daftar): => PIC / Cabling name list (click a name to select, click × to remove from list):
-+ TAMBAH => + ADD
-CAKUPAN / ITEM => SCOPE / ITEMS
-LINK / URL REFERENSI (OPSIONAL) => LINK / REF URL (OPTIONAL)
-+ SIMPAN KE TANGGAL => + SAVE TO DATE
-← Kembali ke Daftar Cust => ← Back to Customer List
-Permintaan Dana — => Fund Request —
-Edit Info Cust => Edit Customer Info
-+ Simpan ke Riwayat => + Save to History
-Download Permintaan Dana (PDF) => Download Fund Request (PDF)
-Download Semua Laporan (PDF) => Download All Reports (PDF)
-1. Anggaran Mob-Demob => 1. Mob-Demob Budget
-2. Kas Operasional (Kredit) => 2. Operational Cash (Credit)
-3. Kas Freelance / THL => 3. Freelance / THL Cash
-4. Permintaan Dana Aktif => 4. Active Fund Request
-Saldo => Balance
-Riwayat Data & Pengajuan Dana — => Data & Fund Request History —
-Klik riwayat mana saja untuk menampilkan detail pengajuan dana & data proyeknya di bawah. => Click any history entry to show its fund request details & project data below.
-Permintaan Dana (Form) => Fund Request (Form)
-Perincian Anggaran => Budget Breakdown
-Kas Operasional => Operational Cash
-Kas Freelance / THL => Freelance / THL Cash
-Lembar Permintaan Dana => Fund Request Sheet
-Data yang tampil sesuai customer & riwayat terpilih — bisa diedit langsung dan diunduh ke PDF. => Data shown matches the selected customer & history — editable directly and downloadable as PDF.
-+ Tambah Baris => + Add Row
-Download PDF Permintaan Dana => Download Fund Request PDF
-Permintaan Dana => Fund Request
-Tgl. Req => Req. Date
-Uraian => Description
-Quantity => Kuantitas
-Jumlah (Rp.) => Amount (Rp.)
-Ket => Remarks
-Total Keseluruhan => Grand Total
-Membuat, => Prepared by,
-Menyetujui, => Approved by,
-Mengetahui, => Acknowledged by,
-CATATAN => NOTE
-Transfer Rek a/n => Transfer to Acct. a/n
-No. Rek => Acct. No.
-1. Perincian Mobilisasi dan Demobilisasi => 1. Mobilization and Demobilization Breakdown
-Perincian Mobilisasi dan Demobilisasi => Mobilization and Demobilization Breakdown
-Keterangan => Remarks
-2. Buku Kas Operasional (Debit / Kredit / Saldo) => 2. Operational Cash Book (Debit / Credit / Balance)
-3. Buku Kas Freelance / THL (Debit / Kredit / Saldo) => 3. Freelance / THL Cash Book (Debit / Credit / Balance)
-+ Tambah Transaksi => + Add Transaction
-Kredit => Credit
-Jumlah => Amount
-Tambah PO-PROJ => Add PO-PROJ
-Tambah Data PO-PROJ => Add PO-PROJ Data
-NAMA CUST => CUST NAME
-NAMA PROYEK => PROJECT NAME
-LAYANAN => SERVICE
-CAKUPAN LAYANAN => SRV COVERAGE
-MEREK => BRAND
-ALAMAT PENGIRIMAN => DELIVERY ADDRESS
-Mulai => Start
-Selesai => End
-NAMA => NAME
-NO KONTAK => CONTACT NO
-RFS — Mulai => RFS — Start
-RFS — Selesai => RFS — End
-PIC — NAMA => PIC — NAME
-PIC — NO KONTAK => PIC — CONTACT NO
-Tambah Log Activity => Add Log Activity
-Total Log Tercatat => Total Logs Recorded
-Log Sesuai Filter => Logs Matching Filter
-Tahun: => Year:
-Semua Tahun => All Years
-Bulan: => Month:
-Semua Bulan => All Months
-Semua Periode => All Periods
-Januari => January
-Februari => February
-Maret => March
-April => April
-Mei => May
-Juni => June
-Juli => July
-Agustus => August
-Oktober => October
-Desember => December
-PDF Per Bulan => PDF Per Month
-PDF Tahunan => Annual PDF
-Nama PIC => PIC Name
-Tanggal Mulai => Start Date
-Tanggal Selesai => End Date
-Nama Customer => Customer Name
-Aktivitas => Activity
-Sorotan => Highlight
-Nama PIC (2) => PIC Name (2)
-Update Terakhir => Last Update
-Tambah Estimasi => Add Estimate
-Total Permintaan => Total Requests
-Prioritas High / Urgent => High / Urgent Priority
-Tanggal Permintaan => Request Date
-Prioritas => Priority
-Nama Opty/Proyek => Opty/Project Name
-Jenis Pekerjaan => Job Type
-Tanggal Survey => Survey Date
-Lokasi Survey => Survey Location
-Status Estimasi => Estimate Status
-Catatan => Notes
-Tindakan Berikutnya => Next Action
-CABLING — JADWAL & PENUGASAN TIM REVO => CABLING — SCHEDULE & REVO TEAM ASSIGNMENTS
-CABLING — SCHEDULE & PENUGASAN TIM REVO => CABLING — SCHEDULE & REVO TEAM ASSIGNMENTS
-Tambah Schedule => Add Schedule
-Harian (Hari Ini) => Daily (Today)
-Mingguan (Minggu Ini) => Weekly (This Week)
-Bulanan (Bulan Ini) => Monthly (This Month)
-Akan Datang => Upcoming
-Harian => Daily
-Mingguan => Weekly
-Bulanan => Monthly
-AKTIVITAS => ACTIVITY
-JADWAL => SCHEDULE
-KATEGORI JADWAL => SCHEDULE CATEGORY
-BAST — BERITA ACARA SERAH TERIMA => BAST — HANDOVER MINUTES
-Buka Folder Google Drive BAST => Open Google Drive BAST Folder
-+ Tambah BAST (Upload PDF) => + Add BAST (Upload PDF)
-Total Dokumen BAST => Total BAST Documents
-File PDF Terunggah di Server => PDF Files Uploaded to Server
-Urutan: 1 → Terbaru (Atas ke Bawah) => Order: 1 → Newest (Top to Bottom)
-Urutan: Paling Baru di Atas => Order: Newest on Top
-Urutan: Tanggal Terlama di Atas => Order: Oldest Date on Top
-Urutan: Nomor Terbesar di Atas => Order: Largest Number on Top
-Judul / File PDF BAST => BAST Title / PDF File
-No. PO / Referensi => PO No. / Reference
-Site / Area & Catatan => Site / Area & Notes
-Preview, Download PDF & Aksi => Preview, Download PDF & Actions
-DELIVERY — QC, STIKER QC & PENGIRIMAN SITE => DELIVERY — QC, QC STICKER & SITE SHIPMENT
-Tambah Delivery => Add Delivery
-Total Item Delivery => Total Delivery Items
-Menunggu Tiba / Proses QC => Awaiting Arrival / QC in Progress
-Done (DO Terlampir) => Done (DO Attached)
-Menunggu Tiba => Awaiting Arrival
-Barang & Referensi => Items & Reference
-Estimasi Tiba => Estimated Arrival
-QC & Stiker => QC & Sticker
-Delivery Site & Foto DO => Delivery Site & DO Photo
-PDF, Stiker & Aksi => PDF, Sticker & Actions
-Tambah Customer Permintaan Dana => Add Fund Request Customer
-Nama Customer (Cust) => Customer Name (Cust)
-Nama Proyek (Proj) => Project Name (Proj)
-Simpan Customer => Save Customer
-Edit Informasi Customer (Cust) => Edit Customer Information (Cust)
-Simpan Perubahan => Save Changes
-Buat Akun Tim (Member / Admin) => Create Team Account (Member / Admin)
-Simpan Akun => Save Account
-Preview Dokumen => Document Preview
-Menampilkan file asli dari Server => Showing original file from Server
-Download PDF Asli => Download Original PDF
-Tambah Dokumen BAST (Upload PDF ke Server) => Add BAST Document (Upload PDF to Server)
-Hanya menerima format => Only accepts format
-dan langsung diunggah ke Server => and is uploaded directly to the Server
-No. Urut => Sequence No.
-Judul / Nama Dokumen BAST => BAST Document Title / Name
-Review Klien => Client Review
-Tanggal Dokumen => Document Date
-Upload File BAST (Wajib Format PDF — .pdf) => Upload BAST File (PDF Format Required — .pdf)
-File PDF ini akan langsung tersimpan di Server dan ditampilkan persis sama saat tombol => This PDF file will be saved directly to the Server and displayed exactly the same when the
-maupun => or
-diklik. => button is clicked.
-Upload & Simpan BAST => Upload & Save BAST
-Kebutuhan Survey => Survey Required
-Ya => Yes
-Tidak => No
-Jadwal Cabling => Cabling Schedule
-CABLING / REVO (Teknisi) => CABLING / REVO (Technician)
-POST (Site / Lokasi) => POST (Site / Location)
-SCHEDULE (Tanggal) => SCHEDULE (Date)
-Kategori / Siklus => Category / Cycle
-Otomatis dari Tanggal => Automatic from Date
-Harian (Standby / Rutin) => Daily (Standby / Routine)
-Data Delivery Barang => Goods Delivery Data
-Nama Barang => Item Name
-Estimasi Barang Tiba => Estimated Item Arrival
-Site Tujuan Delivery => Delivery Destination Site
-Tanggal Delivery Site => Delivery Site Date
-Stiker QC sudah diunduh => QC Sticker already downloaded
-Foto Delivery Order (DO) => Delivery Order (DO) Photo
-Stiker QC => QC Sticker
-Download Stiker QC (PDF) => Download QC Sticker (PDF)
-Ubah Web App URL Apps Script & ID/Link Folder Google Drive per menu kapan saja saat pergantian akun/server. => Change the Apps Script Web App URL & Google Drive Folder ID/Link per menu anytime when switching accounts/servers.
-Link / ID Folder Utama (Root Google Drive) => Main Folder Link / ID (Google Drive Root)
-Link / ID Folder Khusus per Menu (Opsional — otomatis buat subfolder jika dikosongkan) => Per-Menu Folder Link / ID (Optional — subfolders auto-created if left blank)
-Otomatis sinkronkan semua perubahan & file upload ke Google Drive => Automatically sync all changes & uploaded files to Google Drive
-Data utama & file tetap di Google Drive via GAS; Firebase hanya mengirim sinyal timestamp agar layar user lain ter-update otomatis. => Main data & files stay in Google Drive via GAS; Firebase only sends a timestamp signal so other users' screens update automatically.
-App ID (Opsional) => App ID (Optional)
-Status Koneksi GDrive: => GDrive Connection Status:
-Belum diuji => Not tested yet
-Konfirmasi => Confirmation
-Apakah Anda yakin? => Are you sure?
-Ya, Lanjutkan => Yes, Continue
-nama@revo.co.id => name@revo.co.id
-Contoh: Raka Pratama => Example: Raka Pratama
-Cari folder Customer, RSID, Jenis Permit, Nama File, atau Pengunggah... => Search Customer folder, RSID, Permit Type, File Name, or Uploader...
-Cari Cust / RSID / No. PO / Project... => Search Customer / RSID / PO No. / Project...
-Contoh: ASPI / RSPIK / BCA => Example: ASPI / RSPIK / BCA
-Izin Kerja Malam / Access Card => Night Work Permit / Access Card
-Contoh: Maintenance server dijadwalkan Sabtu 22:00 - 23:30 WIB... => Example: Server maintenance scheduled Saturday 22:00 - 23:30 WIB...
-Anda telah keluar. => You have signed out.
-Selamat datang di PMO PORTAL, {}! => Welcome to PMO PORTAL, {}!
-Email sudah terdaftar. => Email is already registered.
-Email tersebut sudah terdaftar. => That email is already registered.
-Status akun masih menunggu ACC Admin. => Account status is still awaiting Admin approval.
-Akun sudah di-ACC Admin! Mensinkronkan Dashboard... => Account approved by Admin! Syncing Dashboard...
-Pendaftaran terkirim sebagai Member (Pending)! Menunggu ACC Admin. => Registration submitted as Member (Pending)! Awaiting Admin approval.
-Sesi berakhir otomatis karena tidak ada aktivitas selama 30 menit. => Session ended automatically due to 30 minutes of inactivity.
-Data proyek tersimpan. => Project data saved.
-PO-PROJ tersimpan. => PO-PROJ saved.
-Estimasi tersimpan. => Estimate saved.
-Data Delivery tersimpan. => Delivery data saved.
-Schedule Cabling tersimpan. => Cabling schedule saved.
-ADM Log tersimpan. => ADM Log saved.
-Data demo direset. => Demo data reset.
-Pengumuman dihapus. => Announcement deleted.
-Pengumuman dipublikasikan ke semua user. => Announcement published to all users.
-Tersinkron ke server. => Synced to server.
-{} tersinkron ke Server. => {} synced to Server.
-{} tersinkron ke Database. => {} synced to Database.
-Logo PNG diterapkan. => PNG logo applied.
-Logo dikembalikan ke default. => Logo restored to default.
-{} berhasil diunduh. => {} downloaded successfully.
-{} diunduh. => {} downloaded.
-Pilih file MOM terlebih dahulu. => Please select a MOM file first.
-Pilih minimal satu file PERMIT. => Select at least one PERMIT file.
-Ukuran maksimal file MOM 15 MB. => Maximum MOM file size is 15 MB.
-Ukuran maksimal file PDF BAST adalah 15 MB. => Maximum BAST PDF file size is 15 MB.
-Wajib memilih file PDF BAST sebelum menyimpan. => You must select a BAST PDF file before saving.
-Format file BAST hanya diperbolehkan PDF (.pdf). => BAST file format must be PDF (.pdf).
-File PERMIT dihapus. => PERMIT file deleted.
-Akses hapus data hanya tersedia untuk role Admin. => Delete access is only available for the Admin role.
-Hanya Admin yang dapat mempublikasikan pengumuman. => Only Admins can publish announcements.
-Hanya Admin yang dapat menghapus pengumuman. => Only Admins can delete announcements.
-Hanya Admin yang dapat mengubah Mode Maintenance. => Only Admins can change Maintenance Mode.
-Mode Maintenance DIAKTIFKAN. Akses Member dikunci. => Maintenance Mode ENABLED. Member access locked.
-Mode Maintenance DIMATIKAN. Member dapat login kembali. => Maintenance Mode DISABLED. Members can sign in again.
-Tidak dapat menghapus akun yang sedang login. => Cannot delete the account that is currently signed in.
-Akun {} dihapus. => Account {} deleted.
-Status tim online & akun diperbarui dari Server. => Online team & account status updated from Server.
-Seluruh database & folder Google Drive berhasil disinkronkan! => All databases & Google Drive folders synced successfully!
-Pengaturan Database Google Drive tersimpan. => Google Drive Database settings saved.
-Tahun data aktif beralih ke Tahun {}. => Active data year switched to Year {}.
-Tahun harus 4 digit angka (contoh: 2027). => Year must be 4 digits (example: 2027).
-Gagal sinkronisasi GDrive: {} => GDrive sync failed: {}
-Gagal upload BAST: {} => Failed to upload BAST: {}
-Gagal upload MOM: {} => Failed to upload MOM: {}
-Gagal upload PERMIT: {} => Failed to upload PERMIT: {}
-Wajib upload Foto DO sebelum mengubah status ke Done. => You must upload the DO Photo before changing the status to Done.
-Wajib unduh Stiker QC dan upload Foto QC sebelum ke Delivery Site / Done. => You must download the QC Sticker and upload the QC Photo before Delivery Site / Done.
-Isi nama folder Customer terlebih dahulu. => Enter the Customer folder name first.
-Riwayat Log Activity dibersihkan. => Log Activity history cleared.
-Riwayat baru disimpan untuk {}. => New history saved for {}.
-Membuka data & riwayat {} => Opening data & history of {}
-Informasi Customer "{}" diperbarui. => Customer information "{}" updated.
-PIC / ENGINEER (PILIH 1 ATAU LEBIH) => PIC / ENGINEER (SELECT 1 OR MORE)
-DAFTAR NAMA PIC / ENGINEER (KLIK NAMA UNTUK PILIH, KLIK × UNTUK HAPUS DARI DAFTAR): => PIC / ENGINEER NAME LIST (CLICK A NAME TO SELECT, CLICK × TO REMOVE FROM LIST):
-DAFTAR NAMA PIC / CABLING (KLIK NAMA UNTUK PILIH, KLIK × UNTUK HAPUS DARI DAFTAR): => PIC / CABLING NAME LIST (CLICK A NAME TO SELECT, CLICK × TO REMOVE FROM LIST):
-TAMBAH NAMA PIC / ENGINEER BARU... => ADD NEW PIC / ENGINEER NAME...
-TAMBAH NAMA PIC / CABLING BARU... => ADD NEW PIC / CABLING NAME...
-TIDAK ADA AGENDA, LINK ATAU LOKASI PADA TANGGAL INI. => NO AGENDA, LINK OR LOCATION ON THIS DATE.
-Cari user, modul, atau aktivitas... => Search user, module, or activity...
-Cari AM, PM 1/2, Site Project, RSID, No PO, Project Name... => Search AM, PM 1/2, Site Project, RSID, PO No., Project Name...
-Cari ENT, RSID, Sales, PO Number, Customer, Project Name, Brand, PIC, atau Alamat... => Search ENT, RSID, Sales, PO Number, Customer, Project Name, Brand, PIC, or Address...
-Cari Estimator, Nama Opty/Proyek, Customer, Jenis Pekerjaan, Lokasi Survey... => Search Estimator, Opty/Project Name, Customer, Job Type, Survey Location...
-Cari Nama Barang, RSID, No. PO, Customer, PIC QC, atau Site Tujuan... => Search Item Name, RSID, PO No., Customer, PIC QC, or Destination Site...
-Cari Nama Teknisi REVO, Post / Site, atau Activity... => Search REVO Technician Name, Post / Site, or Activity...
-Cari No. Urut, Nama File PDF BAST, Customer, No. PO, atau Site / Area... => Search Sequence No., BAST PDF File Name, Customer, PO No., or Site / Area...
-Cari RSID, Judul Meeting, Nama File MOM, atau Pengunggah... => Search RSID, Meeting Title, MOM File Name, or Uploader...
-Cari PIC Name, Customer Name, RSID, Activity, Highlight, Remaks... => Search PIC Name, Customer Name, RSID, Activity, Highlight, Remarks...
-Folder PM ACTIVITY => PM ACTIVITY Folder
-Folder MOM (Minutes of Meeting) => MOM (Minutes of Meeting) Folder
-Folder PO-PROJ => PO-PROJ Folder
-Folder ADM LOG ACTIVITY => ADM LOG ACTIVITY Folder
-Folder ESTIMATOR ACTIVITY => ESTIMATOR ACTIVITY Folder
-Folder CABLING => CABLING Folder
-Folder BAST (PDF & Database) => BAST (PDF & Database) Folder
-Folder DELIVERY => DELIVERY Folder
-Folder LOG ACTIVITY => LOG ACTIVITY Folder
-Agenda dihapus. => Agenda removed.
-Agenda kalender tersimpan. => Calendar agenda saved.
-Harap isi aktivitas / agenda. => Please fill activity / agenda.
-Harap isi cakupan / item. => Please fill scope / items.
-Harap masukkan nama PIC / {}. => Please enter a PIC / {} name.
-PIC / {} "{}" ditambahkan ke daftar. => PIC / {} "{}" added to list.
-Pustaka PDF belum dimuat. => PDF library not loaded.
-Gagal membuat PDF: {} => Failed to generate PDF: {}
-Membuka cetak / simpan sebagai PDF. => Opened print / save as PDF fallback.`;
-    let I18N_CACHE_ = null;
-    function i18nBuild_() {
-      if (I18N_CACHE_) return I18N_CACHE_;
-      const norm = s => String(s).replace(/\s+/g, ' ').trim().toLowerCase();
-      const isCaps = s => s === s.toUpperCase() && s !== s.toLowerCase();
-      const pairs = I18N_PHRASE_PAIRS_.map(p => [p[0], p[1]]);
-      I18N_EXTRA_RAW_.split('\n').forEach(l => { const i = l.indexOf(' => '); if (i > 0) pairs.push([l.slice(0, i), l.slice(i + 4)]); });
-      const c = { en: new Map(), id: new Map(), enT: [], idT: [] };
-      const put = (map, k, v) => { const o = map.get(k); if (o === undefined || (isCaps(o) && !isCaps(v))) map.set(k, v); };
-      const tpl = s => new RegExp('^' + s.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\{\}/g, '(.+?)') + '$', 'i');
-      pairs.forEach(([a, b]) => {
-        a = a.trim(); b = b.trim();
-        if (a.includes('{}')) { c.enT.push([tpl(a), b]); c.idT.push([tpl(b), a]); }
-        else { put(c.en, norm(a), b); put(c.id, norm(b), a); }
-      });
-      return (I18N_CACHE_ = c);
-    }
-    // Terjemahkan satu teks. toEn=true: ID→EN, toEn=false: EN→ID. Mengembalikan teks asli bila tidak ada padanan.
-    function i18nText_(txt, toEn) {
-      const s = String(txt == null ? '' : txt), t = s.trim();
-      if (!t) return s;
-      const c = i18nBuild_(), map = toEn ? c.en : c.id, tpls = toEn ? c.enT : c.idT;
-      const norm = x => x.replace(/\s+/g, ' ').trim().toLowerCase();
-      const caps = t === t.toUpperCase() && t !== t.toLowerCase() && t.length > 3;
-      const fit = v => caps ? v.toUpperCase()
-        : (v.length > 3 && v === v.toUpperCase() && v !== v.toLowerCase()
-          ? v.toLowerCase().replace(/(^|[\s(\/—-])(\S)/g, (m, a, b) => a + b.toUpperCase()) : v);
-      let v = map.get(norm(t));
-      if (v !== undefined) return s.replace(t, () => fit(v));
-      for (const [re, out] of tpls) {
-        const m = t.match(re);
-        if (m) { let i = 1; const o = (caps ? out.toUpperCase() : out).replace(/\{\}/g, () => m[i++]); return s.replace(t, () => o); }
-      }
-      let m = t.match(/^([^:]{2,40}):\s*([\s\S]*)$/);
-      if (m && (v = map.get(norm(m[1]))) !== undefined) return s.replace(t, () => fit(v) + ': ' + m[2]);
-      m = t.match(/^([\d.,]+)\s+(.+)$/);
-      if (m && (v = map.get(norm(m[2]))) !== undefined) return s.replace(t, () => m[1] + ' ' + fit(v));
-      return s;
-    }
-    function i18nAttrs_(el, toEn) {
-      if (!el.getAttribute) return;
-      ['placeholder', 'title', 'aria-label'].forEach(a => {
-        const v = el.getAttribute(a);
-        if (v) { const t = i18nText_(v, toEn); if (t !== v) el.setAttribute(a, t); }
-      });
-    }
-    function i18nTextNode_(n, toEn) {
-      const p = n.parentElement;
-      if (!p || /^(SCRIPT|STYLE|TEXTAREA|NOSCRIPT)$/.test(p.tagName)) return;
-      const v = i18nText_(n.nodeValue, toEn);
-      if (v !== n.nodeValue) n.nodeValue = v;
-    }
     function translateDomTreeByLang_(root, isEn) {
       if (!root) return;
-      if (root.nodeType === 3) return i18nTextNode_(root, isEn);
-      if (root.nodeType !== 1 && root.nodeType !== 11) return;
-      if (root.nodeType === 1) i18nAttrs_(root, isEn);
-      const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
-      let n;
-      while ((n = w.nextNode())) { if (n.nodeType === 3) i18nTextNode_(n, isEn); else i18nAttrs_(n, isEn); }
-    }
-    // Pantau DOM: konten yang dirender ulang (tabel, modal, popup) otomatis ikut bahasa aktif.
-    let i18nBusy_ = false, i18nRaf_ = 0;
-    const i18nPend_ = new Set();
-    function i18nFlush_() {
-      i18nRaf_ = 0; i18nBusy_ = true;
-      const toEn = getSystemLanguage() !== 'id';
-      try { i18nPend_.forEach(n => { if (n.isConnected) translateDomTreeByLang_(n, toEn); }); }
-      finally { i18nPend_.clear(); i18nBusy_ = false; i18nObs_.takeRecords(); }
-    }
-    const i18nObs_ = new MutationObserver(muts => {
-      if (i18nBusy_) return;
-      muts.forEach(m => { if (m.type === 'childList') m.addedNodes.forEach(n => i18nPend_.add(n)); else i18nPend_.add(m.target); });
-      if (!i18nRaf_) i18nRaf_ = requestAnimationFrame(i18nFlush_);
-    });
-    function i18nStartObserver_() {
-      if (!document.body) return;
-      i18nObs_.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['placeholder', 'title', 'aria-label'] });
-    }
-    window.addEventListener('DOMContentLoaded', () => { try { applySystemLanguage_(getSystemLanguage()); } catch (_) {} });
+      const toEn = new Map(I18N_PHRASE_PAIRS_.map(([id, en]) => [id.trim(), en.trim()]));
+      const toId = new Map(I18N_PHRASE_PAIRS_.map(([id, en]) => [en.trim(), id.trim()]));
+      const dict = isEn ? toEn : toId;
 
-        function applySystemLanguage_(lang) {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      let node;
+      while ((node = walker.nextNode())) {
+        const parentTag = node.parentElement ? node.parentElement.tagName : '';
+        if (parentTag === 'SCRIPT' || parentTag === 'STYLE') continue;
+        const raw = node.nodeValue || '';
+        const trimmed = raw.trim();
+        if (!trimmed) continue;
+        if (dict.has(trimmed)) {
+          node.nodeValue = raw.replace(trimmed, dict.get(trimmed));
+        }
+      }
+
+      root.querySelectorAll('input[placeholder], textarea[placeholder]').forEach(el => {
+        const ph = (el.getAttribute('placeholder') || '').trim();
+        if (!ph) return;
+        const phDict = isEn
+          ? {
+              'Cari folder Customer, RSID, Jenis Permit, Nama File, atau Pengunggah...': 'Search Customer folder, RSID, Permit Type, File Name, or Uploader...',
+              'Cari Cust / RSID / No. PO / Project...': 'Search Customer / RSID / PO No. / Project...',
+              'Contoh: ASPI / RSPIK / BCA': 'Example: ASPI / RSPIK / BCA',
+              'Izin Kerja Malam / Access Card': 'Night Work Permit / Access Card'
+            }
+          : {
+              'Search Customer folder, RSID, Permit Type, File Name, or Uploader...': 'Cari folder Customer, RSID, Jenis Permit, Nama File, atau Pengunggah...',
+              'Search Customer / RSID / PO No. / Project...': 'Cari Cust / RSID / No. PO / Project...',
+              'Example: ASPI / RSPIK / BCA': 'Contoh: ASPI / RSPIK / BCA',
+              'Night Work Permit / Access Card': 'Izin Kerja Malam / Access Card'
+            };
+        if (phDict[ph]) el.setAttribute('placeholder', phDict[ph]);
+      });
+    }
+
+    function applySystemLanguage_(lang) {
       const isEn = (lang || getSystemLanguage()) !== 'id';
       const setBtn = (id, active) => {
         const el = document.getElementById(id);
@@ -9723,7 +8753,7 @@ Membuka cetak / simpan sebagai PDF. => Opened print / save as PDF fallback.`;
       }
 
       const adminHdr = document.querySelector('#view-admin header h1');
-      if (adminHdr) adminHdr.textContent = isEn ? 'PMO PORTAL — Admin Panel' : 'PMO PORTAL — Panel Admin';
+      if (adminHdr) adminHdr.textContent = isEn ? 'PMO DIVISION — Admin Panel' : 'PMO DIVISI — Panel Admin';
       const adminSub = document.querySelector('#view-admin header p');
       if (adminSub) adminSub.textContent = isEn ? 'Team Online Monitoring & Role Management (Member / Admin)' : 'Monitoring Tim Online & Manajemen Role (Member / Admin)';
 
@@ -9752,9 +8782,7 @@ Membuka cetak / simpan sebagai PDF. => Opened print / save as PDF fallback.`;
       const bannerTitle = document.querySelector('#global-announcement-banner .uppercase');
       if (bannerTitle) bannerTitle.textContent = isEn ? 'ANNOUNCEMENT' : 'PENGUMUMAN';
 
-      document.documentElement.lang = isEn ? 'en' : 'id';
       translateDomTreeByLang_(document.body, isEn);
-      i18nStartObserver_();
       try { if (typeof renderMaintenanceUi === 'function') renderMaintenanceUi(); } catch (_) {}
     }
 
@@ -9991,11 +9019,9 @@ Membuka cetak / simpan sebagai PDF. => Opened print / save as PDF fallback.`;
     const badge = document.getElementById('pd-sidebar-cust-badge');
     if (badge) badge.textContent = pdDb.length;
     const q = (document.getElementById('pd-center-cust-search')?.value || '').trim().toLowerCase();
-    const filteredRaw = pdDb.filter(c =>
+    const filtered = pdDb.filter(c =>
       !q || [c.cust, c.shortName, c.rsid, c.proj, c.noPo].some(v => String(v || '').toLowerCase().includes(q))
     );
-    const filtered = sortListItems_(filteredRaw, document.getElementById('pd-sort-order')?.value || 'default',
-      c => { const h = (c.history || [])[0] || {}; return h.date || h.tanggal || h.createdAt || h.updatedAt || ''; }, c => c.cust);
     const box = document.getElementById('pd-center-cust-grid');
     if (!box) return;
     if (!filtered.length) {
@@ -10098,7 +9124,7 @@ Membuka cetak / simpan sebagai PDF. => Opened print / save as PDF fallback.`;
     const newHist = {
       id: 'REQ-' + Date.now(),
       batchLabel: `Pengajuan #${nextNum} — Salinan Baru`,
-      tglReq: new Date().toLocaleDateString(i18nLocale_(), { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }),
+      tglReq: new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }),
       status: 'Draft',
       sigPmAdmin: activeHist.sigPmAdmin,
       sigPmProj: activeHist.sigPmProj,
@@ -10342,7 +9368,7 @@ Membuka cetak / simpan sebagai PDF. => Opened print / save as PDF fallback.`;
         {
           id: 'REQ-' + Date.now(),
           batchLabel: 'Pengajuan #1 — Awal Proyek',
-          tglReq: new Date().toLocaleDateString(i18nLocale_(), { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }),
+          tglReq: new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }),
           status: 'Draft',
           sigPmAdmin: 'Ismi Fauziah R.',
           sigPmProj: 'M. Zidane',
@@ -10382,7 +9408,7 @@ Membuka cetak / simpan sebagai PDF. => Opened print / save as PDF fallback.`;
           </div>
           <div style="text-align:right;flex-shrink:0;line-height:1.25;">
             <div style="font-family:Arial,sans-serif;font-size:9.5px;font-weight:800;letter-spacing:0.8px;color:#475569;text-transform:uppercase;">Project Management Office</div>
-            <div style="font-family:Arial,sans-serif;font-size:12px;font-weight:800;color:#0F172A;margin-top:2px;white-space:nowrap;">Direction. Balance. Excellence.</div>
+            <div style="font-family:Arial,sans-serif;font-size:12px;font-weight:800;color:#0F172A;margin-top:2px;white-space:nowrap;">One Team, One Track, On Budget</div>
           </div>
         </div>
       </div>
@@ -10685,55 +9711,6 @@ Membuka cetak / simpan sebagai PDF. => Opened print / save as PDF fallback.`;
   window.addEventListener('DOMContentLoaded', () => {
     pdRenderCustomerGrid();
   });
-})();
-</script>
-
-<script>
-/* ========================================================================
-   SIDEBAR SUB MENU: GRUP COLLAPSIBLE + AUTO-HIDE GRUP KOSONG (ROLE-BASED)
-======================================================================== */
-(function () {
-  const KEY = 'pmo_nav_groups_collapsed_v1';
-  const loadState = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (_) { return {}; } };
-  const saveState = st => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (_) {} };
-
-  function applyGroup(key, collapsed) {
-    const g = document.querySelector('[data-nav-group="' + key + '"]');
-    if (!g) return;
-    g.querySelector('[data-nav-body]')?.classList.toggle('hidden', collapsed);
-    const chev = g.querySelector('[data-nav-chev]');
-    if (chev) chev.style.transform = collapsed ? 'rotate(-90deg)' : '';
-  }
-
-  window.toggleNavGroup_ = function (key) {
-    const st = loadState();
-    st[key] = !st[key];
-    saveState(st);
-    applyGroup(key, !!st[key]);
-  };
-
-  window.refreshNavGroups_ = function (activeMenu) {
-    const st = loadState();
-    const activeBtnId = 'nav-btn-' + (activeMenu === 'permintaandana' ? 'permintaan-dana' : activeMenu);
-    document.querySelectorAll('[data-nav-group]').forEach(g => {
-      const key = g.getAttribute('data-nav-group');
-      const body = g.querySelector('[data-nav-body]');
-      const kids = body ? Array.from(body.children) : [];
-      const anyVisible = kids.some(b => !b.classList.contains('hidden'));
-      g.classList.toggle('hidden', !anyVisible);
-      const holdsActive = kids.some(b => b.id === activeBtnId);
-      if (holdsActive && st[key]) { st[key] = false; saveState(st); }
-      applyGroup(key, !!st[key]);
-    });
-  };
-
-  const prev = window.switchWorkspaceMenu;
-  window.switchWorkspaceMenu = function (menu) {
-    if (typeof prev === 'function') prev(menu);
-    try { window.refreshNavGroups_(typeof activeWorkspaceMenu !== 'undefined' ? activeWorkspaceMenu : menu); } catch (_) {}
-  };
-
-  window.addEventListener('DOMContentLoaded', () => { try { window.refreshNavGroups_(''); } catch (_) {} });
 })();
 </script>
 
