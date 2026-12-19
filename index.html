@@ -7113,16 +7113,16 @@ return json;
         if (Array.isArray(d.USERS) && d.USERS.length) {
           saveUsers(mergeUsersWithJabatan_(d.USERS, getUsers()));
         }
-        if (Array.isArray(d.PM_ACTIVITY)) saveData(normalizeModuleRows('PM_ACTIVITY', d.PM_ACTIVITY));
-        if (Array.isArray(d.MOM_DOCS)) saveMomData(normalizeModuleRows('MOM_DOCS', d.MOM_DOCS));
-        if (Array.isArray(d.PERMIT_DOCS) && typeof savePermitData === 'function') savePermitData(d.PERMIT_DOCS);
-        if (Array.isArray(d.PM_CALENDAR) && typeof savePmCalendarEntries === 'function') savePmCalendarEntries(d.PM_CALENDAR);
-        if (Array.isArray(d.PO_PROJ)) savePoProjData(normalizeModuleRows('PO_PROJ', d.PO_PROJ));
-        if (Array.isArray(d.ADM_LOG_ACTIVITY)) saveAdmLogData(normalizeModuleRows('ADM_LOG_ACTIVITY', d.ADM_LOG_ACTIVITY));
-        if (Array.isArray(d.ESTIMATOR_ACTIVITY)) saveEstimatorData(normalizeModuleRows('ESTIMATOR_ACTIVITY', d.ESTIMATOR_ACTIVITY));
-        if (Array.isArray(d.CABLING)) saveCablingData(normalizeModuleRows('CABLING', d.CABLING));
-        if (Array.isArray(d.BAST)) saveBastData(normalizeModuleRows('BAST', d.BAST));
-        if (Array.isArray(d.DELIVERY)) saveDeliveryData(normalizeModuleRows('DELIVERY', d.DELIVERY));
+        if (Array.isArray(d.PM_ACTIVITY) && d.PM_ACTIVITY.length) saveData(normalizeModuleRows('PM_ACTIVITY', d.PM_ACTIVITY));
+        if (Array.isArray(d.MOM_DOCS) && d.MOM_DOCS.length) saveMomData(normalizeModuleRows('MOM_DOCS', d.MOM_DOCS));
+        if (Array.isArray(d.PERMIT_DOCS) && d.PERMIT_DOCS.length && typeof savePermitData === 'function') savePermitData(d.PERMIT_DOCS);
+        if (Array.isArray(d.PM_CALENDAR) && d.PM_CALENDAR.length && typeof savePmCalendarEntries === 'function') savePmCalendarEntries(d.PM_CALENDAR);
+        if (Array.isArray(d.PO_PROJ) && d.PO_PROJ.length) savePoProjData(normalizeModuleRows('PO_PROJ', d.PO_PROJ));
+        if (Array.isArray(d.ADM_LOG_ACTIVITY) && d.ADM_LOG_ACTIVITY.length) saveAdmLogData(normalizeModuleRows('ADM_LOG_ACTIVITY', d.ADM_LOG_ACTIVITY));
+        if (Array.isArray(d.ESTIMATOR_ACTIVITY) && d.ESTIMATOR_ACTIVITY.length) saveEstimatorData(normalizeModuleRows('ESTIMATOR_ACTIVITY', d.ESTIMATOR_ACTIVITY));
+        if (Array.isArray(d.CABLING) && d.CABLING.length) saveCablingData(normalizeModuleRows('CABLING', d.CABLING));
+        if (Array.isArray(d.BAST) && d.BAST.length) saveBastData(normalizeModuleRows('BAST', d.BAST));
+        if (Array.isArray(d.DELIVERY) && d.DELIVERY.length) saveDeliveryData(normalizeModuleRows('DELIVERY', d.DELIVERY));
         if (Array.isArray(d.AUDIT_LOG)) {
           saveAuditLogData(mergeAuditLogRecords_(normalizeAuditLogRows(d.AUDIT_LOG), getAuditLogData()));
         }
