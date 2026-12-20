@@ -3017,7 +3017,7 @@
 
     function nowTimestamp() {
       const d = new Date();
-      return d.toLocaleDateString(i18nLocale_(), { day: '2-digit', month: 'short', year: 'numeric' }) + ', ' + d.toLocaleTimeString(i18nLocale_(), { hour: '2-digit', minute: '2-digit' });
+      return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) + ', ' + d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
     }
     function loadOrInit_(key, fallback) {
       const raw = localStorage.getItem(key);
@@ -3097,7 +3097,7 @@
       const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
       if (iso) {
         const dt = new Date(`${iso[1]}-${iso[2]}-${iso[3]}T00:00:00`);
-        if (!isNaN(dt.getTime())) return dt.toLocaleDateString(i18nLocale_(), { day: '2-digit', month: 'short', year: 'numeric' });
+        if (!isNaN(dt.getTime())) return dt.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
       }
       return s;
     }
@@ -4950,7 +4950,7 @@ return json;
       });
 
       const activeLogoSrc = localStorage.getItem(KEY_CUSTOM_LOGO) || DEFAULT_REVO_LOGO_URI;
-      const printedDateStr = new Date().toLocaleDateString(i18nLocale_(), { day: '2-digit', month: 'long', year: 'numeric' });
+      const printedDateStr = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
 
       const rowsHtml = logs.length
         ? logs.map((l, idx) => `
@@ -5304,7 +5304,7 @@ return json;
       const onlineUsers = getUsers().filter(isUserCurrentlyOnline);
 
       const activeLogoSrc = localStorage.getItem(KEY_CUSTOM_LOGO) || DEFAULT_REVO_LOGO_URI;
-      const printedDateStr = new Date().toLocaleDateString(i18nLocale_(), { day: '2-digit', month: 'long', year: 'numeric' });
+      const printedDateStr = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
 
       const lbRowsHtml = lb.length
         ? lb.map((p, i) => `
@@ -6127,7 +6127,7 @@ return json;
       const activeLogoSrc = localStorage.getItem(KEY_CUSTOM_LOGO) || DEFAULT_REVO_LOGO_URI;
       const headerLogoHtml = `<img src="${activeLogoSrc}" style="height:46px;width:auto;object-fit:contain;display:block;" />`;
 
-      const printedDateStr = new Date().toLocaleDateString(i18nLocale_(), {
+      const printedDateStr = new Date().toLocaleDateString('id-ID', {
         day: '2-digit',
         month: 'long',
         year: 'numeric'
@@ -8436,7 +8436,7 @@ return json;
       const year = pmCalCurrentMonthDate.getFullYear();
       const month = pmCalCurrentMonthDate.getMonth();
       const ymPrefix = `${year}-${String(month + 1).padStart(2, '0')}`;
-      const monthTitle = pmCalCurrentMonthDate.toLocaleDateString(i18nLocale_(), { month: 'long', year: 'numeric' }).toUpperCase();
+      const monthTitle = pmCalCurrentMonthDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }).toUpperCase();
 
       const monthRows = getPmCalendarEntries()
         .filter(item => normalizeCalCategory_(item?.category) === pmCalActiveCategory && String(item?.date || '').startsWith(ymPrefix))
@@ -8444,7 +8444,7 @@ return json;
 
       const activeLogoSrc = localStorage.getItem(KEY_CUSTOM_LOGO) || DEFAULT_REVO_LOGO_URI;
       const headerLogoHtml = `<img src="${activeLogoSrc}" style="height:46px;width:auto;object-fit:contain;display:block;" />`;
-      const printedDateStr = new Date().toLocaleDateString(i18nLocale_(), { day: '2-digit', month: 'long', year: 'numeric' }).toUpperCase();
+      const printedDateStr = new Date().toLocaleDateString('en-US', { day: '2-digit', month: 'long', year: 'numeric' }).toUpperCase();
 
       const isMaint = pmCalActiveCategory === 'MAINTENANCE';
       const tableHeadHtml = isMaint
@@ -9155,6 +9155,7 @@ Membuka cetak / simpan sebagai PDF. => Opened print / save as PDF fallback.`;
     function i18nTextNode_(n, toEn) {
       const p = n.parentElement;
       if (!p || /^(SCRIPT|STYLE|TEXTAREA|NOSCRIPT)$/.test(p.tagName)) return;
+      if (p.tagName === 'OPTION' && !p.hasAttribute('value')) p.setAttribute('value', n.nodeValue.replace(/\s+/g, ' ').trim());
       const v = i18nText_(n.nodeValue, toEn);
       if (v !== n.nodeValue) n.nodeValue = v;
     }
@@ -9603,7 +9604,7 @@ Membuka cetak / simpan sebagai PDF. => Opened print / save as PDF fallback.`;
     const newHist = {
       id: 'REQ-' + Date.now(),
       batchLabel: `Pengajuan #${nextNum} — Salinan Baru`,
-      tglReq: new Date().toLocaleDateString(i18nLocale_(), { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }),
+      tglReq: new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }),
       status: 'Draft',
       sigPmAdmin: activeHist.sigPmAdmin,
       sigPmProj: activeHist.sigPmProj,
@@ -9847,7 +9848,7 @@ Membuka cetak / simpan sebagai PDF. => Opened print / save as PDF fallback.`;
         {
           id: 'REQ-' + Date.now(),
           batchLabel: 'Pengajuan #1 — Awal Proyek',
-          tglReq: new Date().toLocaleDateString(i18nLocale_(), { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }),
+          tglReq: new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }),
           status: 'Draft',
           sigPmAdmin: 'Ismi Fauziah R.',
           sigPmProj: 'M. Zidane',
@@ -10238,7 +10239,8 @@ Hanya Manager PMO yang dapat melakukan approval. => Only the PMO Manager can app
 Jadwal disetujui. => Schedule approved.
 Jadwal ditolak. => Schedule rejected.
 Anda tidak punya akses mengubah jadwal ini. => You don't have permission to change this schedule.
-"`.split('\n').forEach(l => { const i = l.indexOf(' => '); if (i > 0) I18N_PHRASE_PAIRS_.push([l.slice(0, i), l.slice(i + 4)]); });
+"
+Jadwal tidak ditemukan di server. Silakan sync ulang. => Schedule not found on the server. Please sync again.`.split('\\n').forEach(l => { const i = l.indexOf(' => '); if (i > 0) I18N_PHRASE_PAIRS_.push([l.slice(0, i), l.slice(i + 4)]); });
     I18N_CACHE_ = null;
   } catch (e) { console.error('i18n add', e); }
   const CAL_EXTRA = ['project', 'engineer', 'schedStatus', 'createdBy', 'createdByEmail', 'createdAt', 'approvalStatus', 'approvalBy', 'approvalAt', 'approvalNotified'];
@@ -10271,48 +10273,6 @@ Anda tidak punya akses mengubah jadwal ini. => You don't have permission to chan
     };
   })();
 
-  /* ===== A. SUB MENU SIDEBAR (grup yang bisa dilipat) ===== */
-  const NAV_GROUPS = [
-    ['Utama', ['dashboard', 'auditlog', 'calendar']],
-    ['Manajemen Proyek', ['projects', 'estimator']],
-    ['Pengiriman Proyek', ['delivery', 'bast']],
-    ['Administrasi Proyek', ['poproj', 'admlog', 'permintaan-dana']]
-  ];
-  const NAV_KEY = 'pmo_nav_groups_v1';
-  const navGroups = [];
-  function navState_() { try { return JSON.parse(localStorage.getItem(NAV_KEY) || '{}') || {}; } catch (_) { return {}; } }
-  function setCollapsed_(g, v) {
-    g.collapsed = v; g.body.classList.toggle('hidden', v); g.chev.style.transform = v ? 'rotate(-90deg)' : '';
-    try { const s = navState_(); s[g.key] = v; localStorage.setItem(NAV_KEY, JSON.stringify(s)); } catch (_) {}
-  }
-  function refreshNav_() {
-    navGroups.forEach(g => {
-      g.wrap.classList.toggle('hidden', !g.btns.some(b => !b.classList.contains('hidden')));
-      if (g.collapsed && g.btns.some(b => /bg-red-600/.test(b.className))) setCollapsed_(g, false);
-    });
-  }
-  function buildNav_() {
-    const first = $('nav-btn-dashboard'); if (!first || $('nav-group-0')) return;
-    const nav = first.parentElement, anchor = $('nav-btn-gdrive-settings'), st = navState_();
-    NAV_GROUPS.forEach(([label, ids], i) => {
-      const w = h('div', 'pt-1'); w.id = 'nav-group-' + i;
-      const head = h('button', 'w-full flex items-center justify-between px-3 pt-3 pb-1 text-[11px] font-bold tracking-wide text-slate-500 hover:text-slate-800 uppercase cursor-pointer transition');
-      head.type = 'button';
-      head.appendChild(h('span', '', label));
-      head.insertAdjacentHTML('beforeend', '<svg class="w-3.5 h-3.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>');
-      const body = h('div', 'space-y-1');
-      const btns = ids.map(k => $('nav-btn-' + k)).filter(Boolean);
-      btns.forEach(b => body.appendChild(b));
-      w.appendChild(head); w.appendChild(body);
-      nav.insertBefore(w, anchor);
-      const g = { key: label, wrap: w, body, btns, chev: head.lastChild, collapsed: false };
-      head.onclick = () => setCollapsed_(g, !g.collapsed);
-      navGroups.push(g);
-      if (st[label]) setCollapsed_(g, true);
-    });
-    refreshNav_();
-  }
-
   /* ===== B. FILTER URUTAN PADA SEMUA TABEL LIST ===== */
   const MON = { jan: 0, feb: 1, mar: 2, apr: 3, mei: 4, may: 4, jun: 5, jul: 6, agu: 7, agt: 7, aug: 7, sep: 8, okt: 9, oct: 9, nov: 10, des: 11, dec: 11 };
   function rowTime_(tr) {
@@ -10331,7 +10291,10 @@ Anda tidak punya akses mengubah jadwal ini. => You don't have permission to chan
       const detail = tr.children.length === 1 || (tr.children[0] && tr.children[0].colSpan > 3);
       if (detail && groups.length) groups[groups.length - 1].push(tr); else groups.push([tr]);
     });
-    groups.forEach((g, i) => { if (g[0].dataset.oi === undefined) g[0].dataset.oi = i; });
+    if (groups.some(g => g[0].dataset.oi === undefined)) {
+      groups.forEach((g, i) => { g[0].dataset.oi = i; });
+      tb.dataset.seq = groups.every((g, i) => g[0].children[0] && g[0].children[0].textContent.trim() === String(i + 1)) ? '1' : '0';
+    }
     const oi = g => +g[0].dataset.oi;
     if (mode === 'default') groups.sort((a, b) => oi(a) - oi(b));
     else if (mode === 'az' || mode === 'za') groups.sort((a, b) => rowLabel_(a[0]).localeCompare(rowLabel_(b[0]), undefined, { numeric: true }) * (mode === 'az' ? 1 : -1));
@@ -10342,6 +10305,7 @@ Anda tidak punya akses mengubah jadwal ini. => You don't have permission to chan
       return mode === 'newest' ? tb2 - ta : ta - tb2;
     });
     groups.forEach(g => g.forEach(tr => tb.appendChild(tr)));
+    if (tb.dataset.seq === '1') groups.forEach((g, i) => { if (g[0].children[0]) g[0].children[0].textContent = String(i + 1); });
   }
   const sortedTb_ = new WeakSet();
   function addSort_(tb) {
@@ -10478,10 +10442,20 @@ Anda tidak punya akses mengubah jadwal ini. => You don't have permission to chan
     if (!canManage_(e, getCurrentUser())) return showToast('Anda tidak punya akses mengubah jadwal ini.', 'error');
     pmCalDeleteEntry(id);
   };
-  window.pmCalSetApproval = (id, status) => {
+  async function calFresh_() {
+    try { if (isGDriveConfigured()) { const r = await pullModuleFromGDrive('PM_CALENDAR'); if (r && Array.isArray(r.data)) return normalizePmCalendarRows(r.data); } } catch (_) {}
+    return getPmCalendarEntries();
+  }
+  async function markNotified_(ids) {
+    const fresh = await calFresh_(); let c = false;
+    fresh.forEach(e => { if (ids.includes(e.id) && !e.approvalNotified) { e.approvalNotified = true; c = true; } });
+    if (c) { savePmCalendarEntries(fresh); pushModuleToGDrive('PM_CALENDAR', fresh, true); }
+  }
+  window.pmCalSetApproval = async (id, status) => {
     const me = getCurrentUser();
     if (!pmCalIsApprover_(me)) return showToast('Hanya Manager PMO yang dapat melakukan approval.', 'error');
-    const items = getPmCalendarEntries(), it = items.find(x => x.id === id); if (!it) return;
+    const items = await calFresh_(), it = items.find(x => x.id === id);
+    if (!it) return showToast('Jadwal tidak ditemukan di server. Silakan sync ulang.', 'error');
     Object.assign(it, { approvalStatus: status, approvalBy: me.name, approvalAt: nowTimestamp(), approvalNotified: false });
     savePmCalendarEntries(items);
     recordAuditActivity('CALENDAR', status === 'Approved' ? 'APPROVE AGENDA' : 'REJECT AGENDA', `[CABLING] ${it.date}: ${it.activity}`);
@@ -10506,28 +10480,27 @@ Anda tidak punya akses mengubah jadwal ini. => You don't have permission to chan
     const me = getCurrentUser(), n = pmCalIsApprover_(me) ? getPmCalendarEntries().filter(e => e.category === 'CABLING' && (e.approvalStatus || 'Waiting Approval') === 'Waiting Approval').length : 0;
     b.textContent = n; b.classList.toggle('hidden', !n); return n;
   }
-  let pendingToastShown_ = false;
+  let pendingToastShown_ = false; const notifShown_ = new Set();
   window.pmCalCheckApprovalNotifs_ = function () {
     let me; try { me = getCurrentUser(); } catch (_) { return; }
     if (!me) return;
-    const items = getPmCalendarEntries(), mine = String(me.email || '').toLowerCase(); let changed = false;
+    const items = getPmCalendarEntries(), mine = String(me.email || '').toLowerCase(); let changed = false; const doneIds = [];
     items.forEach(e => {
-      if (e.approvalNotified || e.category !== 'CABLING' || String(e.createdByEmail).toLowerCase() !== mine) return;
+      if (e.approvalNotified || notifShown_.has(e.id) || e.category !== 'CABLING' || String(e.createdByEmail).toLowerCase() !== mine) return;
       const nm = String(e.activity || '').replace(/\s+/g, ' ').slice(0, 60);
       if (e.approvalStatus === 'Approved') notifyCard_('Notifikasi Approval', `Jadwal ${nm} (${e.date}) telah disetujui oleh ${e.approvalBy}.`, false);
       else if (e.approvalStatus === 'Rejected') notifyCard_('Notifikasi Approval', `Jadwal ${nm} (${e.date}) ditolak oleh ${e.approvalBy}.`, true);
       else return;
-      e.approvalNotified = true; changed = true;
+      e.approvalNotified = true; changed = true; doneIds.push(e.id); notifShown_.add(e.id);
     });
-    if (changed) { savePmCalendarEntries(items); pushModuleToGDrive('PM_CALENDAR', items, true); if (pmCalActiveCategory === 'CABLING') renderSched_(); }
+    if (changed) { savePmCalendarEntries(items); if (pmCalActiveCategory === 'CABLING') renderSched_(); markNotified_(doneIds); }
     const n = updateBadge_();
     if (n && !pendingToastShown_) { pendingToastShown_ = true; notifyCard_('Perlu Approval', `${n} jadwal cabling menunggu approval Anda.`, false); }
   };
 
   /* ===== pasang semuanya ===== */
-  buildNav_(); initSort_(); buildCabExtra_(); buildSched_();
-  wrap('switchWorkspaceMenu', refreshNav_);
-  wrap('renderWorkspaceView', () => { refreshNav_(); pmCalCheckApprovalNotifs_(); });
+  initSort_(); buildCabExtra_(); buildSched_();
+  wrap('renderWorkspaceView', () => { pmCalCheckApprovalNotifs_(); });
   wrap('syncCalCategoryUi_', () => { $('pm-cal-cab-extra')?.classList.toggle('hidden', pmCalActiveCategory !== 'CABLING'); });
   wrap('pmCalResetForm', () => setCab_(null));
   wrap('pmCalEditEntry', id => setCab_(getPmCalendarEntries().find(x => x.id === id)));
@@ -10536,8 +10509,18 @@ Anda tidak punya akses mengubah jadwal ini. => You don't have permission to chan
     const o = window.syncAllModulesFromGDrive;
     window.syncAllModulesFromGDrive = async function () { const r = await o.apply(this, arguments); try { pmCalCheckApprovalNotifs_(); if (activeWorkspaceMenu === 'calendar') renderPmCalendarView(); } catch (_) {} return r; };
   }
-  setTimeout(() => { initSort_(); refreshNav_(); pmCalCheckApprovalNotifs_(); }, 1500);
+  setTimeout(() => { initSort_(); pmCalCheckApprovalNotifs_(); }, 1500);
   setInterval(() => { try { pmCalCheckApprovalNotifs_(); } catch (_) {} }, 15000);
+  setInterval(async () => {
+    try {
+      if (document.hidden || !isGDriveConfigured()) return;
+      const me = getCurrentUser(); if (!me) return; const mine = String(me.email || '').toLowerCase();
+      if (!getPmCalendarEntries().some(e => e.category === 'CABLING' && e.createdByEmail && String(e.createdByEmail).toLowerCase() === mine && (e.approvalStatus || 'Waiting Approval') === 'Waiting Approval')) return;
+      savePmCalendarEntries(await calFresh_()); pmCalCheckApprovalNotifs_();
+      const ae = document.activeElement, typing = ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);
+      if (activeWorkspaceMenu === 'calendar' && !typing) renderPmCalendarView();
+    } catch (_) {}
+  }, 60000);
 })();
 </script>
 </body>
