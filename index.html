@@ -10050,5 +10050,207 @@ Jadwal tidak ditemukan di server. Silakan sync ulang. => Schedule not found on t
   }, 60000);
 })();
 </script>
+
+<script>
+/* ===== TAMBAHAN: APPROVAL PM_CALENDAR ANTI-RESET & ANTI-TIMPA (QUEUE + ATOMIC PATCH) ===== */
+(function () {
+  'use strict';
+
+  const EN_ = () => { try { return getSystemLanguage() !== 'id'; } catch (_) { return false; } };
+  const T = (id, en) => EN_() ? en : id;
+  const EXTRA_KEYS = ['project', 'engineer', 'schedStatus', 'createdBy', 'createdByEmail', 'createdAt', 'approvalStatus', 'approvalBy', 'approvalAt', 'approvalNotified'];
+
+  const pendingApprovalMap_ = new Map();
+  const inFlightButtons_ = new Set();
+  let pmCalQueue_ = Promise.resolve();
+  let savePushTimer_ = null;
+  let queuedSaveItems_ = null;
+  let queuedSaveResolvers_ = [];
+
+  function enqueuePmCal_(taskFn) {
+    const run = pmCalQueue_.then(taskFn, taskFn);
+    pmCalQueue_ = run.catch(() => {});
+    return run;
+  }
+
+  function applyPendingApprovals_(items) {
+    if (!Array.isArray(items) || pendingApprovalMap_.size === 0) return items;
+    const now = Date.now();
+    return items.map(it => {
+      if (!it || !it.id) return it;
+      const pend = pendingApprovalMap_.get(it.id);
+      if (!pend) return it;
+      if (!pend.inFlight && (now - pend.ts > 5 * 60 * 1000)) {
+        pendingApprovalMap_.delete(it.id);
+        return it;
+      }
+      if (pend.inFlight || !it.approvalStatus) {
+        return Object.assign({}, it, {
+          approvalStatus: pend.approvalStatus,
+          approvalBy: pend.approvalBy,
+          approvalAt: pend.approvalAt,
+          approvalNotified: pend.approvalNotified
+        });
+      }
+      if (it.approvalStatus === pend.approvalStatus && it.approvalAt === pend.approvalAt) {
+        pendingApprovalMap_.delete(it.id);
+      }
+      return it;
+    });
+  }
+
+  function mergeKeepExistingApproval_(baseItems, incomingItems) {
+    if (!Array.isArray(baseItems) || !baseItems.length) return incomingItems;
+    const byId = {};
+    baseItems.forEach(x => { if (x && x.id) byId[x.id] = x; });
+    return (Array.isArray(incomingItems) ? incomingItems : []).map(it => {
+      if (!it || !it.id) return it;
+      const old = byId[it.id];
+      if (!old) return it;
+      const out = Object.assign({}, it);
+      EXTRA_KEYS.forEach(k => {
+        if ((out[k] === undefined || out[k] === '') && old[k] !== undefined && old[k] !== '') {
+          out[k] = old[k];
+        }
+      });
+      return out;
+    });
+  }
+
+  const origSaveCal_ = window.savePmCalendarEntries;
+  if (typeof origSaveCal_ === 'function') {
+    window.savePmCalendarEntries = function (items) {
+      const protectedItems = applyPendingApprovals_(Array.isArray(items) ? items : []);
+      return origSaveCal_.call(this, protectedItems);
+    };
+  }
+
+  const origPmCalSaveEntry_ = window.pmCalSaveEntry;
+  if (typeof origPmCalSaveEntry_ === 'function') {
+    window.pmCalSaveEntry = function () {
+      const editId = ((document.getElementById('pm-cal-edit-id') || {}).value || '').trim();
+      if (editId) pendingApprovalMap_.delete(editId);
+      return origPmCalSaveEntry_.apply(this, arguments);
+    };
+  }
+
+  const origPush_ = window.pushModuleToGDrive;
+  if (typeof origPush_ === 'function') {
+    window.pushModuleToGDrive = function (moduleName, items, silent = true) {
+      if (moduleName !== 'PM_CALENDAR') {
+        return origPush_.apply(this, arguments);
+      }
+      queuedSaveItems_ = applyPendingApprovals_(Array.isArray(items) ? items.map(x => Object.assign({}, x)) : []);
+      return new Promise((resolve) => {
+        queuedSaveResolvers_.push(resolve);
+        if (savePushTimer_) return;
+        savePushTimer_ = setTimeout(() => {
+          const payloadItems = queuedSaveItems_;
+          const resolvers = queuedSaveResolvers_;
+          savePushTimer_ = null;
+          queuedSaveItems_ = null;
+          queuedSaveResolvers_ = [];
+          enqueuePmCal_(async () => {
+            const safeItems = applyPendingApprovals_(payloadItems);
+            const res = await origPush_.call(window, 'PM_CALENDAR', safeItems, silent);
+            resolvers.forEach(r => r(res));
+            return res;
+          });
+        }, 60);
+      });
+    };
+  }
+
+  window.pmCalSetApproval = async function (id, status) {
+    const me = getCurrentUser();
+    if (!pmCalIsApprover_(me)) {
+      return showToast(T('Hanya Manager PMO yang dapat melakukan approval.', 'Only the PMO Manager can approve schedules.'), 'error');
+    }
+    if (inFlightButtons_.has(id)) return;
+
+    const localItems = getPmCalendarEntries();
+    const localTarget = localItems.find(x => x.id === id);
+    if (!localTarget) {
+      return showToast(T('Jadwal tidak ditemukan di server. Silakan sync ulang.', 'Schedule not found on the server. Please sync again.'), 'error');
+    }
+
+    const patch = {
+      approvalStatus: status,
+      approvalBy: me.name,
+      approvalAt: nowTimestamp(),
+      approvalNotified: false
+    };
+
+    inFlightButtons_.add(id);
+    pendingApprovalMap_.set(id, { ...patch, inFlight: true, ts: Date.now() });
+    Object.assign(localTarget, patch);
+    savePmCalendarEntries(localItems);
+    recordAuditActivity('CALENDAR', status === 'Approved' ? 'APPROVE AGENDA' : 'REJECT AGENDA', `[CABLING] ${localTarget.date}: ${localTarget.activity}`);
+    renderPmCalendarView();
+    if (typeof pmCalCheckApprovalNotifs_ === 'function') pmCalCheckApprovalNotifs_();
+    showToast(status === 'Approved' ? T('Jadwal disetujui.', 'Schedule approved.') : T('Jadwal ditolak.', 'Schedule rejected.'), status === 'Approved' ? 'success' : 'info');
+
+    await enqueuePmCal_(async () => {
+      try {
+        if (!isGDriveConfigured()) return;
+
+        let savedOk = false;
+        try {
+          const patchRes = await gdrivePost({
+            action: 'pmCalPatch',
+            module: 'PM_CALENDAR',
+            id,
+            patch
+          });
+          if (patchRes && patchRes.ok && Array.isArray(patchRes.data)) {
+            const pend = pendingApprovalMap_.get(id);
+            if (pend) { pend.inFlight = false; pend.ts = Date.now(); }
+            const norm = applyPendingApprovals_(normalizePmCalendarRows(patchRes.data));
+            savePmCalendarEntries(norm);
+            if (typeof emitFirebaseUpdateTrigger_ === 'function') {
+              await emitFirebaseUpdateTrigger_('PM_CALENDAR');
+            }
+            savedOk = true;
+          }
+        } catch (patchErr) {
+          const msg = String(patchErr && patchErr.message || '');
+          if (!/tidak dikenali/i.test(msg)) {
+            console.warn('pmCalPatch error:', patchErr);
+          }
+        }
+
+        if (!savedOk) {
+          let fresh = getPmCalendarEntries();
+          try {
+            const pulled = await pullModuleFromGDrive('PM_CALENDAR');
+            if (pulled && Array.isArray(pulled.data)) {
+              const pulledNorm = normalizePmCalendarRows(pulled.data);
+              fresh = mergeKeepExistingApproval_(getPmCalendarEntries(), pulledNorm);
+            }
+          } catch (_) {}
+          const it = fresh.find(x => x.id === id);
+          if (it) Object.assign(it, patch);
+          const protectedFresh = applyPendingApprovals_(fresh);
+          savePmCalendarEntries(protectedFresh);
+          await origPush_.call(window, 'PM_CALENDAR', protectedFresh, true);
+          const pend = pendingApprovalMap_.get(id);
+          if (pend) { pend.inFlight = false; pend.ts = Date.now(); }
+        }
+      } catch (err) {
+        console.error('pmCalSetApproval sync error:', err);
+        const pend = pendingApprovalMap_.get(id);
+        if (pend) { pend.inFlight = false; pend.ts = Date.now(); }
+        showToast(T('Gagal menyimpan approval ke server: ', 'Failed to save approval to server: ') + (err.message || err), 'error');
+      } finally {
+        inFlightButtons_.delete(id);
+        if (typeof activeWorkspaceMenu !== 'undefined' && activeWorkspaceMenu === 'calendar') {
+          renderPmCalendarView();
+        }
+        if (typeof pmCalCheckApprovalNotifs_ === 'function') pmCalCheckApprovalNotifs_();
+      }
+    });
+  };
+})();
+</script>
 </body>
 </html>
